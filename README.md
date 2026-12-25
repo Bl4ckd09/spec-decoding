@@ -1,14 +1,38 @@
 # Speculative decoding from scratch
 
-One-file speculative decoder (`specdec.py`, Algorithm 1 of arXiv 2211.17192), compared with llama.cpp on the same weights.
+Speculative decoder (`specdec.py`, Algorithm 1 of arXiv 2211.17192), compared with llama.cpp on the same weights.
 
-**Best result: 2.0x plain decoding speed on one L4 (30.6 against 15.3 tok/s), with a 0.6B draft and K=4.** Against plain decoding that is also compiled, the gain is 1.92x. llama.cpp runs the same models at 30.7 tok/s, 1.83x its own plain speed. The first version of this decoder only reached 1.07x, and [the profile](#why-the-first-version-was-slow) shows why.
+**Best result: 2.5x plain decoding speed on one L4 (38.5 against 15.2 tok/s), with a DFlash draft that proposes 15 tokens in one pass.** Against plain decoding that is also compiled, the gain is 2.43x. Code prompts reach 3.1x and chat prompts 2.1x. llama.cpp with the same draft weights runs at 37.7 tok/s.
 
-Setup: Qwen3-8B target, Qwen3-0.6B and Qwen3-1.7B drafts, bf16, one Modal L4, 16 prompts (8 code, 8 chat), 128 new tokens, measured 2026-12-25. Speed is decode only. Each baseline is the mean of a run before and a run after the sweep, which differed by at most 0.4%.
+| Version | Best speed | Against eager plain |
+|---|---|---|
+| First version, eager, 1.7B draft | 16.3 tok/s | 1.07x |
+| Compiled, 0.6B draft, K=4 | 30.6 tok/s | 2.00x |
+| DFlash draft, K=15 | **38.5 tok/s** | **2.54x** |
 
-![Speed against K for each system](results/fast_chart.png)
+Setup: Qwen3-8B target, Qwen3-0.6B, Qwen3-1.7B and DFlash drafts, bf16, one Modal L4, 16 prompts (8 code, 8 chat), 128 new tokens, measured 2026-12-25. Speed is decode only. Each baseline is the mean of a run before and a run after the sweep, which differed by at most 0.4%.
 
-## Results at temperature 0, compiled
+![Speed against K with the generic drafts](results/fast_chart.png)
+
+## DFlash draft
+
+`dflash.py` is a compile-friendly implementation of [DFlash](https://arxiv.org/abs/2602.06036). The trained draft weights are not mine. They are [z-lab/Qwen3-8B-DFlash-b16](https://huggingface.co/z-lab/Qwen3-8B-DFlash-b16) (MIT), a 5-layer model trained for Qwen3-8B that reads the target's hidden states.
+
+| K | Temperature | Speed | Against eager plain | Against compiled plain | Accepted | Tokens per round |
+|---|---|---|---|---|---|---|
+| 4 | 0 | 34.0 tok/s | 2.24x | 2.14x | 46% | 2.80 |
+| 8 | 0 | 37.9 tok/s | 2.50x | 2.39x | 28% | 3.12 |
+| 12 | 0 | 38.4 tok/s | 2.53x | 2.42x | 19% | 3.17 |
+| 15 | 0 | **38.5 tok/s** | **2.54x** | **2.43x** | 15% | 3.17 |
+| 15 | 0.8 | 33.4 tok/s | 2.20x | 2.11x | 13% | 2.76 |
+
+- One draft pass takes 15 ms and one target check 69 ms, so the target is now about 80% of each round.
+- The gain flattens after K=8, because long runs of accepted tokens are rare on these prompts.
+- llama.cpp with the same weights gets 36.5 tok/s at K=8 and 37.7 at K=15, with 25% and 15% accepted.
+- At K=15, 8 of 16 greedy outputs differ from compiled plain decoding. At each first difference the top two logits were at most 0.125 apart, which fits bf16 rounding.
+- On a tiny random model the draft logits match the authors' code within 1e-7 (`parity_dflash.py`).
+
+## Generic drafts at temperature 0, compiled
 
 | Draft | K | Speed | Against eager plain | Against compiled plain | Accepted |
 |---|---|---|---|---|---|
@@ -83,7 +107,7 @@ The compiled version removes most of these launches.
 
 ## Limits
 
-16 prompts, one GPU type, one run per setting, batch size 1. The compiled sweep covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target.
+16 prompts, one GPU type, one run per setting, batch size 1. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target.
 
 ## Run
 
@@ -94,7 +118,9 @@ The compiled version removes most of these launches.
     uv run modal run profile_decoder.py     # about 5 min
     uv run modal run modal_fast.py::main    # about 41 min
     uv run python report_fast.py results/<fast run folder>
+    uv run modal run modal_dflash.py::main  # about 31 min
+    uv run python report_dflash.py results/<dflash run folder>
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). The Qwen3 models have their own licence (Apache 2.0).
+MIT, see [LICENSE](LICENSE). The Qwen3 models (Apache 2.0) and the DFlash weights (MIT) have their own licences.
