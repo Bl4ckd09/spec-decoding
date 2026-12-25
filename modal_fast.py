@@ -2,7 +2,6 @@ import json
 import os
 import subprocess
 from datetime import datetime, timezone
-from pathlib import Path
 from statistics import median
 from time import perf_counter
 from uuid import uuid4
@@ -10,8 +9,8 @@ from uuid import uuid4
 import modal
 
 from modal_app import (DATA, DRAFTS, KS, LLAMA_REVISION, ROOT, TARGET, _completion,
-                       _gguf_path, _hf_path, _row, _save, _server, cpu_image,
-                       gpu_options, hf_image, llama_image, prepare, volume)
+                       _download_results, _gguf_path, _hf_path, _row, _save, _server,
+                       cpu_image, gpu_options, hf_image, llama_image, prepare, volume)
 
 
 app = modal.App("spec-decoding-fast")
@@ -21,6 +20,33 @@ MAX_LEN = 512
 WARMUP = 3
 REPEATS = 60
 CONFIDENCES = (0.3, 0.5, 0.7)
+
+
+def _graph_guards(device):
+    from torch._dynamo.utils import counters
+    from torch._inductor.cudagraph_trees import ExecutionState, get_manager
+
+    skip_count = counters["inductor"]["cudagraph_skips"]
+    warmed = set()
+    manager, recordings = None, None
+
+    def require_replay(name):
+        nonlocal manager, recordings
+        manager = get_manager(device.index, create_if_none_exists=False)
+        if (manager is None or manager.path_state != ExecutionState.EXECUTION
+                or manager.current_node.id in warmed
+                or counters["inductor"]["cudagraph_skips"] != skip_count):
+            raise RuntimeError(f"CUDA graph replay missing for {name}")
+        warmed.add(manager.current_node.id)
+        recordings = manager.debug_fail_counter
+
+    def check_graphs():
+        if counters["inductor"]["cudagraph_skips"] != skip_count:
+            raise RuntimeError("Inductor skipped CUDA graph capture or replay")
+        if manager.debug_fail_counter != recordings:
+            raise RuntimeError("CUDA graph was recorded again after warm-up")
+
+    return require_replay, check_graphs
 
 
 def _save_config(run_id, backend, draft, variant, k, min_confidence, rows):
@@ -38,8 +64,6 @@ def fast_sweep(draft, run_id, prompts, small):
     os.environ["TORCHINDUCTOR_CACHE_DIR"] = str(DATA / "torchinductor" / draft)
 
     import torch
-    from torch._dynamo.utils import counters
-    from torch._inductor.cudagraph_trees import ExecutionState, get_manager
     from transformers import AutoModelForCausalLM
 
     from specdec import HFModel, StaticHFModel, generate_plain, generate_spec
@@ -71,7 +95,7 @@ def fast_sweep(draft, run_id, prompts, small):
         eager = HFModel(target_model)
         eager_draft = HFModel(draft_model)
         probe = torch.tensor(prompts[0][2], device="cuda")
-        skip_count = counters["inductor"]["cudagraph_skips"]
+        require_replay, check_graphs = _graph_guards(probe.device)
 
         sync()
         warm_start = perf_counter()
@@ -82,7 +106,6 @@ def fast_sweep(draft, run_id, prompts, small):
             eager_draft.crop(len(probe) - 1)
             eager_draft.forward(probe[-1:])
 
-        warmed = set()
         for name, model, lengths in ((TARGET, target, target_lengths),
                                      (draft, proposer, draft_lengths)):
             for length in lengths:
@@ -92,22 +115,10 @@ def fast_sweep(draft, run_id, prompts, small):
                 for _ in range(WARMUP):
                     model.crop(len(prefix))
                     model.forward(block)
-                manager = get_manager(probe.device.index, create_if_none_exists=False)
-                if (manager is None or manager.path_state != ExecutionState.EXECUTION
-                        or manager.current_node.id in warmed
-                        or counters["inductor"]["cudagraph_skips"] != skip_count):
-                    raise RuntimeError(f"CUDA graph replay missing for {name}, length {length}")
-                warmed.add(manager.current_node.id)
+                require_replay(f"{name}, length {length}")
         sync()
         warmup_seconds = perf_counter() - warm_start
-        recordings = manager.debug_fail_counter
         volume.commit()
-
-        def check_graphs():
-            if counters["inductor"]["cudagraph_skips"] != skip_count:
-                raise RuntimeError("Inductor skipped CUDA graph capture or replay")
-            if manager.debug_fail_counter != recordings:
-                raise RuntimeError("CUDA graph was recorded again after warm-up")
 
         def config(backend, variant, k=0, min_confidence=0.0):
             model = eager if backend == "hf" else target
@@ -207,8 +218,7 @@ def llama_pmin(draft, run_id, prompts):
 def _run(drafts, small):
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_id = f"fast-{'smoke-' if small else ''}{stamp}-{uuid4().hex[:8]}"
-    prefix = f"results/{run_id}"
-    local = ROOT / prefix
+    local = ROOT / "results" / run_id
     local.mkdir(parents=True)
     print(f"Results: {local}")
     prepared = prepare_fast.remote(drafts, small)
@@ -222,13 +232,7 @@ def _run(drafts, small):
                 [(draft, run_id, prepared) for draft in drafts], return_exceptions=True,
             ) if isinstance(result, Exception))
     finally:
-        for entry in volume.listdir("results"):
-            if entry.path.strip("/") == prefix:
-                for file in volume.listdir(prefix):
-                    with (local / Path(file.path).name).open("wb") as out:
-                        for chunk in volume.read_file(file.path):
-                            out.write(chunk)
-                break
+        _download_results(run_id, local)
     if errors:
         raise ExceptionGroup("Fast benchmark failures", errors)
 

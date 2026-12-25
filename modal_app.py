@@ -39,15 +39,15 @@ HF_PINS = ("transformers==4.57.6", "huggingface-hub==0.36.0", "numpy==1.26.4")
 app = modal.App("spec-decoding")
 volume = modal.Volume.from_name("spec-decoding", create_if_missing=True)
 base = modal.Image.debian_slim(python_version="3.12")
-cpu_image = (
+cpu_base_image = (
     base.apt_install("git")
     .pip_install("torch==2.7.1+cpu", index_url="https://download.pytorch.org/whl/cpu")
     .pip_install(*HF_PINS, "sentencepiece==0.2.1", "protobuf==4.25.8", "tqdm==4.67.1")
     .run_commands("git init /opt/llama", "git -C /opt/llama fetch --depth 1 "
                   f"https://github.com/ggml-org/llama.cpp.git {LLAMA_REVISION}",
                   "git -C /opt/llama checkout --detach FETCH_HEAD")
-    .add_local_file(ROOT / "prompts.json", PROMPTS)
 )
+cpu_image = cpu_base_image.add_local_file(ROOT / "prompts.json", PROMPTS)
 hf_image = (
     base.pip_install("torch==2.7.1", "accelerate==1.8.1", *HF_PINS)
     .add_local_python_source("specdec")
@@ -128,6 +128,17 @@ def _save(run_id, backend, draft, variant, k, temperature, rows):
     tmp.write_text(json.dumps(rows, indent=2) + "\n")
     tmp.replace(path)
     volume.commit()
+
+
+def _download_results(run_id, local):
+    prefix = f"results/{run_id}"
+    for entry in volume.listdir("results"):
+        if entry.path.strip("/") == prefix:
+            for file in volume.listdir(prefix):
+                with (local / Path(file.path).name).open("wb") as out:
+                    for chunk in volume.read_file(file.path):
+                        out.write(chunk)
+            break
 
 
 def _row(backend, draft, precision, variant, k, temperature, prompt, kind, tokens, stats):
@@ -314,8 +325,7 @@ def _run(drafts, small, backend):
         raise ValueError("Choose a backend: both, hf or llama")
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_id = f"{'smoke-' if small else ''}{stamp}-{uuid4().hex[:8]}"
-    prefix = f"results/{run_id}"
-    local = ROOT / prefix
+    local = ROOT / "results" / run_id
     local.mkdir(parents=True)
     print(f"Results: {local}")
     precision, encoded = prepare.remote(drafts, small, backend != "hf")
@@ -330,13 +340,7 @@ def _run(drafts, small, backend):
                 [(draft, run_id, precision, encoded, small) for draft in drafts], return_exceptions=True
             ) if isinstance(x, Exception))
     finally:
-        for entry in volume.listdir("results"):
-            if entry.path.strip("/") == prefix:
-                for file in volume.listdir(prefix):
-                    with (local / Path(file.path).name).open("wb") as out:
-                        for chunk in volume.read_file(file.path):
-                            out.write(chunk)
-                break
+        _download_results(run_id, local)
     if errors:
         raise ExceptionGroup("Benchmark failures", errors)
 
