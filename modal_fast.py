@@ -1,4 +1,6 @@
 import json
+import os
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 from statistics import median
@@ -7,25 +9,34 @@ from uuid import uuid4
 
 import modal
 
-from modal_app import (DRAFTS, KS, ROOT, TARGET, _hf_path, _row, _save, cpu_image,
-                       gpu_options, hf_image, prepare, volume)
+from modal_app import (DATA, DRAFTS, KS, LLAMA_REVISION, ROOT, TARGET, _completion,
+                       _gguf_path, _hf_path, _row, _save, _server, cpu_image,
+                       gpu_options, hf_image, llama_image, prepare, volume)
 
 
 app = modal.App("spec-decoding-fast")
 image = hf_image.add_local_python_source("modal_app")
+llama = llama_image.add_local_python_source("modal_app")
 MAX_LEN = 512
 WARMUP = 3
 REPEATS = 60
+CONFIDENCES = (0.3, 0.5, 0.7)
+
+
+def _save_config(run_id, backend, draft, variant, k, min_confidence, rows):
+    _save(run_id, backend, draft, f"{variant}-min_confidence{min_confidence}", k, 0.0, rows)
 
 
 @app.function(image=cpu_image.add_local_python_source("modal_app"),
-              volumes=gpu_options["volumes"], timeout=2400, memory=32768)
+              volumes=gpu_options["volumes"], timeout=3600, memory=32768)
 def prepare_fast(drafts, small):
-    return prepare.local(drafts, small, False)[1]
+    return prepare.local(drafts, small, not small)
 
 
-@app.function(image=image, **(gpu_options | {"timeout": 2400}))
+@app.function(image=image, **gpu_options)
 def fast_sweep(draft, run_id, prompts, small):
+    os.environ["TORCHINDUCTOR_CACHE_DIR"] = str(DATA / "torchinductor" / draft)
+
     import torch
     from torch._dynamo.utils import counters
     from torch._inductor.cudagraph_trees import ExecutionState, get_manager
@@ -40,13 +51,14 @@ def fast_sweep(draft, run_id, prompts, small):
         )
 
     limit, ks = (32, (4,)) if small else (128, KS)
+    target_lengths, draft_lengths = (1, 9), (1, 2)
     if len(prompts) != (2 if small else 16):
         raise ValueError(f"Unexpected prompt count: {len(prompts)}")
+    # A two-token check can use a nine-token graph at the end of generation.
+    extra = target_lengths[-1] - 2
     for prompt, _, ids in prompts:
-        if len(ids) + limit - 1 > MAX_LEN:
-            raise ValueError(f"Prompt {prompt} and generation exceed max_len={MAX_LEN}")
-    target_lengths = (1, *(k + 1 for k in ks))
-    draft_lengths = (1, 2)
+        if len(ids) + limit - 1 + extra > MAX_LEN:
+            raise ValueError(f"Prompt {prompt} and padded generation exceed max_len={MAX_LEN}")
     target_model, draft_model = load(TARGET), load(draft)
     eos = target_model.generation_config.eos_token_id
     eos = {eos} if isinstance(eos, int) else set(eos or ())
@@ -89,6 +101,7 @@ def fast_sweep(draft, run_id, prompts, small):
         sync()
         warmup_seconds = perf_counter() - warm_start
         recordings = manager.debug_fail_counter
+        volume.commit()
 
         def check_graphs():
             if counters["inductor"]["cudagraph_skips"] != skip_count:
@@ -96,7 +109,7 @@ def fast_sweep(draft, run_id, prompts, small):
             if manager.debug_fail_counter != recordings:
                 raise RuntimeError("CUDA graph was recorded again after warm-up")
 
-        def config(backend, variant, k=0):
+        def config(backend, variant, k=0, min_confidence=0.0):
             model = eager if backend == "hf" else target
             rows = []
             for seed, (prompt, kind, ids) in enumerate(prompts):
@@ -108,22 +121,26 @@ def fast_sweep(draft, run_id, prompts, small):
                 start_vram = torch.cuda.memory_allocated()
                 gen.manual_seed(seed)
                 if k:
-                    output, stats = generate_spec(model, proposer, ids, limit, k, 0, gen, eos)
+                    output, stats = generate_spec(model, proposer, ids, limit, k, 0, gen, eos,
+                                                  min_confidence=min_confidence)
                 else:
                     output, stats = generate_plain(model, ids, limit, 0, gen, eos)
                 check_graphs()
                 stats.update(decode_seconds=stats.pop("seconds"), token_ids=output,
+                             min_confidence=min_confidence,
                              start_vram_bytes=start_vram,
                              peak_vram_bytes=torch.cuda.max_memory_allocated())
                 rows.append(_row(backend, draft, "bf16", variant, k, 0.0,
                                  prompt, kind, len(output), stats))
-            _save(run_id, backend, draft, variant, k, 0.0, rows)
+            _save_config(run_id, backend, draft, variant, k, min_confidence, rows)
 
         with torch.compiler.set_stance("fail_on_recompile"):
             config("hf", "plain_start")
             config("hf-compiled", "plain_start")
             for k in ks:
                 config("hf-compiled", "spec", k)
+            for confidence in (0.5,) if small else CONFIDENCES:
+                config("hf-compiled", "spec", 8, confidence)
             config("hf-compiled", "plain_end")
             config("hf", "plain_end")
 
@@ -150,6 +167,43 @@ def fast_sweep(draft, run_id, prompts, small):
     print(json.dumps(metrics))
 
 
+@app.function(image=llama, **gpu_options)
+def llama_pmin(draft, run_id, prompts):
+    precision, prompts = prompts
+    binary = "/app/llama-server"
+    version = subprocess.check_output([binary, "--version"], stderr=subprocess.STDOUT,
+                                      text=True).strip()
+    limit = 128
+    context = max(512, max(len(ids) for _, _, ids in prompts) + limit + 16)
+    base_flags = ["--model", str(_gguf_path(TARGET, precision)), "--gpu-layers", "all",
+                  "--fit", "off", "--ctx-size", str(context), "--parallel", "1",
+                  "--no-cache-prompt", "--host", "127.0.0.1", "--port", "8080"]
+    for k, confidence in [(0, 0.0), (4, 0.0), *((8, p) for p in CONFIDENCES)]:
+        variant = "spec" if k else "plain"
+        flags = base_flags
+        if k:
+            flags = base_flags + ["--spec-type", "draft-simple", "-md",
+                                  str(_gguf_path(draft, precision)), "--spec-draft-ngl", "all",
+                                  "--spec-draft-n-max", str(k), "--spec-draft-p-min", str(confidence)]
+        rows = []
+        with _server(binary, flags):
+            _completion(prompts[0][2], 16)
+            for prompt, kind, ids in prompts:
+                result = _completion(ids, limit)
+                timings = result["timings"]
+                stats = dict(decode_seconds=timings["predicted_ms"] / 1000,
+                             prefill_seconds=timings["prompt_ms"] / 1000,
+                             drafted=timings.get("draft_n", 0),
+                             accepted=timings.get("draft_n_accepted", 0),
+                             llama_version=version, llama_revision=LLAMA_REVISION,
+                             token_ids=result["tokens"], min_confidence=confidence)
+                rows.append(_row("llama.cpp", draft, precision, variant, k, 0.0, prompt, kind,
+                                 timings["predicted_n"], stats))
+        if k and not confidence and not any(row["drafted"] for row in rows):
+            raise RuntimeError(f"llama.cpp / {draft} / K={k} drafted no tokens")
+        _save_config(run_id, "llama.cpp", draft, variant, k, confidence, rows)
+
+
 def _run(drafts, small):
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_id = f"fast-{'smoke-' if small else ''}{stamp}-{uuid4().hex[:8]}"
@@ -157,11 +211,16 @@ def _run(drafts, small):
     local = ROOT / prefix
     local.mkdir(parents=True)
     print(f"Results: {local}")
-    prompts = prepare_fast.remote(drafts, small)
+    prepared = prepare_fast.remote(drafts, small)
+    _, prompts = prepared
     try:
         errors = [result for result in fast_sweep.starmap(
             [(draft, run_id, prompts, small) for draft in drafts], return_exceptions=True,
         ) if isinstance(result, Exception)]
+        if not small:
+            errors.extend(result for result in llama_pmin.starmap(
+                [(draft, run_id, prepared) for draft in drafts], return_exceptions=True,
+            ) if isinstance(result, Exception))
     finally:
         for entry in volume.listdir("results"):
             if entry.path.strip("/") == prefix:

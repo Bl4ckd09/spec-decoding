@@ -76,7 +76,7 @@ class StaticHFModel:
                 1, config.num_key_value_heads, head_dim, model.dtype, self.device,
             )
         self._positions = torch.arange(max_len, device=self.device)
-        self._compiled_lengths = frozenset(compiled_lengths)
+        self._compiled_lengths = tuple(sorted(set(compiled_lengths)))
         if self._compiled_lengths:
             self._compiled = torch.compile(self._logits, mode="reduce-overhead", fullgraph=True,
                                            dynamic=False)
@@ -90,21 +90,27 @@ class StaticHFModel:
             use_cache=True, logits_to_keep=keep,
         ).logits[0]
 
-    def _forward(self, new_ids, keep, compiled=False):
-        end = self.length + new_ids.numel()
-        if end > self.max_len:
-            raise ValueError(f"Static cache capacity exceeded: {end} tokens > max_len={self.max_len}")
-        positions = self._positions[self.length:end]
-        if compiled:
+    def _forward(self, new_ids, keep, compiled_length=None):
+        n = new_ids.numel()
+        end = self.length + n
+        cache_end = self.length + compiled_length if compiled_length is not None else end
+        if cache_end > self.max_len:
+            raise ValueError(f"Static cache capacity exceeded: {cache_end} tokens > max_len={self.max_len}")
+        positions = self._positions[self.length:cache_end]
+        if compiled_length is not None:
+            if n < compiled_length:
+                new_ids = torch.nn.functional.pad(new_ids, (0, compiled_length - n))
             torch.compiler.cudagraph_mark_step_begin()
-            logits = self._compiled(new_ids, positions, keep).clone()
+            logits = self._compiled(new_ids, positions, keep)[:n].clone()
         else:
             logits = self._logits(new_ids, positions, keep)
         self.length = end
         return logits
 
     def forward(self, new_ids):
-        return self._forward(new_ids, 0, new_ids.numel() in self._compiled_lengths)
+        n = new_ids.numel()
+        length = next((length for length in self._compiled_lengths if length >= n), None)
+        return self._forward(new_ids, 0, length)
 
     def prefill(self, ids):
         return self._forward(ids, 1)[0]
@@ -179,10 +185,12 @@ def generate_plain(target, prompt_ids, max_new, temperature, gen, eos_ids, *, lo
 
 @torch.inference_mode()
 def generate_spec(target, draft, prompt_ids, max_new, k, temperature, gen, eos_ids,
-                  *, logit_gaps=None):
+                  *, logit_gaps=None, min_confidence=0.0):
     ids = _inputs(target, prompt_ids, max_new, temperature)
     if k < 1 or draft.device != ids.device:
         raise ValueError("k must be positive and both models must use the same device")
+    if not 0 <= min_confidence <= 1:
+        raise ValueError("min_confidence must be between 0 and 1")
     stats = dict(drafted=0, accepted=0, rounds=0, seconds=0.0, prefill_seconds=0.0)
     if max_new == 0:
         return [], stats
@@ -196,10 +204,10 @@ def generate_spec(target, draft, prompt_ids, max_new, k, temperature, gen, eos_i
     end = prompt_len
     tokens = []
     while len(tokens) < max_new:
-        count = min(k, max_new - len(tokens) - 1)
+        budget = min(k, max_new - len(tokens) - 1)
         first = not tokens
         proposed, probs = [], []
-        for i in range(count):
+        for i in range(budget):
             if first and i == 0:
                 logits = q0
             elif i == 0:
@@ -207,12 +215,18 @@ def generate_spec(target, draft, prompt_ids, max_new, k, temperature, gen, eos_i
             else:
                 logits = draft.forward(proposed[-1])[-1]
             q = _prob(logits, temperature)
+            # Decide before sampling so an attempted proposal still has distribution q.
+            if min_confidence:
+                confidence = q if temperature else logits.float().softmax(dim=-1)
+                if confidence.max().item() < min_confidence:
+                    break
             sample = (logits.argmax().reshape(1) if temperature == 0 else
                       torch.multinomial(q, 1, generator=gen))
             probs.append(q)
             proposed.append(sample)
-        # The target is missing only the pending token after round one.
-        if proposed:
+        count = len(proposed)
+        # Prefill already supplies the first target logits. Later one token is pending.
+        if count:
             context[end:end + count] = torch.cat(proposed)
         if first:
             logits = (torch.cat((p0[None], target.forward(context[end:end + count])))
@@ -236,8 +250,8 @@ def generate_spec(target, draft, prompt_ids, max_new, k, temperature, gen, eos_i
         end += len(emitted)
         context[end - 1] = emitted[-1]
         tokens.extend(emitted)
-        # Leave the last output pending. On full acceptance the draft is also
-        # missing its last proposal. Its next forward ingests both at once.
+        # Leave the last output pending. Catch-up starts at the actual draft
+        # length, even after rounds that produced no proposals.
         target.crop(end - 1)
         draft.crop(min(draft.length, end - 1))
         if emitted[-1] in eos_ids:

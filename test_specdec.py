@@ -18,9 +18,11 @@ def transition(stay):
     return p
 
 
-def distribution_distance(k):
+def distribution_distance(k, *, min_confidence=0.0, samples=512, draft_stay=None):
     p = transition(torch.linspace(0.52, 0.61, 8))
-    q = transition(torch.linspace(0.01, 0.07, 8))
+    if draft_stay is None:
+        draft_stay = torch.linspace(0.01, 0.07, 8)
+    q = transition(draft_stay)
     target, draft = MarkovModel(p.log()), MarkovModel(q.log())
     exact = {(0,): 1.0}
     for _ in range(6):
@@ -31,10 +33,10 @@ def distribution_distance(k):
             if row_prob
         }
     exact = {prefix[1:]: prob for prefix, prob in exact.items()}
-    samples = 512
     gen = torch.Generator().manual_seed(12000 + k)
     observed = Counter(
-        tuple(generate_spec(target, draft, [0], 6, k, 1.0, gen, ())[0])
+        tuple(generate_spec(target, draft, [0], 6, k, 1.0, gen, (),
+                            min_confidence=min_confidence)[0])
         for _ in range(samples)
     )
     return 0.5 * sum(
@@ -51,6 +53,35 @@ TV_LIMIT = 0.29
 @pytest.mark.parametrize("k", [1, 2, 4])
 def test_exact_sequence_distribution(k):
     assert distribution_distance(k) < TV_LIMIT
+
+
+@pytest.mark.parametrize("stop_after_sampling", [False, True])
+def test_early_stop_distribution(monkeypatch, stop_after_sampling):
+    threshold = 0.55
+    counts = Counter()
+    accept = specdec.accept
+
+    def verify(p, q, drafted, gen):
+        if stop_after_sampling:
+            # Discard the first low-probability sample and everything after it.
+            # Verification now treats that position as the target bonus draw.
+            for i, token in enumerate(drafted):
+                if q[i, token] < threshold:
+                    drafted = drafted[:i]
+                    break
+        counts[len(drafted)] += 1
+        return accept(p, q, drafted, gen)
+
+    monkeypatch.setattr(specdec, "accept", verify)
+    distance = distribution_distance(
+        2, min_confidence=0.0 if stop_after_sampling else threshold, samples=2048,
+        draft_stay=torch.tensor([0.5, 0.58, 0.5] + [0.58] * 5),
+    )
+    assert counts[0] > 0 and counts[2] > 0
+    if stop_after_sampling:
+        assert distance >= 0.15
+    else:
+        assert distance < 0.15
 
 
 def always_accept(p, q, drafted, gen):
@@ -197,6 +228,30 @@ def test_static_qwen3_greedy(partial, qwen3, monkeypatch):
             assert stats["accepted"] == stats["drafted"] == 4
 
 
+def test_static_qwen3_confidence(qwen3, monkeypatch):
+    target = StaticHFModel(qwen3, 16)
+    draft = StaticHFModel(qwen3, 16)
+    prompt = [3, 7, 11, 9]
+    gen = torch.Generator().manual_seed(3)
+    expected, _ = generate_plain(HFModel(qwen3), prompt, 8, 0, gen, ())
+    prefill, forward = draft.prefill, draft.forward
+    blocks = []
+
+    def propose(ids):
+        blocks.append(ids.tolist())
+        logits = forward(ids)
+        return logits * (0 if len(blocks) in (1, 2, 4) else 1000)
+
+    monkeypatch.setattr(draft, "prefill", lambda ids: prefill(ids) * 0)
+    monkeypatch.setattr(draft, "forward", propose)
+    actual, stats = generate_spec(target, draft, prompt, 8, 2, 0, gen, (),
+                                  min_confidence=0.5)
+    assert actual == expected
+    assert blocks == [[token] for token in expected[:6]]
+    assert stats["drafted"] == stats["accepted"] == 3
+    assert target.length == len(prompt) + len(actual) - 1
+
+
 @torch.inference_mode()
 def test_static_qwen3_crop_masks_stale_tokens(qwen3):
     model = StaticHFModel(qwen3, 8)
@@ -219,3 +274,29 @@ def test_static_qwen3_capacity(qwen3):
     with pytest.raises(ValueError, match="max_len=4"):
         model.forward(torch.tensor([5]))
     assert model.length == 4
+
+
+@torch.inference_mode()
+def test_static_qwen3_padding(qwen3, monkeypatch):
+    calls = []
+
+    def compile_eager(logits, **kwargs):
+        def run(ids, positions, keep):
+            calls.append((len(ids), positions.tolist()))
+            return logits(ids, positions, keep)
+        return run
+
+    monkeypatch.setattr(torch, "compile", compile_eager)
+    monkeypatch.setattr(torch.compiler, "cudagraph_mark_step_begin", lambda: None, raising=False)
+    padded = StaticHFModel(qwen3, 12, (4, 2))
+    eager = StaticHFModel(qwen3, 12)
+    prefix = torch.tensor([3, 7])
+    torch.testing.assert_close(padded.prefill(prefix), eager.prefill(prefix))
+    assert not calls
+    for block in (torch.tensor([17]), torch.tensor([21, 6, 5]), torch.arange(1, 6)):
+        torch.testing.assert_close(padded.forward(block), eager.forward(block))
+        assert padded.length == eager.length
+    assert calls == [(2, [2, 3]), (4, [3, 4, 5, 6])]
+    with pytest.raises(ValueError, match="13 tokens > max_len=12"):
+        padded.forward(torch.tensor([8]))
+    assert padded.length == 11

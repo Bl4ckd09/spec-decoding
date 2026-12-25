@@ -11,18 +11,19 @@ def _differences(rows, reference):
     differences = {}
     for row in rows:
         prompt = row["prompt"]
-        tokens = [dict(position=i, plain_compiled=expected, actual=actual)
-                  for i, (expected, actual) in enumerate(zip_longest(reference[prompt], row["token_ids"]))
-                  if expected != actual]
-        if tokens:
-            differences[prompt] = tokens
-    return differences
+        for i, (expected, actual) in enumerate(zip_longest(reference[prompt], row["token_ids"])):
+            if expected != actual:
+                differences[prompt] = i
+                break
+    return dict(prompts_diverged=len(differences), first_differing_positions=differences)
 
 
 def summarize(folder):
     grouped = defaultdict(lambda: defaultdict(list))
     metrics = {}
-    for file in sorted(folder.glob("hf-*.json")):
+    for file in sorted(folder.glob("*.json")):
+        if not file.name.startswith(("hf-", "llama.cpp-")):
+            continue
         rows = json.loads(file.read_text())
         if not isinstance(rows, list) or not rows:
             raise ValueError(f"No benchmark rows in {file}")
@@ -33,19 +34,29 @@ def summarize(folder):
             for row in rows:
                 if row["temperature"] != 0:
                     raise ValueError(f"Expected greedy decoding in {file}")
-                grouped[row["draft"]][row["backend"], row["variant"], row["k"]].append(row)
+                key = row["backend"], row["variant"], row["k"], row.get("min_confidence", 0.0)
+                grouped[row["draft"]][key].append(row)
     if not grouped or metrics.keys() != grouped.keys():
         raise ValueError(f"Missing fast benchmark rows or metrics in {folder}")
 
     series = []
     for draft, configs in sorted(grouped.items()):
-        compiled_start = ("hf-compiled", "plain_start", 0)
-        plain_keys = [(backend, variant, 0) for backend in ("hf", "hf-compiled")
+        plain_keys = [(backend, variant, 0, 0.0) for backend in ("hf", "hf-compiled")
                       for variant in ("plain_start", "plain_end")]
-        reference_rows = configs.get(compiled_start, [])
+        reference_rows = configs.get(("hf-compiled", "plain_start", 0, 0.0), [])
         reference = {row["prompt"]: row["token_ids"] for row in reference_rows}
-        ks = (4,) if len(reference) == 2 else (2, 4, 6, 8)
-        spec_keys = [("hf-compiled", "spec", k) for k in ks]
+        smoke = len(reference) == 2
+        ks = (4,) if smoke else (2, 4, 6, 8)
+        spec_keys = [("hf-compiled", "spec", k, 0.0) for k in ks]
+        llama_plain = ("llama.cpp", "plain", 0, 0.0)
+        confidences = (0.3, 0.5, 0.7)
+        if reference_rows and "min_confidence" in reference_rows[0]:
+            spec_keys.extend(("hf-compiled", "spec", 8, p)
+                             for p in ((0.5,) if smoke else confidences))
+            if not smoke:
+                plain_keys.append(llama_plain)
+                spec_keys.append(("llama.cpp", "spec", 4, 0.0))
+                spec_keys.extend(("llama.cpp", "spec", 8, p) for p in confidences)
         if len(reference) not in (2, 16) or configs.keys() != set(plain_keys + spec_keys):
             raise ValueError(f"Missing or unexpected configurations for {draft}")
         for config in configs.values():
@@ -54,28 +65,38 @@ def summarize(folder):
 
         baselines = {}
         for backend in ("hf", "hf-compiled"):
-            start, end = (configs[backend, variant, 0] for variant in ("plain_start", "plain_end"))
+            start, end = (configs[backend, variant, 0, 0.0] for variant in ("plain_start", "plain_end"))
             baselines[backend] = dict(
                 decode_tokens_per_second=_speed(start + end),
                 start_tokens_per_second=_speed(start), end_tokens_per_second=_speed(end),
                 token_differences=dict(start=_differences(start, reference),
                                        end=_differences(end, reference)),
             )
+        references = {"hf-compiled": reference}
+        if llama_plain in configs:
+            rows = configs[llama_plain]
+            baselines["llama.cpp"] = dict(decode_tokens_per_second=_speed(rows),
+                                          precision=rows[0]["precision"],
+                                          **_differences(rows, reference))
+            references["llama.cpp"] = {row["prompt"]: row["token_ids"] for row in rows}
         spec = []
-        for key in spec_keys:
-            rows = configs[key]
+        for backend, variant, k, min_confidence in spec_keys:
+            rows = configs[backend, variant, k, min_confidence]
             drafted = sum(row["drafted"] for row in rows)
             accepted = sum(row["accepted"] for row in rows)
             if not 0 <= accepted <= drafted:
-                raise ValueError(f"Invalid draft counts for {draft} / K={key[2]}")
+                raise ValueError(f"Invalid draft counts for {draft} / K={k}")
             speed = _speed(rows)
-            differences = _differences(rows, reference)
+            baseline_names = (("llama", "llama.cpp"),) if backend == "llama.cpp" else (
+                ("eager", "hf"), ("compiled", "hf-compiled"),
+            )
             spec.append(dict(
-                k=key[2], decode_tokens_per_second=speed, drafted=drafted, accepted=accepted,
+                backend=backend, k=k, min_confidence=min_confidence,
+                decode_tokens_per_second=speed, drafted=drafted, accepted=accepted,
                 acceptance=accepted / drafted if drafted else None,
-                speedup_vs_eager_plain=speed / baselines["hf"]["decode_tokens_per_second"],
-                speedup_vs_compiled_plain=speed / baselines["hf-compiled"]["decode_tokens_per_second"],
-                prompts_diverged=len(differences), token_differences=differences,
+                **{f"speedup_vs_{name}_plain": speed / baselines[key]["decode_tokens_per_second"]
+                   for name, key in baseline_names},
+                **_differences(rows, references[backend]),
             ))
         series.append(dict(draft=draft, baselines=baselines, spec=spec, metrics=metrics[draft]))
     return dict(run=folder.name, series=series)
