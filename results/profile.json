@@ -1,0 +1,452 @@
+{
+  "default": {
+    "cpu_label": "default",
+    "cpu_count": 17,
+    "cpu_model": "unknown",
+    "torch_num_threads": 1,
+    "prompt_tokens": 64,
+    "temperature": 0,
+    "forwards": [
+      {
+        "model": "Qwen3-8B",
+        "new_tokens": 1,
+        "dispatch_ms": {
+          "median": 49.612301499999845,
+          "p90": 50.597458400001116
+        },
+        "wall_ms": {
+          "median": 65.85607650000114,
+          "p90": 66.34434910000166
+        },
+        "gpu_busy_ms": {
+          "median": 62.4954665,
+          "p90": 62.5098685
+        },
+        "kernels_per_forward": {
+          "median": 2036.0,
+          "p90": 2036.0
+        }
+      },
+      {
+        "model": "Qwen3-8B",
+        "new_tokens": 3,
+        "dispatch_ms": {
+          "median": 71.3730659999996,
+          "p90": 72.20957510000048
+        },
+        "wall_ms": {
+          "median": 77.01341000000284,
+          "p90": 77.89500599999926
+        },
+        "gpu_busy_ms": {
+          "median": 67.1296795,
+          "p90": 67.138036
+        },
+        "kernels_per_forward": {
+          "median": 2365.0,
+          "p90": 2365.0
+        }
+      },
+      {
+        "model": "Qwen3-8B",
+        "new_tokens": 5,
+        "dispatch_ms": {
+          "median": 69.54001350000283,
+          "p90": 71.69694389999535
+        },
+        "wall_ms": {
+          "median": 75.20985150000215,
+          "p90": 77.27549169999932
+        },
+        "gpu_busy_ms": {
+          "median": 67.17512099999999,
+          "p90": 67.1961318
+        },
+        "kernels_per_forward": {
+          "median": 2365.0,
+          "p90": 2365.0
+        }
+      },
+      {
+        "model": "Qwen3-8B",
+        "new_tokens": 9,
+        "dispatch_ms": {
+          "median": 70.86880399999984,
+          "p90": 71.8783402999982
+        },
+        "wall_ms": {
+          "median": 76.53390400000148,
+          "p90": 77.55208469999886
+        },
+        "gpu_busy_ms": {
+          "median": 67.559231,
+          "p90": 67.5890504
+        },
+        "kernels_per_forward": {
+          "median": 2365.0,
+          "p90": 2365.0
+        }
+      },
+      {
+        "model": "Qwen3-0.6B",
+        "new_tokens": 1,
+        "dispatch_ms": {
+          "median": 47.802633999999955,
+          "p90": 58.68302990001126
+        },
+        "wall_ms": {
+          "median": 49.02227850000074,
+          "p90": 59.89215849999994
+        },
+        "gpu_busy_ms": {
+          "median": 7.847282,
+          "p90": 7.8512346
+        },
+        "kernels_per_forward": {
+          "median": 1588.0,
+          "p90": 1588.0
+        }
+      },
+      {
+        "model": "Qwen3-1.7B",
+        "new_tokens": 1,
+        "dispatch_ms": {
+          "median": 47.54578650000241,
+          "p90": 47.941626099988355
+        },
+        "wall_ms": {
+          "median": 49.93638200000561,
+          "p90": 50.33310970000002
+        },
+        "gpu_busy_ms": {
+          "median": 16.636372,
+          "p90": 16.6374215
+        },
+        "kernels_per_forward": {
+          "median": 1588.0,
+          "p90": 1588.0
+        }
+      }
+    ],
+    "draft_ops": {
+      "Qwen3-0.6B": {
+        "_prob": {
+          "median": 0.07448049999680961,
+          "p90": 0.08950560000187124
+        },
+        "argmax": {
+          "median": 0.04023700000033159,
+          "p90": 0.04597740000065187
+        },
+        "crop": {
+          "median": 0.391371000006302,
+          "p90": 0.4112407999940615
+        },
+        "accept": {
+          "median": 0.6135250000056658,
+          "p90": 0.6326353999980938
+        }
+      },
+      "Qwen3-1.7B": {
+        "_prob": {
+          "median": 0.074632000000463,
+          "p90": 0.09298359998979322
+        },
+        "argmax": {
+          "median": 0.03999950000377339,
+          "p90": 0.04434029999487166
+        },
+        "crop": {
+          "median": 0.3897844999940503,
+          "p90": 0.4136459000051218
+        },
+        "accept": {
+          "median": 0.5968345000013642,
+          "p90": 0.6119732000087197
+        }
+      }
+    },
+    "generation": [
+      {
+        "draft": null,
+        "k": 0,
+        "tokens": 64,
+        "drafted": 0,
+        "accepted": 0,
+        "rounds": 64,
+        "seconds": 4.236205400000003,
+        "prefill_seconds": 0.07965409400000567,
+        "seconds_per_round": 0.06619070937500005
+      },
+      {
+        "draft": "Qwen3-0.6B",
+        "k": 2,
+        "tokens": 64,
+        "drafted": 42,
+        "accepted": 42,
+        "rounds": 22,
+        "seconds": 3.840637242999989,
+        "prefill_seconds": 0.12067397600000618,
+        "seconds_per_round": 0.17457442013636315
+      },
+      {
+        "draft": "Qwen3-0.6B",
+        "k": 8,
+        "tokens": 64,
+        "drafted": 70,
+        "accepted": 55,
+        "rounds": 9,
+        "seconds": 3.9664731189999998,
+        "prefill_seconds": 0.11259891900000696,
+        "seconds_per_round": 0.4407192354444444
+      },
+      {
+        "draft": "Qwen3-1.7B",
+        "k": 2,
+        "tokens": 64,
+        "drafted": 42,
+        "accepted": 42,
+        "rounds": 22,
+        "seconds": 3.78561809,
+        "prefill_seconds": 0.11066665799999953,
+        "seconds_per_round": 0.17207354954545453
+      },
+      {
+        "draft": "Qwen3-1.7B",
+        "k": 8,
+        "tokens": 64,
+        "drafted": 56,
+        "accepted": 56,
+        "rounds": 8,
+        "seconds": 3.297624882000008,
+        "prefill_seconds": 0.11426597899999535,
+        "seconds_per_round": 0.412203110250001
+      }
+    ]
+  },
+  "cpu=8": {
+    "cpu_label": "cpu=8",
+    "cpu_count": 24,
+    "cpu_model": "unknown",
+    "torch_num_threads": 8,
+    "prompt_tokens": 64,
+    "temperature": 0,
+    "forwards": [
+      {
+        "model": "Qwen3-8B",
+        "new_tokens": 1,
+        "dispatch_ms": {
+          "median": 48.64697349999858,
+          "p90": 49.22068659999823
+        },
+        "wall_ms": {
+          "median": 65.71754650000017,
+          "p90": 66.04160029999662
+        },
+        "gpu_busy_ms": {
+          "median": 62.5341755,
+          "p90": 62.5458795
+        },
+        "kernels_per_forward": {
+          "median": 2036.0,
+          "p90": 2036.0
+        }
+      },
+      {
+        "model": "Qwen3-8B",
+        "new_tokens": 3,
+        "dispatch_ms": {
+          "median": 69.80458800000022,
+          "p90": 70.49766859999878
+        },
+        "wall_ms": {
+          "median": 75.47606449999833,
+          "p90": 76.15041720000093
+        },
+        "gpu_busy_ms": {
+          "median": 66.89763199999999,
+          "p90": 66.9325247
+        },
+        "kernels_per_forward": {
+          "median": 2365.0,
+          "p90": 2365.0
+        }
+      },
+      {
+        "model": "Qwen3-8B",
+        "new_tokens": 5,
+        "dispatch_ms": {
+          "median": 70.2689465000006,
+          "p90": 70.84140259999572
+        },
+        "wall_ms": {
+          "median": 75.90577350000416,
+          "p90": 76.4843108000008
+        },
+        "gpu_busy_ms": {
+          "median": 67.3600365,
+          "p90": 67.3674835
+        },
+        "kernels_per_forward": {
+          "median": 2365.0,
+          "p90": 2365.0
+        }
+      },
+      {
+        "model": "Qwen3-8B",
+        "new_tokens": 9,
+        "dispatch_ms": {
+          "median": 69.9140324999945,
+          "p90": 74.28949400000278
+        },
+        "wall_ms": {
+          "median": 75.60475949999557,
+          "p90": 79.91837090000189
+        },
+        "gpu_busy_ms": {
+          "median": 67.5410845,
+          "p90": 67.5840196
+        },
+        "kernels_per_forward": {
+          "median": 2365.0,
+          "p90": 2365.0
+        }
+      },
+      {
+        "model": "Qwen3-0.6B",
+        "new_tokens": 1,
+        "dispatch_ms": {
+          "median": 47.27320949999836,
+          "p90": 50.67942410000228
+        },
+        "wall_ms": {
+          "median": 48.493488500000126,
+          "p90": 51.885493800000404
+        },
+        "gpu_busy_ms": {
+          "median": 7.886698,
+          "p90": 7.8878102
+        },
+        "kernels_per_forward": {
+          "median": 1588.0,
+          "p90": 1588.0
+        }
+      },
+      {
+        "model": "Qwen3-1.7B",
+        "new_tokens": 1,
+        "dispatch_ms": {
+          "median": 47.502133999998364,
+          "p90": 48.67234980000035
+        },
+        "wall_ms": {
+          "median": 49.89335449999999,
+          "p90": 51.045553600000915
+        },
+        "gpu_busy_ms": {
+          "median": 16.6855,
+          "p90": 16.691337600000004
+        },
+        "kernels_per_forward": {
+          "median": 1588.0,
+          "p90": 1588.0
+        }
+      }
+    ],
+    "draft_ops": {
+      "Qwen3-0.6B": {
+        "_prob": {
+          "median": 0.07475149999436326,
+          "p90": 0.08703400000626971
+        },
+        "argmax": {
+          "median": 0.04077749999709113,
+          "p90": 0.0470747999941068
+        },
+        "crop": {
+          "median": 0.38214050000107136,
+          "p90": 0.3946677000044474
+        },
+        "accept": {
+          "median": 0.580291500000385,
+          "p90": 0.6107213000021261
+        }
+      },
+      "Qwen3-1.7B": {
+        "_prob": {
+          "median": 0.07403199999345134,
+          "p90": 0.0855963999995879
+        },
+        "argmax": {
+          "median": 0.040340999994725735,
+          "p90": 0.04351150000161397
+        },
+        "crop": {
+          "median": 0.37078950000335453,
+          "p90": 0.3842035999909399
+        },
+        "accept": {
+          "median": 0.5822465000022703,
+          "p90": 0.604363600001534
+        }
+      }
+    },
+    "generation": [
+      {
+        "draft": null,
+        "k": 0,
+        "tokens": 64,
+        "drafted": 0,
+        "accepted": 0,
+        "rounds": 64,
+        "seconds": 4.266835180000001,
+        "prefill_seconds": 0.07934912700000041,
+        "seconds_per_round": 0.06666929968750002
+      },
+      {
+        "draft": "Qwen3-0.6B",
+        "k": 2,
+        "tokens": 64,
+        "drafted": 42,
+        "accepted": 42,
+        "rounds": 22,
+        "seconds": 3.838860944000004,
+        "prefill_seconds": 0.11619602400000417,
+        "seconds_per_round": 0.17449367927272744
+      },
+      {
+        "draft": "Qwen3-0.6B",
+        "k": 8,
+        "tokens": 64,
+        "drafted": 70,
+        "accepted": 55,
+        "rounds": 9,
+        "seconds": 4.079454673000001,
+        "prefill_seconds": 0.11393900100000565,
+        "seconds_per_round": 0.4532727414444445
+      },
+      {
+        "draft": "Qwen3-1.7B",
+        "k": 2,
+        "tokens": 64,
+        "drafted": 42,
+        "accepted": 42,
+        "rounds": 22,
+        "seconds": 3.7872197899999946,
+        "prefill_seconds": 0.11488821100000735,
+        "seconds_per_round": 0.17214635409090884
+      },
+      {
+        "draft": "Qwen3-1.7B",
+        "k": 8,
+        "tokens": 64,
+        "drafted": 56,
+        "accepted": 56,
+        "rounds": 8,
+        "seconds": 3.316010331000001,
+        "prefill_seconds": 0.11849414099999933,
+        "seconds_per_round": 0.41450129137500014
+      }
+    ]
+  }
+}
