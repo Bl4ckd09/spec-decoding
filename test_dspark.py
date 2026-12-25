@@ -9,7 +9,7 @@ from transformers.models.qwen3.modeling_qwen3 import Qwen3RotaryEmbedding, rotat
 from dflash import DFlashTarget
 from dspark import BLOCK_SIZE, VERIFY_BLOCK_SIZE, DSparkDraft, generate_dspark
 from parity_dspark import ROPE_THETA, tiny_models
-from specdec import HFModel, MarkovModel, generate_plain
+from specdec import HFModel, MarkovModel, _prob, generate_plain
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -209,7 +209,7 @@ def _distribution_draft():
         draft.markov_head.markov_w1.weight.zero_()
         draft.markov_head.markov_w1.weight[:, 0] = 1.0
         draft.markov_head.markov_w2.weight.zero_()
-        draft.markov_head.markov_w2.weight[5, 0] = 5.0
+        draft.markov_head.markov_w2.weight[5, 0] = 3.0
         draft.markov_head.markov_w2.weight[6, 0] = -10.0
     return draft
 
@@ -254,27 +254,29 @@ def test_dspark_fully_accepted_block_respects_limits(eos, accepted):
     assert target.length == len(actual)
 
 
-def _distribution_distance():
+def _distribution_distance(temperature):
     states = torch.arange(6)
     p = torch.zeros(7, 7)
     p[states, states % 5] = torch.linspace(0.25, 0.65, 6)
     p[states, (states + 1) % 5] = 0.875 - p[states, states % 5]
     p[:6, 5] = 0.125
+    logits = p.log()
+    probs = _prob(logits, temperature)
     exact = {(0,): 1.0}
     for _ in range(4):
         exact = {
             (*prefix, token): prob * transition
             for prefix, prob in exact.items()
-            for token, transition in enumerate(p[prefix[-1]].tolist())
+            for token, transition in enumerate(probs[prefix[-1]].tolist())
             if transition
         }
     exact = {prefix[1:]: prob for prefix, prob in exact.items()}
     draft = _distribution_draft()
-    target = _DistributionTarget(p.log(), draft.fc.in_features)
+    target = _DistributionTarget(logits, draft.fc.in_features)
     gen = torch.Generator().manual_seed(702)
     samples = 1536
     observed = Counter(
-        tuple(generate_dspark(target, draft, [0], 4, 2, 1.0, gen, ())[0])
+        tuple(generate_dspark(target, draft, [0], 4, 2, temperature, gen, ())[0])
         for _ in range(samples)
     )
     return 0.5 * sum(
@@ -287,5 +289,6 @@ def _distribution_distance():
 TV_LIMIT = 0.17
 
 
-def test_dspark_exact_sequence_distribution():
-    assert _distribution_distance() < TV_LIMIT
+@pytest.mark.parametrize("temperature", [1.0, 2.0])
+def test_dspark_exact_sequence_distribution(temperature):
+    assert _distribution_distance(temperature) < TV_LIMIT

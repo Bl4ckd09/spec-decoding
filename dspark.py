@@ -57,28 +57,29 @@ class DSparkDraft(DFlashDraft):
             else:
                 print(f"DSpark {name}: kept checkpoint weights")
 
-    def forward(self, seed, features, context_positions, block_positions, temperature, noise):
+    def forward(self, seed, features, context_positions, block_positions, noise=None):
         hidden = self._backbone(self.embed_tokens, seed, features, context_positions, block_positions)
         base_logits = self.lm_head(self.norm(hidden))
         previous = seed
         tokens, corrected = [], []
         for i, base in enumerate(base_logits.unbind()):
             logits = base + self.markov_head.markov_w2(self.markov_head.markov_w1(previous))[0]
-            scores = logits if temperature == 0 else logits.float() / temperature + noise[i]
+            scores = logits if noise is None else logits.float() + noise[i]
             previous = scores.argmax().reshape(1)
             tokens.append(previous)
             corrected.append(logits)
         return torch.cat(tokens), torch.stack(corrected)
 
-    def propose(self, seed, features, temperature=0.0, noise=None):
-        return self._run_proposal(seed, features, temperature, noise)
+    def gumbel_noise(self, gen):
+        return torch.empty((BLOCK_SIZE, self.lm_head.out_features), device=self.device,
+                           dtype=torch.float32).exponential_(generator=gen).log_().neg_()
+
+    def propose(self, seed, features, noise=None):
+        return self._run_proposal(seed, features, noise)
 
     def sample(self, seed, features, count, temperature, gen):
-        noise = None
-        if temperature > 0:
-            noise = torch.empty((BLOCK_SIZE, self.lm_head.out_features), device=self.device,
-                                dtype=torch.float32).exponential_(generator=gen).log_().neg_()
-        tokens, logits = self.propose(seed, features, temperature, noise)
+        noise = self.gumbel_noise(gen).mul_(temperature) if temperature > 0 else None
+        tokens, logits = self.propose(seed, features, noise)
         return tokens[:count], _prob(logits[:count], temperature)
 
 

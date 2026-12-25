@@ -58,12 +58,12 @@ def dspark_sweep(run_id, prompts, small=False):
     from transformers import AutoModelForCausalLM
 
     from dflash import BLOCK_SIZE as DFLASH_BLOCK_SIZE, DFlashDraft, DFlashTarget, generate_dflash
-    from dspark import BLOCK_SIZE, VERIFY_BLOCK_SIZE, DSparkDraft, generate_dspark
+    from dspark import VERIFY_BLOCK_SIZE, DSparkDraft, generate_dspark
     from modal_fast import _graph_guards
     from specdec import HFModel, generate_plain
 
     limit = 32 if small else 128
-    spec = [(7, 0.0)] if small else [(4, 0.0), (5, 0.0), (7, 0.0), (7, 0.8)]
+    spec = [(7, 0.0), (7, 0.8)] if small else [(4, 0.0), (5, 0.0), (7, 0.0), (7, 0.8)]
     _check_prompts(prompts, small, limit, max(VERIFY_BLOCK_SIZE, DFLASH_BLOCK_SIZE))
 
     volume.reload()
@@ -106,16 +106,14 @@ def dspark_sweep(run_id, prompts, small=False):
         seed_token = logits[-1].argmax().reshape(1)
         del logits
 
-        def propose_dspark(temperature=0.0, noise=None):
+        def propose_dspark(noise=None):
             draft.prefill(prefix_features)
-            return draft.propose(seed_token, features, temperature, noise)
+            return draft.propose(seed_token, features, noise)
 
-        _warm("dspark.propose(temp=0.0)", propose_dspark, require_replay)
-        for temperature in sorted({t for _, t in spec if t > 0}):
-            warm_noise = torch.empty((BLOCK_SIZE, draft.lm_head.out_features), device=model.device,
-                                     dtype=torch.float32).exponential_(generator=gen).log_().neg_()
-            _warm(f"dspark.propose(temp={temperature})",
-                  lambda t=temperature, n=warm_noise: propose_dspark(t, n), require_replay)
+        _warm("dspark.propose(greedy)", propose_dspark, require_replay)
+        if any(t > 0 for _, t in spec):
+            warm_noise = draft.gumbel_noise(gen)
+            _warm("dspark.propose(sampled)", lambda: propose_dspark(warm_noise), require_replay)
         sync()
         warmup_seconds = perf_counter() - start
         compile_cache.commit()
