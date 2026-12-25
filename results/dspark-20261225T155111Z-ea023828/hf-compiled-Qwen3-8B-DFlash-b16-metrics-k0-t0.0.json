@@ -1,0 +1,10 @@
+[
+  {
+    "draft": "Qwen3-8B-DFlash-b16",
+    "warmup_seconds": 30.659984188000067,
+    "repeats": 60,
+    "cached_prefix_tokens": 21,
+    "target_verify_wall_ms": 69.03555949998008,
+    "draft_propose_wall_ms": 15.307445500013728
+  }
+]
