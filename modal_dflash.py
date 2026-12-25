@@ -65,8 +65,7 @@ def _convert(source, output, *flags):
     return True
 
 
-@app.function(image=converter, volumes=gpu_options["volumes"], timeout=3600, memory=32768)
-def convert_dflash():
+def _convert_target_and_draft(draft_path, draft_gguf, draft_label):
     from huggingface_hub import hf_hub_download
 
     volume.reload()
@@ -79,10 +78,108 @@ def convert_dflash():
         hf_hub_download(f"Qwen/{TARGET}-GGUF", fallback.name,
                         revision=GGUF_REVISIONS[TARGET], local_dir=fallback.parent)
         volume.commit()
-    has_draft = _convert(DRAFT_PATH, DRAFT_GGUF, "--target-model-dir", str(target))
+    has_draft = _convert(draft_path, draft_gguf, "--target-model-dir", str(target))
     if not has_draft:
-        print("Running llama.cpp plain only because the DFlash draft could not be converted.")
+        print(f"Running llama.cpp plain only because the {draft_label} draft could not be converted.")
     return precision, has_draft
+
+
+@app.function(image=converter, volumes=gpu_options["volumes"], timeout=3600, memory=32768)
+def convert_dflash():
+    return _convert_target_and_draft(DRAFT_PATH, DRAFT_GGUF, "DFlash")
+
+
+def _check_prompts(prompts, small, limit, block_size):
+    if len(prompts) != (2 if small else 16):
+        raise ValueError(f"Unexpected prompt count: {len(prompts)}")
+    for prompt, _, ids in prompts:
+        if len(ids) + limit + block_size - 1 > MAX_LEN:
+            raise ValueError(f"Prompt {prompt} and padded generation exceed max_len={MAX_LEN}")
+
+
+def _warm(name, call, require_replay):
+    for _ in range(WARMUP):
+        output = call()
+    require_replay(name)
+    return output
+
+
+def _measure(sync, check_graphs, call):
+    sync()
+    start = perf_counter()
+    call()
+    sync()
+    elapsed = 1000 * (perf_counter() - start)
+    check_graphs()
+    return elapsed
+
+
+def _run_config(run_id, backend, draft_name, variant, prompts, limit, decoder, draft,
+                generate_spec_fn, gen, eos, check_graphs, *, k=0, temperature=0.0):
+    import torch
+    from specdec import generate_plain
+
+    rows = []
+    for seed, (prompt, kind, ids) in enumerate(prompts):
+        decoder.crop(0)
+        torch.cuda.reset_peak_memory_stats()
+        start_vram = torch.cuda.memory_allocated()
+        gen.manual_seed(seed)
+        if k:
+            accepted = []
+            output, stats = generate_spec_fn(decoder, draft, ids, limit, k, temperature,
+                                             gen, eos, accepted_per_round=accepted)
+            stats["accepted_histogram"] = dict(sorted(Counter(accepted).items()))
+        else:
+            output, stats = generate_plain(decoder, ids, limit, temperature, gen, eos)
+        check_graphs()
+        stats.update(decode_seconds=stats.pop("seconds"), start_vram_bytes=start_vram,
+                     peak_vram_bytes=torch.cuda.max_memory_allocated())
+        if not temperature:
+            stats.update(token_ids=output, first_mismatch=None)
+        rows.append(_row(backend, draft_name, "bf16", variant, k, temperature, prompt, kind,
+                         len(output), stats))
+    _save(run_id, backend, draft_name, variant, k, temperature, rows)
+    return rows
+
+
+def _replay_mismatches(run_id, target, prompts, reference, greedy, gen, eos, check_graphs,
+                       replays=None):
+    from specdec import generate_plain
+
+    if replays is None:
+        replays = {}
+    for backend, draft_name, variant, k, rows in greedy:
+        if rows is reference:
+            continue
+        changed = False
+        for seed, ((prompt, _, ids), baseline, row) in enumerate(zip(prompts, reference, rows)):
+            expected, actual = baseline["token_ids"], row["token_ids"]
+            if expected == actual:
+                continue
+            position = next(i for i, (a, b) in enumerate(zip_longest(expected, actual)) if a != b)
+            key = prompt, position
+            if key not in replays:
+                gaps = []
+                plain, _ = generate_plain(target, ids, position + 1, 0, gen.manual_seed(seed),
+                                          eos, logit_gaps=gaps)
+                check_graphs()
+                replay_changed = plain != expected[:position + 1]
+                gap = gaps[position] if not replay_changed and position < len(gaps) else None
+                replays[key] = replay_changed, gap
+            replay_changed, gap = replays[key]
+            if replay_changed:
+                row["replay_changed"] = True
+            row["first_mismatch"] = dict(
+                position=position,
+                plain_token=expected[position] if position < len(expected) else None,
+                spec_token=actual[position] if position < len(actual) else None,
+                plain_top2_logit_gap=gap,
+            )
+            changed = True
+        if changed:
+            _save(run_id, backend, draft_name, variant, k, 0.0, rows)
+    return replays
 
 
 @app.function(image=image, **{**gpu_options, "volumes": {str(DATA): volume, CACHE: compile_cache}})
@@ -99,11 +196,7 @@ def dflash_sweep(run_id, prompts, small=False):
 
     limit = 32 if small else 128
     spec = [(15, 0.0)] if small else [(4, 0.0), (8, 0.0), (12, 0.0), (15, 0.0), (15, 0.8)]
-    if len(prompts) != (2 if small else 16):
-        raise ValueError(f"Unexpected prompt count: {len(prompts)}")
-    for prompt, _, ids in prompts:
-        if len(ids) + limit + BLOCK_SIZE - 1 > MAX_LEN:
-            raise ValueError(f"Prompt {prompt} and padded generation exceed max_len={MAX_LEN}")
+    _check_prompts(prompts, small, limit, BLOCK_SIZE)
 
     volume.reload()
     compile_cache.reload()
@@ -125,12 +218,6 @@ def dflash_sweep(run_id, prompts, small=False):
         prefix, block = probe[:-BLOCK_SIZE], probe[-BLOCK_SIZE:]
         require_replay, check_graphs = _graph_guards(model.device)
 
-        def warm(name, call):
-            for _ in range(WARMUP):
-                output = call()
-            require_replay(name)
-            return output
-
         def run_target(call, ids):
             target.crop(len(prefix))
             return call(ids)
@@ -140,8 +227,9 @@ def dflash_sweep(run_id, prompts, small=False):
         generate_plain(eager, probe, 16, 0, gen, eos)
         eager.crop(0)
         _, prefix_features = target.prefill_with_features(prefix)
-        warm("target.forward(1)", lambda: run_target(target.forward, block[:1]))
-        logits, features = warm("target.verify(16)", lambda: run_target(target.verify, block))
+        _warm("target.forward(1)", lambda: run_target(target.forward, block[:1]), require_replay)
+        logits, features = _warm("target.verify(16)", lambda: run_target(target.verify, block),
+                                 require_replay)
         seed_token = logits[-1].argmax().reshape(1)
         del logits
 
@@ -149,7 +237,7 @@ def dflash_sweep(run_id, prompts, small=False):
             draft.prefill(prefix_features)
             return draft.propose(seed_token, features)
 
-        warm("draft.propose(16 context rows)", propose)
+        _warm("draft.propose(16 context rows)", propose, require_replay)
         sync()
         warmup_seconds = perf_counter() - start
         compile_cache.commit()
@@ -157,39 +245,11 @@ def dflash_sweep(run_id, prompts, small=False):
 
         def config(backend, variant, k=0, temperature=0.0):
             decoder = eager if backend == "hf" else target
-            rows = []
-            for seed, (prompt, kind, ids) in enumerate(prompts):
-                decoder.crop(0)
-                torch.cuda.reset_peak_memory_stats()
-                start_vram = torch.cuda.memory_allocated()
-                gen.manual_seed(seed)
-                if k:
-                    accepted = []
-                    output, stats = generate_dflash(target, draft, ids, limit, k, temperature,
-                                                    gen, eos, accepted_per_round=accepted)
-                    stats["accepted_histogram"] = dict(sorted(Counter(accepted).items()))
-                else:
-                    output, stats = generate_plain(decoder, ids, limit, temperature, gen, eos)
-                check_graphs()
-                stats.update(decode_seconds=stats.pop("seconds"), start_vram_bytes=start_vram,
-                             peak_vram_bytes=torch.cuda.max_memory_allocated())
-                if not temperature:
-                    stats.update(token_ids=output, first_mismatch=None)
-                rows.append(_row(backend, DRAFT, "bf16", variant, k, temperature, prompt, kind,
-                                 len(output), stats))
-            _save(run_id, backend, DRAFT, variant, k, temperature, rows)
+            rows = _run_config(run_id, backend, DRAFT, variant, prompts, limit, decoder, draft,
+                               generate_dflash, gen, eos, check_graphs, k=k, temperature=temperature)
             if not temperature:
-                greedy.append((backend, variant, k, rows))
+                greedy.append((backend, DRAFT, variant, k, rows))
             return rows
-
-        def measure(call):
-            sync()
-            start = perf_counter()
-            call()
-            sync()
-            elapsed = 1000 * (perf_counter() - start)
-            check_graphs()
-            return elapsed
 
         with torch.compiler.set_stance("fail_on_recompile"):
             config("hf", "plain_start")
@@ -204,46 +264,16 @@ def dflash_sweep(run_id, prompts, small=False):
             target.prefill_with_features(prefix)
             for _ in range(REPEATS):
                 target.crop(len(prefix))
-                target_ms.append(measure(lambda: target.verify(block)))
+                target_ms.append(_measure(sync, check_graphs, lambda: target.verify(block)))
                 draft.prefill(prefix_features)
-                draft_ms.append(measure(lambda: draft.propose(seed_token, features)))
+                draft_ms.append(_measure(sync, check_graphs, lambda: draft.propose(seed_token, features)))
             metrics = dict(draft=DRAFT, warmup_seconds=warmup_seconds, repeats=REPEATS,
                            cached_prefix_tokens=len(prefix), target_verify_wall_ms=median(target_ms),
                            draft_propose_wall_ms=median(draft_ms))
             _save(run_id, "hf-compiled", DRAFT, "metrics", 0, 0.0, [metrics])
             print(json.dumps(metrics))
 
-            replays = {}
-            for backend, variant, k, rows in greedy:
-                if rows is reference:
-                    continue
-                changed = False
-                for seed, ((prompt, _, ids), baseline, row) in enumerate(zip(prompts, reference, rows)):
-                    expected, actual = baseline["token_ids"], row["token_ids"]
-                    if expected == actual:
-                        continue
-                    position = next(i for i, (a, b) in enumerate(zip_longest(expected, actual)) if a != b)
-                    key = prompt, position
-                    if key not in replays:
-                        gaps = []
-                        plain, _ = generate_plain(target, ids, position + 1, 0, gen.manual_seed(seed),
-                                                  eos, logit_gaps=gaps)
-                        check_graphs()
-                        replay_changed = plain != expected[:position + 1]
-                        gap = gaps[position] if not replay_changed and position < len(gaps) else None
-                        replays[key] = replay_changed, gap
-                    replay_changed, gap = replays[key]
-                    if replay_changed:
-                        row["replay_changed"] = True
-                    row["first_mismatch"] = dict(
-                        position=position,
-                        plain_token=expected[position] if position < len(expected) else None,
-                        spec_token=actual[position] if position < len(actual) else None,
-                        plain_top2_logit_gap=gap,
-                    )
-                    changed = True
-                if changed:
-                    _save(run_id, backend, DRAFT, variant, k, 0.0, rows)
+            _replay_mismatches(run_id, target, prompts, reference, greedy, gen, eos, check_graphs)
 
 
 def _llama_acceptance(k):
@@ -255,21 +285,18 @@ def _llama_acceptance(k):
     return steps, *positions, 0
 
 
-@app.function(image=llama, **gpu_options)
-def llama_dflash(run_id, prompts, precision, has_draft, small=False):
+def _run_llama_spec(run_id, prompts, precision, has_draft, draft, draft_gguf, spec_type, ks, limit):
     volume.reload()
     binary = "/app/llama-server"
     version = subprocess.check_output([binary, "--version"], stderr=subprocess.STDOUT, text=True).strip()
-    limit = 32 if small else 128
-    ks = (15,) if small else (8, 15)
-    context = max(MAX_LEN, max(len(ids) for _, _, ids in prompts) + limit + 16)
+    context = max(MAX_LEN, max(len(ids) for _, _, ids in prompts) + limit + max(16, max(ks) + 1))
     base = ["--model", str(_gguf_path(TARGET, precision)), "--gpu-layers", "all",
             "--fit", "off", "--ctx-size", str(context), "--parallel", "1", "-fa", "on",
             "--no-cache-prompt", "--host", "127.0.0.1", "--port", "8080", "--metrics"]
     for k in (0, *ks) if has_draft else (0,):
         flags = base
         if k:
-            flags = base + ["--spec-type", "draft-dflash", "-md", str(DRAFT_GGUF),
+            flags = base + ["--spec-type", spec_type, "-md", str(draft_gguf),
                             "--spec-draft-ngl", "all", "--spec-draft-n-max", str(k),
                             "--spec-draft-p-min", "0"]
         rows = []
@@ -292,40 +319,52 @@ def llama_dflash(run_id, prompts, precision, has_draft, small=False):
                     stats["rounds"] = counts[0]
                     stats["accepted_histogram"] = {i: a - b for i, (a, b) in
                                                    enumerate(zip(counts, counts[1:])) if a != b}
-                rows.append(_row("llama.cpp", DRAFT, precision, "spec" if k else "plain", k,
+                rows.append(_row("llama.cpp", draft, precision, "spec" if k else "plain", k,
                                  0.0, prompt, kind, tokens, stats))
         if k and not any(row["drafted"] for row in rows):
-            raise RuntimeError(f"llama.cpp / {DRAFT} / K={k} drafted no tokens")
-        _save(run_id, "llama.cpp", DRAFT, "spec" if k else "plain", k, 0.0, rows)
+            raise RuntimeError(f"llama.cpp / {draft} / K={k} drafted no tokens")
+        _save(run_id, "llama.cpp", draft, "spec" if k else "plain", k, 0.0, rows)
 
 
-def _run(small, backend):
+@app.function(image=llama, **gpu_options)
+def llama_dflash(run_id, prompts, precision, has_draft, small=False):
+    limit = 32 if small else 128
+    ks = (15,) if small else (8, 15)
+    _run_llama_spec(run_id, prompts, precision, has_draft, DRAFT, DRAFT_GGUF,
+                    "draft-dflash", ks, limit)
+
+
+def _run_benchmark(prefix, small, backend, prepare_fn, hf_fn, convert_fn, llama_fn, label):
     if backend not in ("both", "hf", "llama"):
         raise ValueError("Choose a backend: both, hf or llama")
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    run_id = f"dflash-{'smoke-' if small else ''}{stamp}-{uuid4().hex[:8]}"
-    prefix = f"results/{run_id}"
-    local = ROOT / prefix
+    run_id = f"{prefix}-{'smoke-' if small else ''}{stamp}-{uuid4().hex[:8]}"
+    local = ROOT / "results" / run_id
     local.mkdir(parents=True)
     print(f"Results: {local}")
-    prompts = prepare_dflash.remote(small)
+    prompts = prepare_fn.remote(small)
     errors = []
     try:
         if backend != "llama":
             try:
-                dflash_sweep.remote(run_id, prompts, small)
+                hf_fn.remote(run_id, prompts, small)
             except Exception as error:
                 errors.append(error)
         if backend != "hf":
             try:
-                precision, has_draft = convert_dflash.remote()
-                llama_dflash.remote(run_id, prompts, precision, has_draft, small)
+                precision, has_draft = convert_fn.remote()
+                llama_fn.remote(run_id, prompts, precision, has_draft, small)
             except Exception as error:
                 errors.append(error)
     finally:
         _download_results(run_id, local)
     if errors:
-        raise ExceptionGroup("DFlash benchmark failures", errors)
+        raise ExceptionGroup(f"{label} benchmark failures", errors)
+
+
+def _run(small, backend):
+    _run_benchmark("dflash", small, backend, prepare_dflash, dflash_sweep,
+                   convert_dflash, llama_dflash, "DFlash")
 
 
 @app.local_entrypoint()

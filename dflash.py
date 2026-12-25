@@ -70,14 +70,16 @@ class _Layer(nn.Module):
 
 
 class DFlashDraft(nn.Module):
+    block_size = BLOCK_SIZE
+    context_size = BLOCK_SIZE
+
     def __init__(self, config, target_model, max_len, *, compile=False, _weights_device=None):
         super().__init__()
         self.device, dtype = target_model.device, target_model.dtype
         self.max_len = max_len
         self.length = 0
-        self.target_layer_ids = tuple(config.dflash_config["target_layer_ids"])
-        if config.block_size != BLOCK_SIZE or config.use_sliding_window:
-            raise ValueError("DFlash requires a 16-token block and full attention")
+        self.target_layer_ids, mask_id = self._layout(config)
+        size = self.block_size
         # Keep the shared target weights outside the draft checkpoint namespace.
         self._io = (target_model.model.embed_tokens, target_model.lm_head)
         h = config.hidden_size
@@ -90,18 +92,24 @@ class DFlashDraft(nn.Module):
             )
         if _weights_device is None:
             self.to(dtype=dtype)
-        positions = torch.arange(max_len + BLOCK_SIZE, device=self.device)
+        positions = torch.arange(max_len + size, device=self.device)
         rotary = Qwen3RotaryEmbedding(config, device=self.device)
         cos, sin = rotary(self.layers[0].self_attn.keys, positions[None])
         self.register_buffer("_cos", cos[:, None], persistent=False)
         self.register_buffer("_sin", sin[:, None], persistent=False)
         self.register_buffer("_positions", positions[:max_len], persistent=False)
-        self.register_buffer("_offsets", positions[:BLOCK_SIZE], persistent=False)
+        self.register_buffer("_context_offsets", positions[:self.context_size], persistent=False)
+        self.register_buffer("_offsets", positions[:size], persistent=False)
         self.register_buffer("_visible_block", torch.ones_like(self._offsets, dtype=torch.bool),
                              persistent=False)
-        self.register_buffer("_masks", torch.full_like(self._offsets[1:], config.dflash_config["mask_token_id"]),
+        self.register_buffer("_masks", torch.full_like(self._offsets[1:], mask_id),
                              persistent=False)
         self._compiled = _compile(self.forward) if compile else None
+
+    def _layout(self, config):
+        if config.block_size != self.block_size or config.use_sliding_window:
+            raise ValueError("DFlash requires a 16-token block and full attention")
+        return tuple(config.dflash_config["target_layer_ids"]), config.dflash_config["mask_token_id"]
 
     @classmethod
     def from_pretrained(cls, path, target_model, max_len, *, compile=False):
@@ -112,10 +120,12 @@ class DFlashDraft(nn.Module):
         path = Path(path)
         config = Qwen3Config.from_pretrained(path, local_files_only=True)
         draft = cls(config, target_model, max_len, compile=compile, _weights_device="meta")
-        weights = load_file(path / "model.safetensors")
-        draft.load_state_dict({name: value.to(device=target_model.device, dtype=target_model.dtype)
-                               for name, value in weights.items()}, strict=True, assign=True)
+        draft._load_checkpoint(load_file(path / "model.safetensors"), target_model)
         return draft.eval()
+
+    def _load_checkpoint(self, weights, target_model):
+        self.load_state_dict({name: value.to(device=self.device, dtype=target_model.dtype)
+                              for name, value in weights.items()}, strict=True, assign=True)
 
     def _rope(self, positions):
         return self._cos.index_select(2, positions), self._sin.index_select(2, positions)
@@ -134,6 +144,10 @@ class DFlashDraft(nn.Module):
 
     def forward(self, seed, features, context_positions, block_positions):
         embed, lm_head = self._io
+        hidden = self._backbone(embed, seed, features, context_positions, block_positions)
+        return lm_head(self.norm(hidden[1:]))
+
+    def _backbone(self, embed, seed, features, context_positions, block_positions):
         x = embed(torch.cat((seed, self._masks)))
         context = self.hidden_norm(self.fc(features))
         context_rope = self._rope(context_positions)
@@ -142,29 +156,34 @@ class DFlashDraft(nn.Module):
         for layer in self.layers:
             layer.self_attn.cache_context(context, context_positions, context_rope)
             x = layer(x, block_rope, visible)
-        return lm_head(self.norm(x[1:]))
+        return x
 
     def propose(self, seed, features):
-        n = features.shape[0]
-        if n > BLOCK_SIZE or self.length + BLOCK_SIZE > self.max_len:
-            raise ValueError("DFlash draft cache capacity exceeded or context block too long")
+        return self._run_proposal(seed, features)
+
+    def _run_proposal(self, seed, features, *sampling):
+        n, context = features.shape[0], self.context_size
+        if n > context or self.length + context > self.max_len:
+            raise ValueError("Draft cache capacity exceeded or context block too long")
         end = self.length + n
         # Padding may overwrite only uncommitted slots. The mask hides those slots.
-        args = (seed, F.pad(features, (0, 0, 0, BLOCK_SIZE - n)),
-                self._offsets + self.length, self._offsets + end)
+        args = (seed, F.pad(features, (0, 0, 0, context - n)),
+                self._context_offsets + self.length, self._offsets + end, *sampling)
         if self._compiled is None:
-            logits = self(*args)
+            output = self(*args)
         else:
             torch.compiler.cudagraph_mark_step_begin()
-            logits = self._compiled(*args).clone()
+            output = self._compiled(*args)
+            output = tuple(t.clone() for t in output) if isinstance(output, tuple) else output.clone()
         self.length = end
-        return logits
+        return output
 
 
 class DFlashTarget(StaticHFModel):
-    def __init__(self, model, target_layer_ids, max_len, *, compile=False):
+    def __init__(self, model, target_layer_ids, max_len, *, compile=False, block_size=BLOCK_SIZE):
         super().__init__(model, max_len, (1,) if compile else ())
         self.target_layer_ids = tuple(target_layer_ids)
+        self.block_size = block_size
         # Transformers 4.51 returns a tuple per layer. 4.57 returns a tensor.
         self._legacy_layers = not hasattr(model.model.layers[0], "attention_type")
         self._verify_compiled = _compile(self._with_features) if compile else None
@@ -207,10 +226,10 @@ class DFlashTarget(StaticHFModel):
 
     def verify(self, ids):
         n = ids.numel()
-        cache_end = self.length + BLOCK_SIZE
-        if not 1 <= n <= BLOCK_SIZE or cache_end > self.max_len:
+        cache_end = self.length + self.block_size
+        if not 1 <= n <= self.block_size or cache_end > self.max_len:
             raise ValueError("DFlash target cache capacity exceeded or invalid verification block")
-        args = (F.pad(ids, (0, BLOCK_SIZE - n)), self._positions[self.length:cache_end])
+        args = (F.pad(ids, (0, self.block_size - n)), self._positions[self.length:cache_end])
         if self._verify_compiled is None:
             logits, features = self._with_features(*args)
             logits, features = logits[:n], features[:n]
@@ -222,12 +241,24 @@ class DFlashTarget(StaticHFModel):
         return logits, features
 
 
-@torch.inference_mode()
 def generate_dflash(target, draft, prompt_ids, max_new, k, temperature, gen, eos_ids,
                     *, accepted_per_round=None):
+    def sample(seed, features, count, temperature, gen):
+        q = _prob(draft.propose(seed, features)[:count], temperature)
+        proposed = q.argmax(dim=-1) if temperature == 0 else torch.multinomial(
+            q, 1, generator=gen).squeeze(1)
+        return proposed, q
+
+    return _generate(target, draft, prompt_ids, max_new, k, temperature, gen, eos_ids,
+                     sample, BLOCK_SIZE - 1, accepted_per_round)
+
+
+@torch.inference_mode()
+def _generate(target, draft, prompt_ids, max_new, k, temperature, gen, eos_ids,
+              sample, max_k, accepted_per_round):
     ids = _inputs(target, prompt_ids, max_new, temperature)
-    if not 1 <= k < BLOCK_SIZE or draft.device != ids.device:
-        raise ValueError("k must be between 1 and 15 and both models must use the same device")
+    if not 1 <= k <= max_k or draft.device != ids.device:
+        raise ValueError(f"k must be between 1 and {max_k} and both models must use the same device")
     stats = dict(drafted=0, accepted=0, rounds=0, seconds=0.0, prefill_seconds=0.0)
     if max_new == 0:
         return [], stats
@@ -243,9 +274,7 @@ def generate_dflash(target, draft, prompt_ids, max_new, k, temperature, gen, eos
     while len(tokens) < max_new and tokens[-1] not in eos_ids:
         count = min(k, max_new - len(tokens) - 1)
         if count:
-            q = _prob(draft.propose(seed, features)[:count], temperature)
-            proposed = q.argmax(dim=-1) if temperature == 0 else torch.multinomial(
-                q, 1, generator=gen).squeeze(1)
+            proposed, q = sample(seed, features, count, temperature, gen)
             block = torch.cat((seed, proposed))
         else:
             block = seed
