@@ -4,7 +4,7 @@ import pytest
 import torch
 
 import specdec
-from specdec import HFModel, MarkovModel, generate_plain, generate_spec
+from specdec import HFModel, MarkovModel, StaticHFModel, generate_plain, generate_spec
 
 
 torch.set_num_threads(1)
@@ -132,15 +132,20 @@ class TrackedHF(HFModel):
         self.crops.append((before, self.length))
 
 
-@pytest.mark.parametrize("partial", [False, True])
-def test_qwen3_kv_cache(partial):
+@pytest.fixture
+def qwen3():
     from transformers import Qwen3Config, Qwen3ForCausalLM
 
     torch.manual_seed(44)
-    model = Qwen3ForCausalLM(Qwen3Config(
+    return Qwen3ForCausalLM(Qwen3Config(
         vocab_size=32, hidden_size=32, intermediate_size=64, num_hidden_layers=2,
         num_attention_heads=4, num_key_value_heads=2, head_dim=8,
     )).float()
+
+
+@pytest.mark.parametrize("partial", [False, True])
+def test_qwen3_kv_cache(partial, qwen3):
+    model = qwen3
     prompt = [3, 7, 11, 9]
     length = len(prompt)
     target = TrackedHF(model)
@@ -162,3 +167,55 @@ def test_qwen3_kv_cache(partial):
         assert draft.crops[1:] == [(length + 1, length + 1), (length + 4, length + 4)]
         assert draft.blocks == [1, 2, 1]
         assert stats["drafted"] == stats["accepted"] == 4
+
+
+@pytest.mark.parametrize("partial", [False, True])
+def test_static_qwen3_greedy(partial, qwen3, monkeypatch):
+    target = StaticHFModel(qwen3, 16)
+    draft = StaticHFModel(qwen3, 16)
+    plain = StaticHFModel(qwen3, 16)
+    eager = HFModel(qwen3)
+    gen = torch.Generator().manual_seed(3)
+    forward = draft.forward
+    for prompt in ([3, 7, 11, 9], [5]):
+        expected, _ = generate_plain(eager, prompt, 6, 0, gen, ())
+        assert generate_plain(plain, prompt, 6, 0, gen, ())[0] == expected
+
+        def propose(ids):
+            logits = forward(ids)
+            if partial and draft.length == len(prompt) + 1:
+                row = logits[-1]
+                row[(row.argmax() + 1) % row.numel()] = torch.inf
+            return logits
+
+        monkeypatch.setattr(draft, "forward", propose)
+        actual, stats = generate_spec(target, draft, prompt, 6, 2, 0, gen, ())
+        assert actual == expected
+        if partial:
+            assert 0 < stats["accepted"] < stats["drafted"]
+        else:
+            assert stats["accepted"] == stats["drafted"] == 4
+
+
+@torch.inference_mode()
+def test_static_qwen3_crop_masks_stale_tokens(qwen3):
+    model = StaticHFModel(qwen3, 8)
+    fresh = StaticHFModel(qwen3, 8)
+    prefix, replacement = torch.tensor([3, 7]), torch.tensor([17, 21])
+    model.prefill(torch.tensor([3, 7, 11, 9, 12, 6]))
+    model.crop(len(prefix))
+    fresh.prefill(prefix)
+    torch.testing.assert_close(model.forward(replacement), fresh.forward(replacement))
+
+
+@torch.inference_mode()
+def test_static_qwen3_capacity(qwen3):
+    model = StaticHFModel(qwen3, 4)
+    with pytest.raises(ValueError, match="max_len=4"):
+        model.prefill(torch.tensor([1, 2, 3, 4, 5]))
+    assert model.length == 0
+    model.prefill(torch.tensor([1, 2, 3]))
+    model.forward(torch.tensor([4]))
+    with pytest.raises(ValueError, match="max_len=4"):
+        model.forward(torch.tensor([5]))
+    assert model.length == 4

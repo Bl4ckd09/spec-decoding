@@ -58,6 +58,58 @@ class HFModel:
         return self._forward(ids, 1)[0]
 
 
+class StaticHFModel:
+    def __init__(self, model, max_len, compiled_lengths=()):
+        from transformers import StaticCache
+
+        self.model = model.eval()
+        self.device = model.device
+        self.length = 0
+        self.max_len = max_len
+        # The 4.57 constructor accepts the extra 4.51 arguments but ignores them.
+        self.cache = StaticCache(config=model.config, max_cache_len=max_len,
+                                 max_batch_size=1, device=self.device, dtype=model.dtype)
+        if hasattr(self.cache, "early_initialization"):
+            config = model.config.get_text_config(decoder=True)
+            head_dim = config.head_dim or config.hidden_size // config.num_attention_heads
+            self.cache.early_initialization(
+                1, config.num_key_value_heads, head_dim, model.dtype, self.device,
+            )
+        self._positions = torch.arange(max_len, device=self.device)
+        self._compiled_lengths = frozenset(compiled_lengths)
+        if self._compiled_lengths:
+            self._compiled = torch.compile(self._logits, mode="reduce-overhead", fullgraph=True,
+                                           dynamic=False)
+
+    def crop(self, n):
+        self.length = min(self.length, n)
+
+    def _logits(self, new_ids, positions, keep):
+        return self.model(
+            input_ids=new_ids[None], past_key_values=self.cache, cache_position=positions,
+            use_cache=True, logits_to_keep=keep,
+        ).logits[0]
+
+    def _forward(self, new_ids, keep, compiled=False):
+        end = self.length + new_ids.numel()
+        if end > self.max_len:
+            raise ValueError(f"Static cache capacity exceeded: {end} tokens > max_len={self.max_len}")
+        positions = self._positions[self.length:end]
+        if compiled:
+            torch.compiler.cudagraph_mark_step_begin()
+            logits = self._compiled(new_ids, positions, keep).clone()
+        else:
+            logits = self._logits(new_ids, positions, keep)
+        self.length = end
+        return logits
+
+    def forward(self, new_ids):
+        return self._forward(new_ids, 0, new_ids.numel() in self._compiled_lengths)
+
+    def prefill(self, ids):
+        return self._forward(ids, 1)[0]
+
+
 class MarkovModel:
     def __init__(self, logits):
         self.logits = logits
@@ -74,7 +126,7 @@ class MarkovModel:
 
 def _prefill(model, ids):
     model.crop(0)
-    if isinstance(model, HFModel):
+    if isinstance(model, (HFModel, StaticHFModel)):
         return model.prefill(ids)
     return model.forward(ids)[-1]
 
