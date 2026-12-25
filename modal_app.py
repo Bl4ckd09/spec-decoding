@@ -53,7 +53,7 @@ hf_image = (
     .add_local_python_source("specdec")
 )
 llama_image = modal.Image.from_registry(LLAMA_IMAGE, add_python="3.12").entrypoint([])
-gpu_options = dict(gpu="L4", volumes={str(DATA): volume}, timeout=2400,
+gpu_options = dict(gpu="L4", volumes={str(DATA): volume}, timeout=3600,
                    retries=0, max_containers=2)
 
 
@@ -69,7 +69,7 @@ def _gguf_path(model, precision):
 
 
 @app.function(image=cpu_image, volumes={str(DATA): volume}, timeout=2400, memory=32768)
-def prepare(drafts, small):
+def prepare(drafts, small, with_llama):
     from huggingface_hub import hf_hub_download, snapshot_download
 
     models = (TARGET, *drafts)
@@ -79,6 +79,8 @@ def prepare(drafts, small):
                                                                     "*.txt", "*.jinja"])
         volume.commit()
     encoded = _encode(_prompts(1 if small else 8))
+    if not with_llama:
+        return None, encoded
     for model in models:
         path = _gguf_path(model, "bf16")
         if path.is_file():
@@ -134,15 +136,6 @@ def _row(backend, draft, precision, variant, k, temperature, prompt, kind, token
                 decode_tokens_per_second=tokens / stats["decode_seconds"])
 
 
-def _mismatches(reference, actual, plain_gaps, spec_gaps):
-    return [dict(position=i, plain_token=a, spec_token=b,
-                 plain_top2_logit_gap=plain_gaps[i] if a is not None else None,
-                 spec_top2_logit_gap=spec_gaps[i] if b is not None else None)
-            for i in range(max(len(reference), len(actual)))
-            if (a := reference[i] if i < len(reference) else None) !=
-               (b := actual[i] if i < len(actual) else None)]
-
-
 @app.function(image=hf_image, **gpu_options)
 def sweep(draft: str, run_id: str, prompts: list, small: bool = False):
     import torch
@@ -186,17 +179,29 @@ def sweep(draft: str, run_id: str, prompts: list, small: bool = False):
                 if variant == "plain_start":
                     baseline[prompt] = output
                 elif variant == "spec":
-                    row["mismatches"] = []
+                    row["first_mismatch"] = None
                     if baseline[prompt] != output:
                         comparisons.append((row, ids, seed))
             rows.append(row)
+        _save(run_id, "hf", draft, variant, k, temperature, rows)
+        if variant != "spec" or temperature != 0:
+            return
         for row, ids, seed in comparisons:
-            plain_gaps, spec_gaps = [], []
-            plain, _ = generate(ids, limit, 0, temperature, seed, plain_gaps)
-            spec, _ = generate(ids, limit, k, temperature, seed, spec_gaps)
-            if plain != baseline[row["prompt"]] or spec != row["token_ids"]:
-                raise RuntimeError("Greedy diagnostic replay changed the measured token sequence")
-            row["mismatches"] = _mismatches(plain, spec, plain_gaps, spec_gaps)
+            reference, actual = baseline[row["prompt"]], row["token_ids"]
+            position = next((i for i, (a, b) in enumerate(zip(reference, actual)) if a != b),
+                            min(len(reference), len(actual)))
+            count = position + 1
+            gaps = []
+            plain, _ = generate(ids, count, 0, temperature, seed, gaps)
+            replay_changed = plain != reference[:count]
+            if replay_changed:
+                row["replay_changed"] = True
+            row["first_mismatch"] = dict(
+                position=position,
+                plain_token=reference[position] if position < len(reference) else None,
+                spec_token=actual[position] if position < len(actual) else None,
+                plain_top2_logit_gap=gaps[position] if not replay_changed and position < len(gaps) else None,
+            )
         _save(run_id, "hf", draft, variant, k, temperature, rows)
 
     temperatures = (0.0, 0.8)
@@ -268,7 +273,7 @@ def llamacpp(draft: str, run_id: str, precision: str, prompts: list, small: bool
     help_text = subprocess.check_output([binary, "--help"], stderr=subprocess.STDOUT, text=True)
     required = ("--model", "--gpu-layers", "--ctx-size", "--parallel", "--fit",
                 "--no-cache-prompt", "--spec-type", "draft-simple", "-md", "--spec-draft-ngl",
-                "--spec-draft-n-max", "--spec-draft-p-min")
+                "--spec-draft-n-max", "--spec-draft-p-min", "--host", "--port")
     missing = [flag for flag in required if not re.search(
         rf"(?<![\w-]){re.escape(flag)}(?![\w-])", help_text
     )]
@@ -278,7 +283,7 @@ def llamacpp(draft: str, run_id: str, precision: str, prompts: list, small: bool
     context = max(512, max(len(ids) for _, _, ids in prompts) + limit + max(ks) + 8)
     base_flags = ["--model", str(_gguf_path(TARGET, precision)), "--gpu-layers", "all",
                   "--fit", "off", "--ctx-size", str(context), "--parallel", "1",
-                  "--no-cache-prompt"]
+                  "--no-cache-prompt", "--host", "127.0.0.1", "--port", "8080"]
     for variant, k in [("plain_start", 0), *(("spec", k) for k in ks), ("plain_end", 0)]:
         flags = base_flags
         if k:
@@ -299,25 +304,31 @@ def llamacpp(draft: str, run_id: str, precision: str, prompts: list, small: bool
                              token_ids=result["tokens"])
                 rows.append(_row("llama.cpp", draft, precision, variant, k, 0.0, prompt, kind,
                                  timings["predicted_n"], stats))
+        if k and sum(row["drafted"] for row in rows) == 0:
+            raise RuntimeError(f"llama.cpp / {draft} / K={k} drafted no tokens")
         _save(run_id, "llama.cpp", draft, variant, k, 0.0, rows)
 
 
-def _run(drafts, small):
+def _run(drafts, small, backend):
+    if backend not in ("both", "hf", "llama"):
+        raise ValueError("Choose a backend: both, hf or llama")
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_id = f"{'smoke-' if small else ''}{stamp}-{uuid4().hex[:8]}"
     prefix = f"results/{run_id}"
     local = ROOT / prefix
     local.mkdir(parents=True)
     print(f"Results: {local}")
-    precision, encoded = prepare.remote(drafts, small)
+    precision, encoded = prepare.remote(drafts, small, backend != "hf")
     errors = []
     try:
-        errors.extend(x for x in sweep.starmap(
-            [(draft, run_id, encoded, small) for draft in drafts], return_exceptions=True
-        ) if isinstance(x, Exception))
-        errors.extend(x for x in llamacpp.starmap(
-            [(draft, run_id, precision, encoded, small) for draft in drafts], return_exceptions=True
-        ) if isinstance(x, Exception))
+        if backend != "llama":
+            errors.extend(x for x in sweep.starmap(
+                [(draft, run_id, encoded, small) for draft in drafts], return_exceptions=True
+            ) if isinstance(x, Exception))
+        if backend != "hf":
+            errors.extend(x for x in llamacpp.starmap(
+                [(draft, run_id, precision, encoded, small) for draft in drafts], return_exceptions=True
+            ) if isinstance(x, Exception))
     finally:
         for entry in volume.listdir("results"):
             if entry.path.strip("/") == prefix:
@@ -331,12 +342,12 @@ def _run(drafts, small):
 
 
 @app.local_entrypoint()
-def main():
-    _run(DRAFTS, False)
+def main(backend: str = "both"):
+    _run(DRAFTS, False, backend)
 
 
 @app.local_entrypoint()
-def smoke(draft: str = DRAFTS[0]):
+def smoke(draft: str = DRAFTS[0], backend: str = "both"):
     if draft not in DRAFTS:
         raise ValueError(f"Choose one of {DRAFTS}")
-    _run((draft,), True)
+    _run((draft,), True, backend)

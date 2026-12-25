@@ -56,6 +56,7 @@ def summarize(rows, smoke=False):
                 raise ValueError(f"Missing or duplicate prompts for {backend} / {draft} / {temperature}")
         start, end = configs["plain_start", 0], configs["plain_end", 0]
         baseline = _speed(start + end)
+        plain_tokens = {row["prompt"]: row["token_ids"] for row in start} if temperature == 0 else {}
         for k in counts:
             spec = configs["spec", k]
             drafted = sum(row["drafted"] for row in spec)
@@ -69,8 +70,8 @@ def summarize(rows, smoke=False):
                 end_tokens_per_second=_speed(end), drift=_speed(end) / _speed(start) - 1,
                 decode_tokens_per_second=speed, speedup=speed / baseline,
                 drafted=drafted, accepted=accepted, acceptance=accepted / drafted if drafted else None,
-                greedy_mismatches=sum(len(row.get("mismatches", ())) for row in spec)
-                if backend == "hf" and temperature == 0 else None,
+                prompts_diverged=sum(row["token_ids"] != plain_tokens[row["prompt"]] for row in spec)
+                if temperature == 0 else None,
                 llama_version=spec[0].get("llama_version"),
             ))
     return summary
@@ -109,18 +110,19 @@ def chart(summary, path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("run", type=Path, nargs="?", help="Result folder, defaults to the latest full run")
+    parser.add_argument("runs", type=Path, nargs="*", help="Result folders, defaults to the latest full run")
     args = parser.parse_args()
-    folder = args.run
-    if folder is None:
-        folder = max((path for path in RESULTS.glob("20*") if path.is_dir()), default=RESULTS)
+    folders = args.runs or [max((path for path in RESULTS.glob("20*") if path.is_dir()), default=RESULTS)]
     try:
-        summary = summarize(_read(folder), smoke=folder.name.startswith("smoke-"))
+        summary = summarize([row for folder in folders for row in _read(folder)],
+                            smoke=all(folder.name.startswith("smoke-") for folder in folders))
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, f"{error}\n")
     RESULTS.mkdir(exist_ok=True)
     chart(summary, RESULTS / "chart.png")
-    (RESULTS / "summary.json").write_text(json.dumps(dict(run=folder.name, series=summary), indent=2) + "\n")
+    names = [folder.name for folder in folders]
+    source = dict(run=names[0]) if len(names) == 1 else dict(runs=names)
+    (RESULTS / "summary.json").write_text(json.dumps(dict(**source, series=summary), indent=2) + "\n")
 
 
 if __name__ == "__main__":
