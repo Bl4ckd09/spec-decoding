@@ -1,0 +1,22 @@
+{
+  "code": [
+    "Write a Python function that merges overlapping half-open time intervals. Keep touching intervals separate and show an example with unsorted input.",
+    "In TypeScript, implement a bounded queue that drops its oldest entry on overflow. Show how to read its contents in insertion order.",
+    "Write a PostgreSQL query that finds the longest streak of daily visits for each museum member. The visits table can contain duplicates on the same day.",
+    "Write a Rust function that parses a line of tab-separated room numbers and returns the index of the first invalid field. Include tests for an empty field and a trailing tab.",
+    "Implement a Go function that reads newline-delimited JSON from an io.Reader and counts events by name. Show how to report the line number of malformed JSON.",
+    "Write CSS for a photo grid with equal-width columns that wrap when they cannot fit. Avoid media queries and explain what happens in a container narrower than one column.",
+    "Write a Python generator that produces every diagonal of a rectangular matrix, starting at the top edge and then the left edge. Give the output for a 2 by 3 matrix.",
+    "Write a JavaScript function that groups adjacent runs of equal values without sorting or mutating the input. Include one example where the same value appears in two runs."
+  ],
+  "chat": [
+    "I have one afternoon to label a community garden before an open day. Suggest a plan that works with scrap wood, paint and two volunteers.",
+    "Explain why coastal towns can stay cooler than inland towns during a heat wave. Use a concrete example that does not require equations.",
+    "Help me write a friendly note offering to collect old board games for a local library swap. Ask donors to check the contents first.",
+    "Design a fifteen-minute observation exercise for a class visiting a train station. The students should be able to do it without taking photographs.",
+    "Compare a folding bike and an ordinary city bike for a rider who lives above a narrow staircase and sometimes takes the bus.",
+    "Suggest a vegetarian dinner for six people using carrots, chickpeas and a small oven. Include a way to prepare most of it ahead of time.",
+    "Tell a short story about a clockmaker who finds a handwritten map tucked inside a clock. Set it in a town where the buses stop at dusk.",
+    "Explain how a public seed library works. Give a first-time visitor an example of how they could borrow, grow and return seeds."
+  ]
+}
