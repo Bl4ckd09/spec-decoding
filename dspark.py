@@ -80,7 +80,12 @@ class DSparkDraft(DFlashDraft):
     def sample(self, seed, features, count, temperature, gen):
         noise = self.gumbel_noise(gen).mul_(temperature) if temperature > 0 else None
         tokens, logits = self.propose(seed, features, noise)
-        return tokens[:count], _prob(logits[:count], temperature)
+        drafted = tokens[:count]
+        if temperature == 0:
+            # Build q from the drafted tokens so tie-breaking cannot differ from a second argmax.
+            q = torch.zeros_like(logits[:count], dtype=torch.float32).scatter_(-1, drafted[:, None], 1)
+            return drafted, q
+        return drafted, _prob(logits[:count], temperature)
 
 
 def generate_dspark(target, draft, prompt_ids, max_new, k, temperature, gen, eos_ids,

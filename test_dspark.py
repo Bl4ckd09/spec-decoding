@@ -292,3 +292,22 @@ TV_LIMIT = 0.17
 @pytest.mark.parametrize("temperature", [1.0, 2.0])
 def test_dspark_exact_sequence_distribution(temperature):
     assert _distribution_distance(temperature) < TV_LIMIT
+
+
+def test_dspark_greedy_tied_logits_uses_drafted_token(monkeypatch):
+    draft = _distribution_draft()
+    tied_logits = torch.full((BLOCK_SIZE, 7), -10.0)
+    tied_logits[:, (1, 2)] = 0.0
+    prob_pick = _prob(tied_logits[:1], 0).argmax(dim=-1).item()
+    drafted_token = 2 if prob_pick == 1 else 1
+    drafted_tokens = torch.full((BLOCK_SIZE,), drafted_token, dtype=torch.long)
+    monkeypatch.setattr(draft, "propose", lambda seed, features, noise=None: (drafted_tokens, tied_logits))
+
+    target_logits = torch.full((7, 7), -10.0)
+    target_logits[:, prob_pick] = 0.0
+    target = _DistributionTarget(target_logits, draft.fc.in_features)
+    gen = torch.Generator().manual_seed(0)
+    expected, _ = generate_plain(MarkovModel(target_logits), [0], 6, 0, gen, ())
+    actual, _ = generate_dspark(target, draft, [0], 6, 4, 0, gen, ())
+    assert actual == expected
+
