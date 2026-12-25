@@ -1,0 +1,12 @@
+[
+  {
+    "draft": "Qwen3-0.6B",
+    "warmup_seconds": 581.070365092,
+    "repeats": 60,
+    "cached_draft_prefix_tokens": 36,
+    "cached_draft_forward_wall_ms": {
+      "hf-compiled": 7.901868499970988,
+      "hf": 37.516492000122525
+    }
+  }
+]
