@@ -2,6 +2,8 @@
 
 One-file speculative decoder (`specdec.py`, Algorithm 1 of arXiv 2211.17192), compared with llama.cpp on the same weights.
 
+**Best result: llama.cpp reaches 1.82x plain decoding speed (30.6 against 16.8 tok/s) with the 0.6B draft at K=4. This decoder peaks at 1.07x (16.3 against 15.2 tok/s) with the 1.7B draft at K=2.** Both accept a similar share of draft tokens. The gap is mostly launch overhead: the GPU is idle for 84% of each 0.6B draft step ([profile](#why-our-decoder-is-slow)).
+
 Setup: Qwen3-8B target, Qwen3-0.6B and Qwen3-1.7B drafts, bf16, one Modal L4, 16 prompts (8 code, 8 chat), 128 new tokens, measured 2026-12-25. Speed is decode only. Each baseline is the mean of a run before and a run after the sweep, which differed by at most 0.4%.
 
 ![Speedup against K and acceptance](results/chart.png)
@@ -64,3 +66,7 @@ The next thing to try is fewer launches per token, for example `torch.compile` w
     uv run modal run modal_app.py::main     # about 51 min, about $1.20
     uv run python report.py
     uv run modal run profile_decoder.py     # about 5 min
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). The Qwen3 models have their own licence (Apache 2.0).
