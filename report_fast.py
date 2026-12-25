@@ -102,6 +102,43 @@ def summarize(folder):
     return dict(run=folder.name, series=series)
 
 
+def chart(summary, path):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    ks = (2, 4, 6, 8)
+    speed = "decode_tokens_per_second"
+    comparison = json.loads((RESULTS / "summary.json").read_text())["series"]
+    series = summary["series"]
+    fig, ax = plt.subplots(figsize=(8, 5.5))
+    for i, entry in enumerate(series):
+        draft = entry["draft"]
+        compiled = [row for row in entry["spec"]
+                    if row["backend"] == "hf-compiled" and row["min_confidence"] == 0]
+        for backend, label, style in (
+            ("hf-compiled", "This decoder, compiled", "o-"),
+            ("llama.cpp", "llama.cpp", "o--"),
+            ("hf", "This decoder, first version", "o:"),
+        ):
+            rows = compiled if backend == "hf-compiled" else [
+                row for row in comparison if row["backend"] == backend
+                and row["draft"] == draft and row["temperature"] == 0 and row["k"] in ks
+            ]
+            rows = sorted(rows, key=lambda row: row["k"])
+            ax.plot([row["k"] for row in rows], [row[speed] for row in rows],
+                    style, color=f"C{i}", label=f"{label} / {draft}")
+    plain = sum(entry["baselines"]["hf-compiled"][speed] for entry in series) / len(series)
+    ax.axhline(plain, color="0.4", linewidth=1, label="Compiled plain decoding (mean)")
+    ax.set(xlabel="Draft block size (K)", ylabel="Decode tokens per second", xticks=ks, ylim=(0, None))
+    ax.grid(axis="y", alpha=0.2)
+    fig.legend(*ax.get_legend_handles_labels(), loc="lower center", ncol=2, frameon=False)
+    fig.tight_layout(rect=(0, 0.21, 1, 1))
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("run", type=Path, help="Fast benchmark result folder")
@@ -112,6 +149,7 @@ def main():
         parser.exit(1, f"{error}\n")
     text = json.dumps(summary, indent=2)
     RESULTS.mkdir(exist_ok=True)
+    chart(summary, RESULTS / "fast_chart.png")
     (RESULTS / "fast_summary.json").write_text(text + "\n")
     print(text)
 
