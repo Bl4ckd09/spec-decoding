@@ -1,0 +1,10 @@
+[
+  {
+    "draft": "dspark_qwen3_8b_block7",
+    "warmup_seconds": 44.594103639,
+    "repeats": 60,
+    "cached_prefix_tokens": 29,
+    "target_verify_wall_ms": 68.95537700000887,
+    "draft_propose_wall_ms": 17.849467500013816
+  }
+]

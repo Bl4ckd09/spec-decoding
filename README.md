@@ -2,17 +2,37 @@
 
 Speculative decoder (`specdec.py`, Algorithm 1 of arXiv 2211.17192), compared with llama.cpp on the same weights.
 
-**Best result: 2.5x plain decoding speed on one L4 (38.5 against 15.2 tok/s), with a DFlash draft that proposes 15 tokens in one pass.** Against plain decoding that is also compiled, the gain is 2.43x. Code prompts reach 3.1x and chat prompts 2.1x. llama.cpp with the same draft weights runs at 37.7 tok/s.
+**Best result: 3.1x plain decoding speed on one L4 (46.5 against 15.1 tok/s), with a DSpark draft that proposes 7 tokens per round.** Against plain decoding that is also compiled, the gain is 2.95x. Code prompts reach 3.4x and chat prompts 2.8x. llama.cpp with the same draft weights is slightly faster at 48.5 tok/s, 2.89x its own plain speed.
 
 | Version | Best speed | Against eager plain |
 |---|---|---|
 | First version, eager, 1.7B draft | 16.3 tok/s | 1.07x |
 | Compiled, 0.6B draft, K=4 | 30.6 tok/s | 2.00x |
-| DFlash draft, K=15 | **38.5 tok/s** | **2.54x** |
+| DFlash draft, K=15 | 38.5 tok/s | 2.54x |
+| DSpark draft, K=7 | **46.5 tok/s** | **3.07x** |
 
-Setup: Qwen3-8B target, Qwen3-0.6B, Qwen3-1.7B and DFlash drafts, bf16, one Modal L4, 16 prompts (8 code, 8 chat), 128 new tokens, measured 2026-12-25. Speed is decode only. Each baseline is the mean of a run before and a run after the sweep, which differed by at most 0.4%.
+Setup: Qwen3-8B target, Qwen3-0.6B, Qwen3-1.7B, DFlash and DSpark drafts, bf16, one Modal L4, 16 prompts (8 code, 8 chat), 128 new tokens, measured 2026-12-25 and 2026-12-26. Speed is decode only. Each baseline is the mean of a run before and a run after the sweep, which differed by at most 0.4%.
 
 ![Speed against K with the generic drafts](results/fast_chart.png)
+
+## DSpark draft
+
+`dspark.py` extends the DFlash code with a small Markov head, so each drafted token depends on the one before it. The trained weights are not mine. They are [deepseek-ai/dspark_qwen3_8b_block7](https://huggingface.co/deepseek-ai/dspark_qwen3_8b_block7) from [DeepSpec](https://github.com/deepseek-ai/DeepSpec). That code is MIT, but the weights page lists no licence, so check before you reuse them. This repo does not include them.
+
+| Draft | K | Temperature | Speed | Against eager plain | Against compiled plain | Accepted | Tokens per round |
+|---|---|---|---|---|---|---|---|
+| DSpark | 4 | 0 | 39.2 tok/s | 2.59x | 2.48x | 59% | 3.30 |
+| DSpark | 5 | 0 | 42.2 tok/s | 2.79x | 2.68x | 52% | 3.55 |
+| DSpark | 7 | 0 | **46.5 tok/s** | **3.07x** | **2.95x** | 43% | 3.92 |
+| DSpark | 7 | 0.8 | 45.5 tok/s | 3.00x | 2.88x | 42% | 3.85 |
+| DFlash, same session | 15 | 0 | 38.4 tok/s | 2.54x | 2.44x | 15% | 3.17 |
+
+- DSpark beats DFlash on 14 of 16 prompts.
+- One draft pass takes 18 ms and one target check 69 ms.
+- llama.cpp with the same weights gets 48.5 tok/s at K=7, with 45% accepted and 4.06 tokens per round. It ran in a separate container.
+- At K=7, 9 of 16 greedy outputs differ from compiled plain decoding. At each first difference the top two logits were at most 0.125 apart, which fits bf16 rounding.
+- On a tiny random model the draft picks the same tokens as the authors' code, with logits within 1e-7 (`parity_dspark.py`).
+- The confidence head in the checkpoint is loaded but not used.
 
 ## DFlash draft
 
@@ -120,7 +140,9 @@ The compiled version removes most of these launches.
     uv run python report_fast.py results/<fast run folder>
     uv run modal run modal_dflash.py::main  # about 31 min
     uv run python report_dflash.py results/<dflash run folder>
+    uv run modal run modal_dspark.py::main
+    uv run python report_dflash.py results/<dspark run folder>
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). The Qwen3 models (Apache 2.0) and the DFlash weights (MIT) have their own licences.
+MIT, see [LICENSE](LICENSE). The Qwen3 models (Apache 2.0) and the DFlash weights (MIT) have their own licences. The DSpark weights page lists none.
