@@ -25,6 +25,8 @@ cpu_image = modal.Image.debian_slim(python_version="3.12").add_local_python_sour
     "modal_app", "modal_dflash", "modal_dspark", "code_tasks"
 )
 SCORE_CHUNK = 40
+# Half the GSM8K batch sizes: 32 of the longest code prompts run out of memory in bf16 on an A10.
+PASSES = ((16, 512), (8, 1536))
 
 
 def _select_tasks(tasks, limit):
@@ -57,7 +59,7 @@ def eval_code(run_id: str, precision: str, limit: int = 0):
             correct=None,
         )
 
-    _eval_prompts(run_id, precision, prompts, "code", extra_fields)
+    _eval_prompts(run_id, precision, prompts, "code", extra_fields, PASSES)
 
 
 @app.function(

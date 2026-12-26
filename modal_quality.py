@@ -72,7 +72,7 @@ def _parse_precisions(precisions: str) -> list[str]:
     return items
 
 
-def _eval_prompts(run_id, precision, prompts, dataset, extra_fields):
+def _eval_prompts(run_id, precision, prompts, dataset, extra_fields, passes=PASSES):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -128,7 +128,7 @@ def _eval_prompts(run_id, precision, prompts, dataset, extra_fields):
 
     rows, saved_batches = [], 0
     with torch.inference_mode():
-        for pass_num, (batch_size, max_new_tokens) in enumerate(PASSES, start=1):
+        for pass_num, (batch_size, max_new_tokens) in enumerate(passes, start=1):
             retry = []
             for offset in range(0, len(order), batch_size):
                 batch_indices = order[offset:offset + batch_size]
@@ -144,7 +144,7 @@ def _eval_prompts(run_id, precision, prompts, dataset, extra_fields):
                 )
                 for idx, seq in zip(batch_indices, output[:, max_len:].tolist()):
                     end = next((p for p, token in enumerate(seq) if token in eos_ids), None)
-                    if end is None and pass_num < len(PASSES):
+                    if end is None and pass_num < len(passes):
                         retry.append(idx)
                         continue
                     text = tokenizer.decode(seq[:end], skip_special_tokens=True)
