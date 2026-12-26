@@ -85,26 +85,17 @@ def prepare_repeat(small: bool = False):
     return encoded
 
 
-def _run_repeat(repeat_run_id, repeat_idx, prompts, precision, k, cache_vol, small=False):
-    _validate_args(precision, 1, k)
+def _load_and_warm(prompts, precision, cache_vol, max_len=MAX_LEN):
     target_bits, hqq = PRECISIONS[precision]
-    limit = 32 if small else 128
-    expected = 2 if small else 48
-    _check_prompts(prompts, small, limit, VERIFY_BLOCK_SIZE, expected=expected)
-
-    os.environ["TORCHINDUCTOR_CACHE_DIR"] = CACHE
-    os.environ["TORCHINDUCTOR_FX_GRAPH_CACHE"] = "1"
 
     import torch
     from transformers import AutoModelForCausalLM
 
     from dflash import DFlashTarget
-    from dspark import VERIFY_BLOCK_SIZE as DSPARK_VERIFY_BLOCK_SIZE, DSparkDraft, generate_dspark
+    from dspark import VERIFY_BLOCK_SIZE as DSPARK_VERIFY_BLOCK_SIZE, DSparkDraft
     from modal_fast import _graph_guards
     from specdec import HFModel, generate_plain
 
-    volume.reload()
-    cache_vol.reload()
     sync = torch.cuda.synchronize
     model = AutoModelForCausalLM.from_pretrained(
         _hf_path(TARGET), local_files_only=True, dtype=torch.bfloat16,
@@ -124,9 +115,9 @@ def _run_repeat(repeat_run_id, repeat_idx, prompts, precision, k, cache_vol, sma
     with torch.inference_mode():
         eager = HFModel(model)
         probe = torch.tensor(prompts[0][2], device=model.device)
-        target = DFlashTarget(model, dspark_layers, MAX_LEN, compile=True,
+        target = DFlashTarget(model, dspark_layers, max_len, compile=True,
                               block_size=DSPARK_VERIFY_BLOCK_SIZE)
-        draft = DSparkDraft.from_pretrained(DRAFT_PATH, model, MAX_LEN, compile=True).eval()
+        draft = DSparkDraft.from_pretrained(DRAFT_PATH, model, max_len, compile=True).eval()
         prefix, block = probe[:-DSPARK_VERIFY_BLOCK_SIZE], probe[-DSPARK_VERIFY_BLOCK_SIZE:]
         require_replay, check_graphs = _graph_guards(model.device)
 
@@ -156,8 +147,29 @@ def _run_repeat(repeat_run_id, repeat_idx, prompts, precision, k, cache_vol, sma
         sync()
         warmup_seconds = perf_counter() - start
         cache_vol.commit()
-        print(f"Repeat r{repeat_idx} ({precision}) warmup: {warmup_seconds:.1f}s")
+    return eager, target, draft, gen, eos, check_graphs, warmup_seconds
 
+
+def _run_repeat(repeat_run_id, repeat_idx, prompts, precision, k, cache_vol, small=False):
+    _validate_args(precision, 1, k)
+    limit = 32 if small else 128
+    expected = 2 if small else 48
+    _check_prompts(prompts, small, limit, VERIFY_BLOCK_SIZE, expected=expected)
+
+    os.environ["TORCHINDUCTOR_CACHE_DIR"] = CACHE
+    os.environ["TORCHINDUCTOR_FX_GRAPH_CACHE"] = "1"
+
+    import torch
+    from dspark import generate_dspark
+
+    volume.reload()
+    cache_vol.reload()
+    eager, target, draft, gen, eos, check_graphs, warmup_seconds = _load_and_warm(
+        prompts, precision, cache_vol
+    )
+    print(f"Repeat r{repeat_idx} ({precision}) warmup: {warmup_seconds:.1f}s")
+
+    with torch.inference_mode():
         with torch.compiler.set_stance("fail_on_recompile"):
             for backend, variant, cfg_k in _config_order(repeat_idx, k):
                 decoder = eager if backend == "hf" else target
