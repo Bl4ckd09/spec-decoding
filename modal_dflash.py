@@ -89,8 +89,9 @@ def convert_dflash():
     return _convert_target_and_draft(DRAFT_PATH, DRAFT_GGUF, "DFlash")
 
 
-def _check_prompts(prompts, small, limit, block_size):
-    if len(prompts) != (2 if small else 16):
+def _check_prompts(prompts, small, limit, block_size, expected=None):
+    expected = (2 if small else 16) if expected is None else expected
+    if len(prompts) != expected:
         raise ValueError(f"Unexpected prompt count: {len(prompts)}")
     for prompt, _, ids in prompts:
         if len(ids) + limit + block_size - 1 > MAX_LEN:
@@ -115,7 +116,8 @@ def _measure(sync, check_graphs, call):
 
 
 def _run_config(run_id, backend, draft_name, variant, prompts, limit, decoder, draft,
-                generate_spec_fn, gen, eos, check_graphs, *, k=0, temperature=0.0):
+                generate_spec_fn, gen, eos, check_graphs, *, k=0, temperature=0.0,
+                precision="bf16"):
     import torch
     from specdec import generate_plain
 
@@ -137,7 +139,7 @@ def _run_config(run_id, backend, draft_name, variant, prompts, limit, decoder, d
                      peak_vram_bytes=torch.cuda.max_memory_allocated())
         if not temperature:
             stats.update(token_ids=output, first_mismatch=None)
-        rows.append(_row(backend, draft_name, "bf16", variant, k, temperature, prompt, kind,
+        rows.append(_row(backend, draft_name, precision, variant, k, temperature, prompt, kind,
                          len(output), stats))
     _save(run_id, backend, draft_name, variant, k, temperature, rows)
     return rows

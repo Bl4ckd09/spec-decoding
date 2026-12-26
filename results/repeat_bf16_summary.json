@@ -1,0 +1,256 @@
+{
+  "run": "repeat-bf16-20261226T105105Z-c3531ed1",
+  "precision": "bf16",
+  "draft": "dspark_qwen3_8b_block7",
+  "repeats": [
+    "r0",
+    "r1",
+    "r2"
+  ],
+  "n_repeats": 3,
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 0,
+  "prompts": 48,
+  "configs": {
+    "eager_plain": {
+      "backend": "hf",
+      "variant": "plain",
+      "k": 0,
+      "speed_per_repeat": [
+        15.196641267206553,
+        15.131848283819796,
+        15.06026460090111
+      ],
+      "speed_mean": 15.129584717309152,
+      "speed_min": 15.06026460090111,
+      "speed_max": 15.196641267206553,
+      "speed_pooled": 15.1293796195318,
+      "acceptance_per_repeat": null,
+      "acceptance_pooled": null
+    },
+    "compiled_plain": {
+      "backend": "hf-compiled",
+      "variant": "plain",
+      "k": 0,
+      "speed_per_repeat": [
+        15.816734297321663,
+        15.765326945533536,
+        15.814088171133106
+      ],
+      "speed_mean": 15.798716471329435,
+      "speed_min": 15.765326945533536,
+      "speed_max": 15.816734297321663,
+      "speed_pooled": 15.798713692083393,
+      "acceptance_per_repeat": null,
+      "acceptance_pooled": null
+    },
+    "dspark_k7": {
+      "backend": "hf-compiled",
+      "variant": "spec",
+      "k": 7,
+      "speed_per_repeat": [
+        43.57251326671492,
+        43.43400209702037,
+        43.53587384881654
+      ],
+      "speed_mean": 43.51412973751727,
+      "speed_min": 43.43400209702037,
+      "speed_max": 43.57251326671492,
+      "speed_pooled": 43.514050767735405,
+      "acceptance_per_repeat": [
+        0.39115343538625846,
+        0.39115343538625846,
+        0.39115343538625846
+      ],
+      "acceptance_pooled": 0.39115343538625846,
+      "speedup_vs_eager_plain": {
+        "per_repeat": [
+          2.867246288213818,
+          2.870369916638904,
+          2.890777486486634
+        ],
+        "pooled": 2.876129217589294,
+        "ci95": [
+          2.7422995844703335,
+          3.0191928853347703
+        ]
+      },
+      "speedup_vs_compiled_plain": {
+        "per_repeat": [
+          2.754836266933643,
+          2.7550333873237958,
+          2.7529803411799953
+        ],
+        "pooled": 2.7542780770525606,
+        "ci95": [
+          2.626151252343378,
+          2.8913112388557427
+        ]
+      }
+    }
+  },
+  "by_kind": {
+    "chat": {
+      "prompts": 24,
+      "configs": {
+        "eager_plain": {
+          "backend": "hf",
+          "variant": "plain",
+          "k": 0,
+          "speed_per_repeat": [
+            15.196136473522628,
+            15.133001356212219,
+            15.053775394031979
+          ],
+          "speed_mean": 15.12763774125561,
+          "speed_min": 15.053775394031979,
+          "speed_max": 15.196136473522628,
+          "speed_pooled": 15.12741338483181,
+          "acceptance_per_repeat": null,
+          "acceptance_pooled": null
+        },
+        "compiled_plain": {
+          "backend": "hf-compiled",
+          "variant": "plain",
+          "k": 0,
+          "speed_per_repeat": [
+            15.803533528094775,
+            15.759858037220415,
+            15.78328389898597
+          ],
+          "speed_mean": 15.782225154767053,
+          "speed_min": 15.759858037220415,
+          "speed_max": 15.803533528094775,
+          "speed_pooled": 15.782244930203023,
+          "acceptance_per_repeat": null,
+          "acceptance_pooled": null
+        },
+        "dspark_k7": {
+          "backend": "hf-compiled",
+          "variant": "spec",
+          "k": 7,
+          "speed_per_repeat": [
+            37.78942051413917,
+            37.69332519284954,
+            37.71301378033283
+          ],
+          "speed_mean": 37.73191982910718,
+          "speed_min": 37.69332519284954,
+          "speed_max": 37.78942051413917,
+          "speed_pooled": 37.73187433287449,
+          "acceptance_per_repeat": [
+            0.3202930174563591,
+            0.3202930174563591,
+            0.3202930174563591
+          ],
+          "acceptance_pooled": 0.3202930174563591,
+          "speedup_vs_eager_plain": {
+            "per_repeat": [
+              2.4867781741748973,
+              2.4908030010435525,
+              2.505219640468665
+            ],
+            "pooled": 2.494271384869278,
+            "ci95": [
+              2.3298644652037908,
+              2.675073127972974
+            ]
+          },
+          "speedup_vs_compiled_plain": {
+            "per_repeat": [
+              2.3912007050169457,
+              2.391729995525871,
+              2.3894275755095418
+            ],
+            "pooled": 2.390779923879252,
+            "ci95": [
+              2.233502329484209,
+              2.564657375327651
+            ]
+          }
+        }
+      }
+    },
+    "code": {
+      "prompts": 24,
+      "configs": {
+        "eager_plain": {
+          "backend": "hf",
+          "variant": "plain",
+          "k": 0,
+          "speed_per_repeat": [
+            15.197138699256556,
+            15.130712273999924,
+            15.066664225610747
+          ],
+          "speed_mean": 15.131505066289074,
+          "speed_min": 15.066664225610747,
+          "speed_max": 15.197138699256556,
+          "speed_pooled": 15.131317551989037,
+          "acceptance_per_repeat": null,
+          "acceptance_pooled": null
+        },
+        "compiled_plain": {
+          "backend": "hf-compiled",
+          "variant": "plain",
+          "k": 0,
+          "speed_per_repeat": [
+            15.82976328480528,
+            15.770690943524153,
+            15.844599390990933
+          ],
+          "speed_mean": 15.815017873106788,
+          "speed_min": 15.770690943524153,
+          "speed_max": 15.844599390990933,
+          "speed_pooled": 15.814953355443114,
+          "acceptance_per_repeat": null,
+          "acceptance_pooled": null
+        },
+        "dspark_k7": {
+          "backend": "hf-compiled",
+          "variant": "spec",
+          "k": 7,
+          "speed_per_repeat": [
+            51.309648226542656,
+            51.10295096923956,
+            51.347800746294354
+          ],
+          "speed_mean": 51.253466647358856,
+          "speed_min": 51.10295096923956,
+          "speed_max": 51.347800746294354,
+          "speed_pooled": 51.253240600665634,
+          "acceptance_per_repeat": [
+            0.4854771784232365,
+            0.4854771784232365,
+            0.4854771784232365
+          ],
+          "acceptance_pooled": 0.4854771784232365,
+          "speedup_vs_eager_plain": {
+            "per_repeat": [
+              3.376270312585403,
+              3.377431943970876,
+              3.4080404247020977
+            ],
+            "pooled": 3.387229196966282,
+            "ci95": [
+              3.1716270527493897,
+              3.6185512739540013
+            ]
+          },
+          "speedup_vs_compiled_plain": {
+            "per_repeat": [
+              3.241340208529455,
+              3.240374892402779,
+              3.240713095939185
+            ],
+            "pooled": 3.240808837607197,
+            "ci95": [
+              3.0353272214516367,
+              3.4619039459320122
+            ]
+          }
+        }
+      }
+    }
+  }
+}
