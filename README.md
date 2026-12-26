@@ -2,7 +2,9 @@
 
 Speculative decoder (`specdec.py`, Algorithm 1 of arXiv 2211.17192), compared with llama.cpp on the same weights.
 
-**Best result: 3.1x plain decoding speed on one L4 (46.5 against 15.1 tok/s), with a DSpark draft that proposes 7 tokens per round.** Against plain decoding that is also compiled, the gain is 2.95x. Code prompts reach 3.4x and chat prompts 2.8x. llama.cpp with the same draft weights is slightly faster at 48.5 tok/s, 2.89x its own plain speed.
+**Best result: 2.9x plain decoding speed on one L4 (43.5 against 15.1 tok/s), with a DSpark draft that proposes 7 tokens per round.** This comes from three runs on 48 prompts, with a 95% interval of 2.74x to 3.02x. Against plain decoding that is also compiled, the gain is 2.75x. Code prompts reach 3.4x and chat prompts 2.5x.
+
+This page used to lead with 3.1x, from one run on 16 prompts. Those 16 gave the same speed again, but 32 new prompts were slower (42.2 tok/s). All tables below except the repeated runs use the first 16. On those, llama.cpp with the same draft weights is slightly faster than this decoder, at 48.5 against 46.5 tok/s.
 
 | Version | Best speed | Against eager plain |
 |---|---|---|
@@ -11,13 +13,28 @@ Speculative decoder (`specdec.py`, Algorithm 1 of arXiv 2211.17192), compared wi
 | DFlash draft, K=15 | 38.5 tok/s | 2.54x |
 | DSpark draft, K=7 | **46.5 tok/s** | **3.07x** |
 
-Setup: Qwen3-8B target, Qwen3-0.6B, Qwen3-1.7B, DFlash and DSpark drafts, bf16, one Modal L4, 16 prompts (8 code, 8 chat), 128 new tokens, measured 2026-12-25 and 2026-12-26. Speed is decode only. Each baseline is the mean of a run before and a run after the sweep, which differed by at most 0.4%.
+Setup for this table: Qwen3-8B target, Qwen3-0.6B, Qwen3-1.7B, DFlash and DSpark drafts, bf16, one Modal L4, 16 prompts (8 code, 8 chat), 128 new tokens, measured 2026-12-25 and 2026-12-26. Speed is decode only. Each baseline is the mean of a run before and a run after the sweep, which differed by at most 0.4%.
 
 ![Speed against K with the generic drafts](results/fast_chart.png)
 
+## Repeated runs
+
+DSpark at K=7 and temperature 0, 48 prompts (24 code, 24 chat), 128 new tokens, three runs in separate containers, measured 2026-12-26.
+
+| Prompts | Eager plain | Compiled plain | DSpark | Against eager plain | Against compiled plain | Accepted |
+|---|---|---|---|---|---|---|
+| All 48 | 15.1 tok/s | 15.8 tok/s | **43.5 tok/s** | **2.88x** (2.74 to 3.02) | **2.75x** (2.63 to 2.89) | 39% |
+| Code | 15.1 tok/s | 15.8 tok/s | 51.3 tok/s | 3.39x (3.17 to 3.62) | 3.24x (3.04 to 3.46) | 49% |
+| Chat | 15.1 tok/s | 15.8 tok/s | 37.7 tok/s | 2.49x (2.33 to 2.68) | 2.39x (2.23 to 2.56) | 32% |
+
+- Brackets are 95% bootstrap intervals over prompts.
+- The three DSpark runs reached 43.4 to 43.6 tok/s and gave the same tokens each time. Almost all of the spread is between prompts.
+- Per prompt, the gain over compiled plain decoding runs from 1.8x to 4.4x in the first run.
+- The script and raw results for these runs are not in the repo yet.
+
 ## DSpark draft
 
-`dspark.py` extends the DFlash code with a small Markov head, so each drafted token depends on the one before it. The trained weights are not mine. They are [deepseek-ai/dspark_qwen3_8b_block7](https://huggingface.co/deepseek-ai/dspark_qwen3_8b_block7) from [DeepSpec](https://github.com/deepseek-ai/DeepSpec). That code is MIT, but the weights page lists no licence, so check before you reuse them. This repo does not include them.
+The table in this section is one run on the first 16 prompts. `dspark.py` extends the DFlash code with a small Markov head, so each drafted token depends on the one before it. The trained weights are not mine. They are [deepseek-ai/dspark_qwen3_8b_block7](https://huggingface.co/deepseek-ai/dspark_qwen3_8b_block7) from [DeepSpec](https://github.com/deepseek-ai/DeepSpec). That code is MIT, but the weights page lists no licence, so check before you reuse them. This repo does not include them.
 
 | Draft | K | Temperature | Speed | Against eager plain | Against compiled plain | Accepted | Tokens per round |
 |---|---|---|---|---|---|---|---|
@@ -127,7 +144,7 @@ The compiled version removes most of these launches.
 
 ## Limits
 
-16 prompts, one GPU type, one run per setting, batch size 1. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target.
+One GPU type, batch size 1. Only DSpark at K=7 was repeated, on 48 prompts. Every other setting is one run on 16 prompts. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target.
 
 ## Run
 
