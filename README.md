@@ -4,7 +4,9 @@ Speculative decoder (`specdec.py`, Algorithm 1 of arXiv 2211.17192), compared wi
 
 **Best result: 2.9x plain decoding speed on one L4 (43.5 against 15.1 tok/s), with a DSpark draft that proposes 7 tokens per round.** This comes from three runs on 48 prompts, with a 95% interval of 2.74x to 3.02x. Against plain decoding that is also compiled, the gain is 2.75x. Code prompts reach 3.4x and chat prompts 2.5x.
 
-This page used to lead with 3.1x, from one run on 16 prompts. Those 16 gave the same speed again, but 32 new prompts were slower (42.2 tok/s). All tables below except the repeated runs use the first 16. On those, llama.cpp with the same draft weights is slightly faster than this decoder, at 48.5 against 46.5 tok/s.
+**With a 4-bit target the same setup reaches 76.6 tok/s**, 2.70x compiled 4-bit plain decoding. The 4-bit model picks a different next token about 9% of the time, and I have not tested whether its answers are worse.
+
+This page used to lead with 3.1x, from one run on 16 prompts. Those 16 gave the same speed again, but 32 new prompts were slower (42.2 tok/s). Tables below use the first 16 unless they say 48. On the first 16, llama.cpp with the same draft weights is slightly faster than this decoder, at 48.5 against 46.5 tok/s.
 
 | Version | Best speed | Against eager plain |
 |---|---|---|
@@ -30,7 +32,34 @@ DSpark at K=7 and temperature 0, 48 prompts (24 code, 24 chat), 128 new tokens, 
 - Brackets are 95% bootstrap intervals over prompts.
 - The three DSpark runs reached 43.4 to 43.6 tok/s and gave the same tokens each time. Almost all of the spread is between prompts.
 - Per prompt, the gain over compiled plain decoding runs from 1.8x to 4.4x in the first run.
-- The script and raw results for these runs are not in the repo yet.
+- `modal_repeat.py` runs this and `report_repeat.py` makes the table.
+
+## 4-bit target
+
+`int4.py` quantises the target's linear layers to 4-bit with torchao (weight only, groups of 32). The output head and the draft stay in bf16. Same 48 prompts, three runs, K=7, temperature 0.
+
+| Prompts | Compiled 4-bit plain | DSpark | Speedup | Accepted |
+|---|---|---|---|---|
+| All 48 | 28.4 tok/s | **76.6 tok/s** | **2.70x** (2.59 to 2.81) | 38% |
+| Code | 28.4 tok/s | 90.2 tok/s | 3.17x (2.98 to 3.38) | 47% |
+| Chat | 28.4 tok/s | 66.4 tok/s | 2.35x (2.22 to 2.47) | 31% |
+
+`probe_int4.py` times one check of 8 tokens and compares next-token choices with bf16 over 1,024 positions:
+
+| Target | Time per check | Same next token as bf16 | Weights |
+|---|---|---|---|
+| bf16 | 67.9 ms | 99.1% | 16.4 GB |
+| 4-bit, groups of 32 | 35.7 ms | 91.0% | 6.8 GB |
+| 4-bit, groups of 32, HQQ | 38.8 ms | 92.1% | 6.8 GB |
+| 4-bit, groups of 128 | 33.2 ms | 88.2% | 6.1 GB |
+
+- Speculative decoding follows the 4-bit model, so its output is the 4-bit model's output and not the bf16 one. All 48 plain outputs differ from bf16 somewhere in 128 tokens.
+- 22 of 48 DSpark outputs differ from compiled 4-bit plain decoding. In a separate run on 16 prompts, the top two logits were at most 0.25 apart at each first difference.
+- Compiled 4-bit plain speed varied from 27.3 to 29.0 tok/s between containers. The intervals cover prompts only, so the true range is a little wider.
+- I leave out the ratio to eager 4-bit plain decoding (6.1x). That baseline runs at 12.5 tok/s, slower than eager bf16, so it would flatter the result.
+- Peak GPU memory was 9.2 GB.
+- HQQ was run in its own container and gained too little to use.
+- I have not run llama.cpp with a 4-bit target.
 
 ## DSpark draft
 
@@ -144,7 +173,7 @@ The compiled version removes most of these launches.
 
 ## Limits
 
-One GPU type, batch size 1. Only DSpark at K=7 was repeated, on 48 prompts. Every other setting is one run on 16 prompts. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target.
+One GPU type, batch size 1. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was not measured. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
 
 ## Run
 
@@ -159,6 +188,10 @@ One GPU type, batch size 1. Only DSpark at K=7 was repeated, on 48 prompts. Ever
     uv run python report_dflash.py results/<dflash run folder>
     uv run modal run modal_dspark.py::main
     uv run python report_dflash.py results/<dspark run folder>
+    uv run modal run probe_int4.py
+    uv run modal run modal_dspark.py::main --backend hf --target-bits 4
+    uv run modal run modal_repeat.py --precision bf16       # or int4-g32
+    uv run python report_repeat.py results/<repeat run folder>
 
 ## Licence
 
