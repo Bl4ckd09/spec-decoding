@@ -72,8 +72,7 @@ def _parse_precisions(precisions: str) -> list[str]:
     return items
 
 
-@app.function(image=image, **quality_gpu_options)
-def eval_gsm8k(run_id: str, precision: str, limit: int = 0):
+def _eval_prompts(run_id, precision, prompts, dataset, extra_fields):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -82,12 +81,7 @@ def eval_gsm8k(run_id: str, precision: str, limit: int = 0):
     target_bits, hqq = PRECISIONS[precision]
 
     start = perf_counter()
-    items = _download_dataset()
-    if limit > 0:
-        items = items[:limit]
-    total = len(items)
-    print(f"[{precision}] Loaded {total} GSM8K questions ({perf_counter() - start:.1f}s)")
-
+    total = len(prompts)
     volume.reload()
     model_path = _hf_path(TARGET)
     tokenizer = AutoTokenizer.from_pretrained(model_path, local_files_only=True)
@@ -95,14 +89,13 @@ def eval_gsm8k(run_id: str, precision: str, limit: int = 0):
 
     encoded = [
         tokenizer.apply_chat_template(
-            _format_prompt(item["question"]),
+            prompt,
             tokenize=True,
             add_generation_prompt=True,
             enable_thinking=False,
         )
-        for item in items
+        for prompt in prompts
     ]
-    golds = [extract_gold(item["answer"]) for item in items]
     # Longest prompts first, so an out-of-memory error shows in the first batch.
     order = sorted(range(total), key=lambda i: (-len(encoded[i]), i))
 
@@ -155,21 +148,46 @@ def eval_gsm8k(run_id: str, precision: str, limit: int = 0):
                         retry.append(idx)
                         continue
                     text = tokenizer.decode(seq[:end], skip_special_tokens=True)
-                    pred = extract_answer(text)
+                    extra = extra_fields(idx, text)
                     rows.append(dict(
-                        index=idx, gold=str(golds[idx]),
-                        prediction=None if pred is None else str(pred), correct=pred == golds[idx],
+                        index=idx, **extra,
                         generated_tokens=len(seq) if end is None else end + 1,
                         truncated=end is None, generation_pass=pass_num, text=text, precision=precision,
                     ))
                 saved_batches += 1
                 if rows and (saved_batches % SAVE_EVERY_BATCHES == 0 or offset + batch_size >= len(order)):
-                    _save(run_id, precision, TARGET, "gsm8k", 0, 0.0, sorted(rows, key=lambda row: row["index"]))
+                    _save(run_id, precision, TARGET, dataset, 0, 0.0, sorted(rows, key=lambda row: row["index"]))
                 print(f"[{precision}] pass {pass_num}, {min(offset + batch_size, len(order))}/{len(order)}, "
-                      f"done {len(rows)}/{total}, right {sum(row['correct'] for row in rows)}, "
+                      f"done {len(rows)}/{total}, right {sum(row['correct'] is True for row in rows)}, "
                       f"retry {len(retry)}, elapsed {perf_counter() - start:.0f}s", flush=True)
             order = retry
     print(f"[{precision}] finished, peak {torch.cuda.max_memory_allocated() / 1e9:.1f} GB", flush=True)
+
+
+@app.function(image=image, **quality_gpu_options)
+def eval_gsm8k(run_id: str, precision: str, limit: int = 0):
+    if precision not in PRECISIONS:
+        raise ValueError(f"Unsupported precision={precision!r}; expected one of {tuple(PRECISIONS)}")
+
+    start = perf_counter()
+    items = _download_dataset()
+    if limit > 0:
+        items = items[:limit]
+    total = len(items)
+    print(f"[{precision}] Loaded {total} GSM8K questions ({perf_counter() - start:.1f}s)")
+
+    golds = [extract_gold(item["answer"]) for item in items]
+    prompts = [_format_prompt(item["question"]) for item in items]
+
+    def extra_fields(index, text):
+        pred = extract_answer(text)
+        return dict(
+            gold=str(golds[index]),
+            prediction=None if pred is None else str(pred),
+            correct=pred == golds[index],
+        )
+
+    _eval_prompts(run_id, precision, prompts, "gsm8k", extra_fields)
 
 
 @app.local_entrypoint()
