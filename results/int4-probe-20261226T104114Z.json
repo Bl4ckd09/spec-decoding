@@ -1,0 +1,48 @@
+[
+  {
+    "variant": "bf16",
+    "group_size": null,
+    "quantised_layers": 0,
+    "forward_1": {
+      "median_ms": 64.06766200001357,
+      "p10_ms": 63.886297899989586,
+      "p90_ms": 64.45206080001071
+    },
+    "verify_8": {
+      "median_ms": 68.69790449999869,
+      "p10_ms": 68.56014500001493,
+      "p90_ms": 68.85300670000447
+    },
+    "agreement_pct": 98.828125,
+    "agreement_matched": 1012,
+    "agreement_total": 1024,
+    "weight_memory_bytes": 16383586816,
+    "peak_memory_bytes": 16478196224,
+    "load_seconds": 10.83353804,
+    "quantise_seconds": 0.0,
+    "warmup_seconds": 257.990865521
+  },
+  {
+    "variant": "int4-g32-hqq",
+    "group_size": 32,
+    "quantised_layers": 252,
+    "forward_1": {
+      "median_ms": 36.97865850000426,
+      "p10_ms": 35.20484259998966,
+      "p90_ms": 37.72398499995688
+    },
+    "verify_8": {
+      "median_ms": 38.775443999952586,
+      "p10_ms": 37.19366349997699,
+      "p90_ms": 41.042852099974425
+    },
+    "agreement_pct": 92.08984375,
+    "agreement_matched": 943,
+    "agreement_total": 1024,
+    "weight_memory_bytes": 6800650752,
+    "peak_memory_bytes": 6970757632,
+    "load_seconds": 5.3670408020000195,
+    "quantise_seconds": 30.45907826100006,
+    "warmup_seconds": 285.447453761
+  }
+]

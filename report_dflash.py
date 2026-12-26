@@ -166,7 +166,12 @@ def main():
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, f"{error}\n")
     RESULTS.mkdir(exist_ok=True)
-    name = "dspark" if args.run.name.startswith("dspark-") else "dflash"
+    if args.run.name.startswith("dspark-int4-"):
+        name = "dspark_int4"
+    elif args.run.name.startswith("dspark-"):
+        name = "dspark"
+    else:
+        name = "dflash"
     (RESULTS / f"{name}_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     _show(summary)
 
