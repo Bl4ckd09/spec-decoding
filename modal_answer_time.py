@@ -22,6 +22,8 @@ app.include(code_quality_app)
 MAX_LEN = 1536
 MAX_NEW = 1024
 K = 7
+# This MBPP prompt is too long for the 1,536-token cache. Its tests hold very long lists.
+TOO_LONG = {413}
 STYLES = {"normal": "", "code-only": "\n\nReturn only the code block, with no explanation."}
 PRECISIONS = ("bf16", "int4-g32")
 
@@ -72,7 +74,7 @@ def prepare_answers(n: int = 300):
                       local_dir=DRAFT_PATH, allow_patterns=["*.json", "*.safetensors"])
     volume.commit()
 
-    tasks = select_tasks(load_tasks(), n)
+    tasks = select_tasks([task for task in load_tasks() if task["index"] not in TOO_LONG], n)
     encoded = {}
     too_long = []
     for style, suffix in STYLES.items():
