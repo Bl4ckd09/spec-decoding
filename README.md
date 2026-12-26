@@ -4,7 +4,7 @@ Speculative decoder (`specdec.py`, Algorithm 1 of arXiv 2211.17192), compared wi
 
 **Best result: 2.9x plain decoding speed on one L4 (43.5 against 15.1 tok/s), with a DSpark draft that proposes 7 tokens per round.** This comes from three runs on 48 prompts, with a 95% interval of 2.74x to 3.02x. Against plain decoding that is also compiled, the gain is 2.75x. Code prompts reach 3.4x and chat prompts 2.5x.
 
-**With a 4-bit target the same setup reaches 76.6 tok/s**, 2.70x compiled 4-bit plain decoding. The 4-bit model picks a different next token about 9% of the time, and I have not tested whether its answers are worse.
+**With a 4-bit target the same setup reaches 76.6 tok/s**, 2.70x compiled 4-bit plain decoding. The 4-bit model answers slightly worse. On 1,319 GSM8K maths questions it got 92.7% right, against 94.4% for bf16.
 
 This page used to lead with 3.1x, from one run on 16 prompts. Those 16 gave the same speed again, but 32 new prompts were slower (42.2 tok/s). Tables below use the first 16 unless they say 48. On the first 16, llama.cpp with the same draft weights is slightly faster than this decoder, at 48.5 against 46.5 tok/s.
 
@@ -60,6 +60,22 @@ DSpark at K=7 and temperature 0, 48 prompts (24 code, 24 chat), 128 new tokens, 
 - Peak GPU memory was 9.2 GB.
 - HQQ was run in its own container and gained too little to use.
 - I have not run llama.cpp with a 4-bit target.
+
+### Answer quality
+
+Both targets answered the full GSM8K test set with greedy plain decoding, measured 2026-12-26.
+
+| Target | Correct | Accuracy | 95% interval | Right where the other was wrong |
+|---|---|---|---|---|
+| bf16 | 1,245 of 1,319 | 94.4% | 93.0% to 95.5% | 42 |
+| 4-bit, groups of 32 | 1,222 of 1,319 | 92.7% | 91.1% to 93.9% | 19 |
+
+- The 4-bit target is 1.7 points lower, with a 95% interval of 0.6 to 2.9 points (exact McNemar p = 0.004).
+- In mistakes, that is 97 against 74.
+- I measured the targets without a draft, because speculative decoding is built to keep the target's output.
+- Answers ran in batches on an A10 with thinking mode off. One 4-bit answer was still cut off at 1,536 tokens and counts as wrong.
+- GSM8K is school maths. Code and chat quality are not tested.
+- `modal_quality.py` runs this and `report_quality.py` scores the saved answers.
 
 ## DSpark draft
 
@@ -173,7 +189,7 @@ The compiled version removes most of these launches.
 
 ## Limits
 
-One GPU type, batch size 1. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was not measured. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
+One GPU type, batch size 1. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was measured on GSM8K only. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
 
 ## Run
 
@@ -192,6 +208,8 @@ One GPU type, batch size 1. Only DSpark at K=7 was repeated on 48 prompts, in bf
     uv run modal run modal_dspark.py::main --backend hf --target-bits 4
     uv run modal run modal_repeat.py --precision bf16       # or int4-g32
     uv run python report_repeat.py results/<repeat run folder>
+    uv run modal run modal_quality.py::main
+    uv run python report_quality.py results/<quality run folder>
 
 ## Licence
 

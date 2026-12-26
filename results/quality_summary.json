@@ -1,0 +1,46 @@
+{
+  "run": "quality-20261226T114829Z-7e0c1c31",
+  "n_questions": 1319,
+  "precisions": {
+    "bf16": {
+      "n": 1319,
+      "correct": 1245,
+      "accuracy": 0.9438968915845337,
+      "wilson_ci95": [
+        0.9301402150283113,
+        0.9550754638361385
+      ],
+      "truncated": 0,
+      "unparsed": 0,
+      "mean_tokens": 304.3206974981046
+    },
+    "int4-g32": {
+      "n": 1319,
+      "correct": 1222,
+      "accuracy": 0.9264594389689158,
+      "wilson_ci95": [
+        0.9111006043162307,
+        0.9393414441231424
+      ],
+      "truncated": 1,
+      "unparsed": 1,
+      "mean_tokens": 309.3593631539045
+    }
+  },
+  "paired": {
+    "baseline": "bf16",
+    "candidate": "int4-g32",
+    "both_right": 1203,
+    "only_bf16_right": 42,
+    "only_4bit_right": 19,
+    "both_wrong": 55,
+    "diff_points": -1.743745261561791,
+    "diff_ci95_points": [
+      -2.8809704321455647,
+      -0.6065200909780136
+    ],
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 0,
+    "mcnemar_exact_p": 0.004444019471066868
+  }
+}
