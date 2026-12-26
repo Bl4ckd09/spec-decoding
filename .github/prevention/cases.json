@@ -1,0 +1,18 @@
+[
+  {
+    "probe": "spec.py",
+    "files": [
+      "specdec.py"
+    ],
+    "expected": {
+      "accepted_bonus": true,
+      "zero_mass_fallback": true
+    },
+    "advisory": [
+      "zero_mass_fallback"
+    ],
+    "debt": {},
+    "control": "accepted_bonus",
+    "rejected": false
+  }
+]
