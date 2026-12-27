@@ -8,6 +8,9 @@ from transformers.models.qwen3.modeling_qwen3 import repeat_kv
 from dflash import _compile, _rotate
 from dspark import BLOCK_SIZE, VERIFY_BLOCK_SIZE
 
+PREFILL_ROWS = (1, 4)
+PREFILL_LENGTH = 64
+
 
 def _write(cache, positions, states):
     index = positions[:, None, :, None].expand_as(states)
@@ -47,6 +50,25 @@ class RowCache:
         return self.max_len
 
 
+class _PrefillCache:
+    def __init__(self, cache, rows, length):
+        self.cache = cache
+        self.rows = rows
+        self.length = length
+
+    def update(self, key, value, layer_idx, cache_kwargs):
+        keys, values = self.cache.key_cache[layer_idx], self.cache.value_cache[layer_idx]
+        keys[self.rows, :, :self.length] = key.to(dtype=keys.dtype)
+        values[self.rows, :, :self.length] = value.to(dtype=values.dtype)
+        return key, value
+
+    def get_seq_length(self, layer_idx=0):
+        return 0
+
+    def get_max_cache_shape(self):
+        return self.length
+
+
 class BatchTarget:
     def __init__(self, model, target_layer_ids, batch, max_len, compile=False):
         self.model = model.eval()
@@ -64,6 +86,9 @@ class BatchTarget:
         self._slots = torch.arange(max_len, device=self.device)
         self._legacy_layers = not hasattr(model.model.layers[0], "attention_type")
         self._compiled = _compile(self._with_features) if compile else None
+        self._prefill_compiled = (
+            {rows: _compile(self._prefill) for rows in PREFILL_ROWS} if compile else None
+        )
 
     def load_row(self, row, static_cache, length):
         src = (
@@ -77,16 +102,15 @@ class BatchTarget:
             keys[row, :, :length] = src_k[0, :, :length]
             values[row, :, :length] = src_v[0, :, :length]
 
-    def _with_features(self, ids, positions):
+    def _hidden(self, ids, positions, cache, visible):
         decoder = self.model.model
         hidden = decoder.embed_tokens(ids)
         rope = decoder.rotary_emb(hidden, positions)
-        visible = self._slots <= positions[:, :, None]
         mask = visible[:, None]
         if self.model.config._attn_implementation == "eager":
             mask = torch.zeros_like(mask, dtype=hidden.dtype).masked_fill_(
                 ~mask, torch.finfo(hidden.dtype).min)
-        cache_arg = {"past_key_value" if self._legacy_layers else "past_key_values": self.cache}
+        cache_arg = {"past_key_value" if self._legacy_layers else "past_key_values": cache}
         features = {}
         for i, layer in enumerate(decoder.layers):
             hidden = layer(hidden, attention_mask=mask, position_ids=positions,
@@ -100,8 +124,30 @@ class BatchTarget:
         last = len(decoder.layers) - 1
         if last in self.target_layer_ids:
             features[last] = hidden
-        logits = self.model.lm_head(hidden)
-        return logits, torch.cat([features[i] for i in self.target_layer_ids], dim=-1)
+        return hidden, torch.cat([features[i] for i in self.target_layer_ids], dim=-1)
+
+    def _with_features(self, ids, positions):
+        visible = self._slots <= positions[:, :, None]
+        hidden, features = self._hidden(ids, positions, self.cache, visible)
+        return self.model.lm_head(hidden), features
+
+    def _prefill(self, ids, lengths, rows):
+        length = ids.shape[1]
+        positions = self._slots[:length].expand(ids.shape[0], length)
+        visible = positions[:, :, None] >= positions[:, None, :]
+        hidden, features = self._hidden(
+            ids, positions, _PrefillCache(self.cache, rows, length), visible)
+        last = hidden[torch.arange(ids.shape[0], device=ids.device), lengths - 1]
+        return self.model.lm_head(last), features
+
+    def prefill(self, ids, lengths, rows):
+        compiled = self._prefill_compiled
+        if (compiled is not None and ids.shape[0] in compiled
+                and ids.shape[1] == PREFILL_LENGTH):
+            torch.compiler.cudagraph_mark_step_begin()
+            logits, features = compiled[ids.shape[0]](ids, lengths, rows)
+            return logits.clone(), features.clone()
+        return self._prefill(ids, lengths, rows)
 
     def step(self, ids, positions):
         if self._compiled is None:
@@ -128,6 +174,9 @@ class BatchDraft:
             self.values.append(values)
         self._slots = draft._positions
         self._compiled = _compile(self._propose) if compile else None
+        self._prefill_compiled = (
+            {rows: _compile(self._prefill) for rows in PREFILL_ROWS} if compile else None
+        )
 
     def load_row(self, row):
         for keys, values, layer in zip(self.keys, self.values, self.draft.layers):
@@ -139,7 +188,7 @@ class BatchDraft:
         return draft._cos[0, 0][positions][:, None], draft._sin[0, 0][positions][:, None]
 
     def _heads(self, projected, head_dim):
-        return projected.view(self.batch, projected.shape[1], -1, head_dim).transpose(1, 2)
+        return projected.view(projected.shape[0], projected.shape[1], -1, head_dim).transpose(1, 2)
 
     def _cache_context(self, attn, context, positions, rope, keys, values):
         rotated = _rotate(attn.k_norm(self._heads(attn.k_proj(context), attn.head_dim)), rope)
@@ -195,6 +244,29 @@ class BatchDraft:
         tokens, logits = self._compiled(seeds, features, lengths, counts)
         return tokens.clone(), logits.clone()
 
+    def _prefill(self, features, rows):
+        draft = self.draft
+        length = features.shape[1]
+        positions = draft._positions[:length].expand(features.shape[0], length)
+        rope = self._rope(positions)
+        context = draft.hidden_norm(draft.fc(features))
+        for i, layer in enumerate(draft.layers):
+            attn = layer.self_attn
+            keys = _rotate(attn.k_norm(self._heads(attn.k_proj(context), attn.head_dim)), rope)
+            values = self._heads(attn.v_proj(context), attn.head_dim)
+            self.keys[i][rows, :, :length] = keys.to(dtype=self.keys[i].dtype)
+            self.values[i][rows, :, :length] = values.to(dtype=self.values[i].dtype)
+        return features
+
+    def prefill(self, features, rows):
+        compiled = self._prefill_compiled
+        if (compiled is not None and features.shape[0] in compiled
+                and features.shape[1] == PREFILL_LENGTH):
+            torch.compiler.cudagraph_mark_step_begin()
+            self._prefill_compiled[features.shape[0]](features, rows)
+            return
+        self._prefill(features, rows)
+
 
 def _cut(tokens, room, eos_ids):
     tokens = tokens[:room]
@@ -226,7 +298,7 @@ def _check_arrivals(arrivals, n):
 
 @torch.inference_mode()
 def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None, single_draft=None,
-                   arrivals=None):
+                   arrivals=None, batch_prefill=False):
     if (draft is None) != (single_draft is None):
         raise ValueError("draft and single_draft must both be given or both omitted")
     if max_new < 0:
@@ -242,6 +314,8 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
     batch, device = target.batch, target.device
     stats = dict(total_seconds=0.0, prefill_seconds=0.0, decode_seconds=0.0,
                  rounds=0, row_rounds=0, drafted=0, accepted=0, prompts=[])
+    if batch_prefill:
+        stats["prefill_groups"] = 0
     outputs = [None] * len(prompts)
     finish = [None] * len(prompts)
     track = arrivals is not None
@@ -314,14 +388,81 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
             return
         slots[row] = None
 
+    def fill_groups():
+        # Padded slots may hold garbage: existing masks hide slots at or after a
+        # row's length, and later writes replace them.
+        feat_dtype = single_target.model.dtype
+        while True:
+            free = [row for row, slot in enumerate(slots) if slot is None]
+            chosen = []
+            while free and ready():
+                chosen.append((free.pop(0), queue.pop(0)))
+            if not chosen:
+                return
+            for offset in range(0, len(chosen), 4):
+                group = chosen[offset:offset + 4]
+                lengths = [len(prompts[index]) for _, index in group]
+                longest = max(lengths)
+                compiled = longest <= PREFILL_LENGTH
+                width = PREFILL_LENGTH if compiled else longest
+                rows_n = len(group)
+                if compiled and target._prefill_compiled is not None:
+                    rows_n = 1 if rows_n == 1 else 4
+                ids = torch.zeros(rows_n, width, device=device, dtype=torch.long)
+                length_t = torch.empty(rows_n, device=device, dtype=torch.long)
+                row_t = torch.empty(rows_n, device=device, dtype=torch.long)
+                for i, (row, index) in enumerate(group):
+                    prompt = prompts[index]
+                    ids[i, :len(prompt)] = torch.tensor(prompt, device=device, dtype=torch.long)
+                    length_t[i] = len(prompt)
+                    row_t[i] = row
+                for i in range(len(group), rows_n):
+                    ids[i] = ids[0]
+                    length_t[i] = length_t[0]
+                    row_t[i] = row_t[0]
+                t0 = _clock(device)
+                if track:
+                    stamp = t0 - start
+                    for _, index in group:
+                        started[index] = stamp
+                logits, features = target.prefill(ids, length_t, row_t)
+                if spec:
+                    draft.prefill(features, row_t)
+                stats["prefill_seconds"] += _clock(device) - t0
+                stats["prefill_groups"] += 1
+                tokens = logits.argmax(-1).tolist()
+                now = elapsed() if track else None
+                for i, (row, index) in enumerate(group):
+                    token = tokens[i]
+                    if track:
+                        first_token[index] = last_token[index] = now
+                    done = token in eos_ids or max_new == 1
+                    state = dict(
+                        index=index, tokens=[token], pending=token, length=lengths[i],
+                        draft_length=lengths[i], counts=0,
+                        features=torch.zeros(VERIFY_BLOCK_SIZE, feat_width, device=device,
+                                             dtype=feat_dtype),
+                    )
+                    if done:
+                        outputs[index] = state["tokens"]
+                        finish[index] = _clock(device) - start
+                        continue
+                    slots[row] = state
+
     def fill_free():
+        if batch_prefill:
+            fill_groups()
+            return
         for row in range(batch):
             if slots[row] is None:
                 refill(row)
 
     wait_for_arrival() if track else None
-    for row in range(batch):
-        refill(row)
+    if batch_prefill:
+        fill_groups()
+    else:
+        for row in range(batch):
+            refill(row)
 
     while any(slot is not None for slot in slots) or (track and queue):
         if track and not any(slot is not None for slot in slots):
@@ -399,10 +540,15 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
                 outputs[slot["index"]] = slot["tokens"]
                 finish[slot["index"]] = _clock(device) - start
                 finished.append(row)
-        for row in finished:
-            refill(row)
-        if track:
-            fill_free()
+        if batch_prefill:
+            for row in finished:
+                slots[row] = None
+            fill_groups()
+        else:
+            for row in finished:
+                refill(row)
+            if track:
+                fill_free()
 
     stats["total_seconds"] = _clock(device) - start
     idle = stats["idle_seconds"] if track else 0.0

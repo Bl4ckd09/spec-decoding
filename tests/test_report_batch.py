@@ -7,11 +7,14 @@ import report_batch
 from report_batch import summarize, summarize_record
 
 
-def _run(kind, tokens, total, decode, rounds, row_rounds, finish):
+def _run(kind, tokens, total, decode, rounds, row_rounds, finish, prefill=0.4, mode=None):
     outputs = [[1] * tokens]
-    stats = dict(total_seconds=total, decode_seconds=decode, rounds=rounds,
+    stats = dict(total_seconds=total, decode_seconds=decode, prefill_seconds=prefill, rounds=rounds,
                  row_rounds=row_rounds, prompts=[dict(finish_seconds=finish, tokens=tokens)])
-    return dict(kind=kind, outputs=outputs, stats=stats)
+    run = dict(kind=kind, outputs=outputs, stats=stats)
+    if mode is not None:
+        run["prefill"] = mode
+    return run
 
 
 def test_report_hand_checked():
@@ -180,3 +183,42 @@ def test_summary_file_names_and_out(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["report_batch.py", str(bf16), "--out", "nested/name.json"])
     with pytest.raises(SystemExit):
         report_batch.main()
+
+
+def test_report_groups_prefill_modes(tmp_path):
+    record = dict(
+        batch=2, n_differ=1, max_logit_gap=0.25, spec_runs_equal=True, peak_memory_bytes=10,
+        n_prompts=1,
+        prefill_compare=dict(
+            single=dict(n_differ=1, max_logit_gap=0.25, spec_runs_equal=True),
+            batch=dict(n_differ=0, max_logit_gap=None, spec_runs_equal=True),
+        ),
+        runs=[
+            _run("plain", 10, 2.0, 1.0, 5, 10, 1.5, prefill=0.5, mode="single"),
+            _run("spec", 10, 1.0, 0.5, 2, 4, 0.8, prefill=0.2, mode="single"),
+            _run("spec", 10, 1.0, 0.5, 2, 4, 0.8, prefill=0.2, mode="single"),
+            _run("plain", 10, 2.0, 1.0, 5, 10, 1.5, prefill=0.5, mode="single"),
+            _run("plain", 10, 4.0, 2.0, 5, 10, 1.5, prefill=1.0, mode="batch"),
+            _run("spec", 10, 2.0, 1.0, 2, 4, 0.8, prefill=0.4, mode="batch"),
+            _run("spec", 10, 2.0, 1.0, 2, 4, 0.8, prefill=0.4, mode="batch"),
+            _run("plain", 10, 4.0, 2.0, 5, 10, 1.5, prefill=1.0, mode="batch"),
+        ],
+    )
+    (tmp_path / "b2.json").write_text(json.dumps(record))
+    rows = summarize(tmp_path)
+    assert [row["prefill"] for row in rows] == ["single", "batch"]
+    assert rows[0]["plain"]["prefill"] == pytest.approx(0.5)
+    assert rows[0]["plain"]["prefill_share"] == pytest.approx(0.25)
+    assert rows[0]["spec"]["prefill"] == pytest.approx(0.2)
+    assert rows[0]["spec"]["prefill_share"] == pytest.approx(0.2)
+    assert rows[0]["n_differ"] == 1
+    assert rows[1]["plain"]["total_tok_s"][0] == pytest.approx(2.5)
+    assert rows[1]["plain"]["prefill"] == pytest.approx(1.0)
+    assert rows[1]["plain"]["prefill_share"] == pytest.approx(0.25)
+    assert rows[1]["spec"]["prefill_share"] == pytest.approx(0.2)
+    assert rows[1]["n_differ"] == 0
+    old = _full_record()
+    (tmp_path / "b2.json").write_text(json.dumps(old))
+    missing = summarize(tmp_path)
+    assert missing[0]["prefill"] == "single"
+    assert missing[0]["plain"]["prefill_share"] == pytest.approx(0.2)
