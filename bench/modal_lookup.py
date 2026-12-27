@@ -41,11 +41,13 @@ lookup_gpu_options = {
 }
 
 
-def _validate_args(which, n):
+def _validate_args(which, n, gpu="L4"):
     if which not in (*SETS, "both"):
         raise ValueError(f"which must be edits, prompts48 or both, got {which!r}")
     if n < 1:
         raise ValueError(f"n must be >= 1, got {n}")
+    if gpu not in ("L4", "H100"):
+        raise ValueError(f"gpu must be L4 or H100, got {gpu!r}")
 
 
 def _prompts48_path():
@@ -163,7 +165,7 @@ def _generate_one(kind, target, draft, prompt_ids, max_new, gen, eos):
     return output, stats, accepted
 
 
-def _run_set(run_id, name, rows, max_new, max_len, cache_vol):
+def _run_set(run_id, name, rows, max_new, max_len, cache_vol, gpu="L4"):
     os.environ["TORCHINDUCTOR_CACHE_DIR"] = CACHE
     os.environ["TORCHINDUCTOR_FX_GRAPH_CACHE"] = "1"
 
@@ -186,7 +188,7 @@ def _run_set(run_id, name, rows, max_new, max_len, cache_vol):
         config=dict(k=K, max_new=max_new, max_len=max_len, temperature=0.0,
                     copy_limit=COPY_LIMIT, copy_block=COPY_BLOCK,
                     min_match=MIN_MATCH, max_match=MAX_MATCH, n=len(rows),
-                    warmup_seconds=warmup_seconds),
+                    warmup_seconds=warmup_seconds, gpu=gpu),
         prompts=rows,
         runs=[],
         peak_memory_bytes=None,
@@ -247,19 +249,38 @@ def run_prompts48(run_id: str, prompts: list):
     return _run_set(run_id, "prompts48", rows, PROMPTS_MAX_NEW, PROMPTS_MAX_LEN, compile_cache)
 
 
+@app.function(image=image, **{**lookup_gpu_options, "gpu": "H100",
+                              "volumes": {str(DATA): volume, CACHE: compile_cache}})
+def run_edits_h100(run_id: str, problems: list):
+    rows = [dict(id=row["id"], kind="edit", name=row["name"], prompt_ids=row["prompt_ids"])
+            for row in problems]
+    return _run_set(run_id, "edits", rows, EDITS_MAX_NEW, EDITS_MAX_LEN, compile_cache, gpu="H100")
+
+
+@app.function(image=image, **{**lookup_gpu_options, "gpu": "H100",
+                              "volumes": {str(DATA): volume, CACHE: compile_cache}})
+def run_prompts48_h100(run_id: str, prompts: list):
+    rows = [dict(id=prompt, kind=kind, prompt_ids=list(ids)) for prompt, kind, ids in prompts]
+    return _run_set(run_id, "prompts48", rows, PROMPTS_MAX_NEW, PROMPTS_MAX_LEN, compile_cache,
+                    gpu="H100")
+
+
 @app.local_entrypoint()
-def main(which: str = "both", n: int = 50):
-    _validate_args(which, n)
+def main(which: str = "both", n: int = 50, gpu: str = "L4"):
+    _validate_args(which, n, gpu)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    run_id = f"lookup-{stamp}-{uuid4().hex[:8]}"
+    run_id = (f"lookup-{stamp}-{uuid4().hex[:8]}" if gpu == "L4"
+              else f"lookup-{gpu}-{stamp}-{uuid4().hex[:8]}")
     local = ROOT / "results" / run_id
     local.mkdir(parents=True)
     print(f"Results: {local}")
     jobs = []
+    edits = run_edits_h100 if gpu == "H100" else run_edits
+    prompts48 = run_prompts48_h100 if gpu == "H100" else run_prompts48
     if which in ("edits", "both"):
-        jobs.append(run_edits.spawn(run_id, prepare_edits.remote(n)))
+        jobs.append(edits.spawn(run_id, prepare_edits.remote(n)))
     if which in ("prompts48", "both"):
-        jobs.append(run_prompts48.spawn(run_id, prepare_prompts48.remote()))
+        jobs.append(prompts48.spawn(run_id, prepare_prompts48.remote()))
     try:
         for job in jobs:
             job.get()
