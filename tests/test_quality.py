@@ -159,3 +159,41 @@ def test_modal_quality_config():
     assert modal_quality.quality_gpu_options["retries"] == 0
     assert modal_quality.quality_gpu_options["max_containers"] == 2
     assert modal_quality._parse_precisions("bf16,int4-g32") == ["bf16", "int4-g32"]
+
+
+def test_prepare_greedy_matches_argmax_despite_sampling_config():
+    import torch
+    from parity_dspark import tiny_models
+
+    model, _ = tiny_models()
+    model.generation_config.do_sample = True
+    model.generation_config.temperature = 0.6
+    model.generation_config.top_k = 20
+    model.generation_config.top_p = 0.95
+    model.generation_config.transformers_version = "4.51.0"
+    model.generation_config.eos_token_id = None
+
+    max_new_tokens = 8
+    kwargs, effective = modal_quality._prepare_greedy(model, max_new_tokens)
+    assert effective.do_sample is False
+    assert effective.num_beams == 1
+    assert effective.repetition_penalty == 1.0
+    assert effective.temperature is None
+    assert effective.top_p is None
+    assert effective.top_k is None
+
+    prompt = torch.tensor([[1, 2, 3, 4]])
+    torch.manual_seed(1)
+    first = model.generate(prompt, **kwargs)
+    torch.manual_seed(2)
+    second = model.generate(prompt, **kwargs)
+    assert first.tolist() == second.tolist()
+
+    ids = prompt
+    greedy = []
+    with torch.inference_mode():
+        for _ in range(max_new_tokens):
+            nxt = model(ids).logits[:, -1].argmax(dim=-1, keepdim=True)
+            greedy.append(int(nxt.item()))
+            ids = torch.cat([ids, nxt], dim=-1)
+    assert first[0, prompt.shape[1]:].tolist() == greedy
