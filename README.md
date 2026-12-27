@@ -12,7 +12,7 @@ Faster tokens did not mean faster answers. On 300 coding problems with normal pr
 
 **On one H100 it reaches 3,337 tok/s in total with 64 requests at once**, 1.8x plain decoding with the same batching. See [faster GPUs](#faster-gpus).
 
-**On code edits, copying drafts from the prompt reaches 147 tok/s on one L4**, 10x plain decoding and 1.94x DSpark alone. On the usual 48 prompts it changes nothing. See [copying from the prompt](#copying-from-the-prompt).
+**On code edits, copying drafts from the prompt reaches 147 tok/s on one L4**, 10x plain decoding and 1.94x DSpark alone. One H100 reaches 979 tok/s. On the usual 48 prompts it changes nothing. See [copying from the prompt](#copying-from-the-prompt).
 
 **When requests arrive at random times, full answers come about 2.8x sooner than with plain decoding** (6.1 s against 17.0 s at 0.4 requests per second). See [requests that arrive over time](#requests-that-arrive-over-time).
 
@@ -142,7 +142,20 @@ In a code edit most of the answer repeats the input. `lookup.py` looks for an ea
 - DSpark and copying each ran twice with the same tokens and speeds within 0.5%. Plain decoding ran once.
 - 6 of 50 code edits and 23 of the 48 outputs differ from plain decoding, against 6 and 21 for DSpark alone. At each first difference the top two logits were at most 0.5 apart.
 - The batched decoder does not copy yet.
-- `bench/modal_lookup.py` runs this and `bench/report_lookup.py` makes the table.
+
+The same test on one H100, still one request at a time:
+
+| Prompts | Plain, compiled | DSpark | DSpark and copying | Copying against DSpark |
+|---|---|---|---|---|
+| 50 code edits | 92.6 tok/s | 514 tok/s | **979 tok/s** | **1.90x** (1.72 to 2.11) |
+| The 48 prompts above | 126 tok/s | 363 tok/s | 359 tok/s | 0.99x (0.98 to 1.00) |
+
+- With prompt reading, the median code edit takes 0.33 s, against 0.52 s with DSpark and 2.70 s with plain decoding.
+- One of the 50 code edits got slightly slower (0.98x).
+- Plain decoding is slower on the code edits than on the 48 prompts. That test uses a cache of 2,048 tokens instead of 512, which may be the reason. I have not tested it.
+- DSpark and copying each ran twice with the same tokens and speeds within 2%.
+- 4 of 50 code edits differ from plain decoding, and 3 with DSpark alone. In one of the DSpark ones the top two logits were 0.75 apart at the first difference. That is the largest gap I have seen in these tests, so rounding is a less certain explanation there.
+- `bench/modal_lookup.py` runs this (`--gpu H100` for the second table) and `bench/report_lookup.py` makes the tables.
 
 ## 4-bit target
 
@@ -336,7 +349,7 @@ The compiled version removes most of these launches.
 
 ## Limits
 
-Almost everything ran on an L4. Only the [faster GPUs](#faster-gpus) section uses others. Everything outside [several requests at once](#several-requests-at-once) handles one request at a time, except the maths and code quality tests, which use plain batched generation. The batched decoder is greedy only. Copying is greedy only too. The arrival test covers bf16 with 16 slots and short prompts. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was measured on maths and Python problems, one run each. Whole-answer time is one run per target on short Python problems. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
+Almost everything ran on an L4. Only the [faster GPUs](#faster-gpus) section and the second table under [copying from the prompt](#copying-from-the-prompt) use others. Everything outside [several requests at once](#several-requests-at-once) handles one request at a time, except the maths and code quality tests, which use plain batched generation. The batched decoder is greedy only. Copying is greedy only too. The arrival test covers bf16 with 16 slots and short prompts. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was measured on maths and Python problems, one run each. Whole-answer time is one run per target on short Python problems. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
 
 ## Files
 
