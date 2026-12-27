@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 from report import RESULTS
+from report_quality import mcnemar_exact_pvalue, wilson_ci
 
 KINDS = ("plain", "dspark", "copy")
 PAIRS = (("dspark", "plain"), ("copy", "plain"))
@@ -62,12 +63,54 @@ def summarize(folder: Path) -> dict:
                 same_code=same_code,
             )
         out_folders[name] = dict(kinds=kinds, pairs=pairs)
-    return dict(
+    summary = dict(
         run=folder.name,
         n=len(ids),
         n_reference=n_ref,
         folders=out_folders,
     )
+    models = scores.get("models") or []
+    if models:
+        first = folders[0]
+        plain = {
+            str(row["id"]): _passed(row["runs"][first]["plain"]["status"])
+            for row in problems
+        }
+        out_models = {}
+        for name in models:
+            passed_ids = []
+            truncated = 0
+            by_id = {}
+            for row in problems:
+                pid = str(row["id"])
+                cell = (row.get("models") or {}).get(name)
+                if not cell:
+                    raise ValueError(f"Missing {name} for problem {pid}")
+                ok = _passed(cell["status"])
+                by_id[pid] = ok
+                if ok:
+                    passed_ids.append(pid)
+                if cell.get("truncated"):
+                    truncated += 1
+            only_model = [pid for pid in ids if by_id[pid] and not plain[pid]]
+            only_plain = [pid for pid in ids if plain[pid] and not by_id[pid]]
+            passed = len(passed_ids)
+            out_models[name] = dict(
+                passed=passed,
+                n=len(ids),
+                wilson_ci95=wilson_ci(passed, len(ids)),
+                truncated=truncated,
+                vs_plain=dict(
+                    folder=first,
+                    only_model=only_model,
+                    only_plain=only_plain,
+                    n_only_model=len(only_model),
+                    n_only_plain=len(only_plain),
+                    mcnemar_exact_p=mcnemar_exact_pvalue(len(only_model), len(only_plain)),
+                ),
+            )
+        summary["models"] = out_models
+    return summary
 
 
 def _show(summary: dict) -> None:
@@ -87,18 +130,35 @@ def _show(summary: dict) -> None:
                 f"only_{right}={pair['n_only_right']} {pair['only_right']}  "
                 f"same_code={pair['same_code']}"
             )
+    for name, stats in (summary.get("models") or {}).items():
+        lo, hi = stats["wilson_ci95"]
+        vs = stats["vs_plain"]
+        print()
+        print(
+            f"{name}: {stats['passed']}/{stats['n']}  "
+            f"wilson [{lo:.3f}, {hi:.3f}]  truncated {stats['truncated']}"
+        )
+        print(
+            f"  vs plain {vs['folder']}: only_model={vs['n_only_model']} {vs['only_model']}  "
+            f"only_plain={vs['n_only_plain']} {vs['only_plain']}  "
+            f"McNemar exact p={vs['mcnemar_exact_p']:.4g}"
+        )
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("folder", type=Path, help="edits-score result folder")
+    parser.add_argument("--out")
     args = parser.parse_args()
     try:
         summary = summarize(args.folder)
+        name = "edits_score_summary.json" if args.out is None else args.out
+        if not name or "/" in name or "\\" in name or Path(name).name != name:
+            raise ValueError(f"out must be a file name, got {name!r}")
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, f"{error}\n")
     RESULTS.mkdir(exist_ok=True)
-    out_path = RESULTS / "edits_score_summary.json"
+    out_path = RESULTS / name
     out_path.write_text(json.dumps(summary, indent=2) + "\n")
     _show(summary)
 

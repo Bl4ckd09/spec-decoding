@@ -109,7 +109,25 @@ def decode_outputs(outputs, decode):
     return [decode(ids) for ids in outputs]
 
 
-def collect_jobs(folders, decode):
+def load_model_answers(folder, expected_ids):
+    folder = Path(folder)
+    if not folder.is_dir():
+        raise ValueError(f"Missing {folder}")
+    files = sorted(path for path in folder.glob("*.json") if path.is_file())
+    if not files:
+        raise ValueError(f"No model answers in {folder}")
+    loaded = {}
+    for path in files:
+        payload = json.loads(path.read_text())
+        rows = payload.get("problems") if isinstance(payload, dict) else payload
+        if not rows:
+            raise ValueError(f"No problems in {path}")
+        require_ids([row["id"] for row in rows], expected_ids, path.name)
+        loaded[path.stem] = {str(row["id"]): row for row in rows}
+    return loaded
+
+
+def collect_jobs(folders, decode, answers_folder=None):
     before, tests = load_problems()
     loaded = []
     ids = None
@@ -137,11 +155,20 @@ def collect_jobs(folders, decode):
                 code = extract_answer_code(texts[by_id[pid]])
                 answers[folder][kind][pid] = code
                 jobs.append(((folder, kind, pid), build_program(code, tests[pid]["tests"])))
-    return ids, jobs, answers
+    model_answers = {}
+    if answers_folder:
+        for name, rows in load_model_answers(answers_folder, ids).items():
+            model_answers[name] = {}
+            for pid in ids:
+                code = extract_answer_code(rows[pid]["text"])
+                model_answers[name][pid] = dict(code=code, truncated=bool(rows[pid].get("truncated")))
+                jobs.append((("model", name, pid), build_program(code, tests[pid]["tests"])))
+    return ids, jobs, answers, model_answers
 
 
-def assemble_scores(ids, folders, answers, mapping, results):
+def assemble_scores(ids, folders, answers, mapping, results, model_answers=None):
     problems = []
+    model_answers = model_answers or {}
     for pid in ids:
         ref_status, ref_error = results[mapping[("reference", pid)]]
         before_status, before_error = results[mapping[("before", pid)]]
@@ -162,8 +189,22 @@ def assemble_scores(ids, folders, answers, mapping, results):
                     error=last_error_lines(error),
                     code_hash=code_hash(code),
                 )
+        if model_answers:
+            row["models"] = {}
+            for name, by_id in model_answers.items():
+                status, error = results[mapping[("model", name, pid)]]
+                code = by_id[pid]["code"]
+                row["models"][name] = dict(
+                    status=status,
+                    error=last_error_lines(error),
+                    code_hash=code_hash(code),
+                    truncated=by_id[pid]["truncated"],
+                )
         problems.append(row)
-    return dict(folders=list(folders), problems=problems)
+    scores = dict(folders=list(folders), problems=problems)
+    if model_answers:
+        scores["models"] = list(model_answers)
+    return scores
 
 
 def _run_unique(programs):
@@ -190,19 +231,22 @@ def run_tests(programs):
 
 
 @app.local_entrypoint()
-def main(folders: str):
+def main(folders: str, answers: str = ""):
     from transformers import AutoTokenizer
 
     folder_list = [item.strip() for item in folders.split(",") if item.strip()]
     if not folder_list:
         raise ValueError("folders must be a comma separated list of results/lookup-* folders")
+    answers_folder = answers.strip() or None
 
     tokenizer = AutoTokenizer.from_pretrained(f"Qwen/{TARGET}", revision=HF_REVISIONS[TARGET])
 
     def decode(ids):
         return tokenizer.decode(list(ids), skip_special_tokens=True)
 
-    ids, jobs, answers = collect_jobs(folder_list, decode)
+    ids, jobs, answers_by_folder, model_answers = collect_jobs(
+        folder_list, decode, answers_folder,
+    )
     unique, mapping = share_programs(jobs)
 
     ref_programs = [(digest, program) for digest, program in unique
@@ -218,7 +262,9 @@ def main(folders: str):
     print(f"Running {len(rest)} remaining programs")
     results.update(_run_unique(rest))
 
-    scores = assemble_scores(ids, folder_list, answers, mapping, results)
+    scores = assemble_scores(
+        ids, folder_list, answers_by_folder, mapping, results, model_answers,
+    )
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out = ROOT / "results" / f"edits-score-{stamp}-{uuid4().hex[:8]}"
     out.mkdir(parents=True)

@@ -135,3 +135,73 @@ def test_report_numbers_by_hand(tmp_path):
     assert copy["only_left"] == ["3"]
     assert copy["only_right"] == ["1"]
     assert copy["same_code"] == 2
+
+
+def test_answer_id_mismatch_raises(tmp_path):
+    lookup = tmp_path / "lookup-a"
+    _write_lookup(lookup, ["10", "11"], {kind: ["a", "b"] for kind in modal_score_edits.KINDS})
+    answers = tmp_path / "edit-models-x"
+    answers.mkdir()
+    (answers / "Qwen2.5-Coder-32B-Instruct.json").write_text(json.dumps(dict(
+        problems=[dict(id="10", text="x = 1", truncated=False),
+                  dict(id="12", text="x = 2", truncated=False)],
+    )))
+    with pytest.raises(ValueError, match="Problem ids mismatch"):
+        modal_score_edits.collect_jobs(
+            [str(lookup)], decode=lambda text: text, answers_folder=str(answers),
+        )
+
+
+def test_report_model_numbers_by_hand(tmp_path):
+    folder = tmp_path / "edits-score-models"
+    folder.mkdir()
+    # plain: 1 pass, 2 pass, 3 fail, 4 pass
+    # model: 1 fail, 2 pass, 3 pass, 4 fail; truncated on 3 and 4
+    specs = [
+        ("1", True, False, False),
+        ("2", True, True, False),
+        ("3", False, True, True),
+        ("4", True, False, True),
+    ]
+    problems = []
+    for pid, plain, model, truncated in specs:
+        def cell(ok):
+            return dict(status="passed" if ok else "failed", error="", code_hash="h")
+
+        problems.append(dict(
+            id=pid,
+            reference_failed=False,
+            reference=dict(status="passed", error=""),
+            before=dict(status="failed", error=""),
+            runs={"lookup-l4": {kind: cell(plain if kind == "plain" else False)
+                                for kind in modal_score_edits.KINDS}},
+            models={"Qwen2.5-Coder-32B-Instruct": dict(
+                status="passed" if model else "failed",
+                error="",
+                code_hash="m",
+                truncated=truncated,
+            )},
+        ))
+    (folder / "scores.json").write_text(json.dumps(dict(
+        folders=["lookup-l4"],
+        models=["Qwen2.5-Coder-32B-Instruct"],
+        problems=problems,
+    )))
+    summary = report_score_edits.summarize(folder)
+    stats = summary["models"]["Qwen2.5-Coder-32B-Instruct"]
+    assert stats["passed"] == 2
+    assert stats["n"] == 4
+    assert stats["truncated"] == 2
+    # Wilson 95% for 2/4: z=1.959963984540054
+    z = 1.959963984540054
+    n, p = 4, 0.5
+    denom = 1.0 + z * z / n
+    center = (p + z * z / (2.0 * n)) / denom
+    half = z * ((p * (1.0 - p) + z * z / (4.0 * n)) / n) ** 0.5 / denom
+    assert stats["wilson_ci95"][0] == pytest.approx(center - half)
+    assert stats["wilson_ci95"][1] == pytest.approx(center + half)
+    vs = stats["vs_plain"]
+    assert vs["only_model"] == ["3"]
+    assert vs["only_plain"] == ["1", "4"]
+    # b=1, c=2, n=3, k=1: 2 * (C(3,0)+C(3,1)) / 8 = 8/8 = 1.0
+    assert vs["mcnemar_exact_p"] == pytest.approx(1.0)
