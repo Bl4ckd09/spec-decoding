@@ -4,7 +4,7 @@ Speculative decoder (`specdec.py`, Algorithm 1 of arXiv 2211.17192), compared wi
 
 **Best result: 2.9x plain decoding speed on one L4 (43.5 against 15.1 tok/s), with a DSpark draft that proposes 7 tokens per round.** This comes from three runs on 48 prompts, with a 95% interval of 2.74x to 3.02x. Against plain decoding that is also compiled, the gain is 2.75x. Code prompts reach 3.4x and chat prompts 2.5x.
 
-**With a 4-bit target the same setup reaches 76.6 tok/s**, 2.70x compiled 4-bit plain decoding. The 4-bit model answers slightly worse. On 1,319 GSM8K maths questions it got 92.7% right, against 94.4% for bf16.
+**With a 4-bit target the same setup reaches 76.6 tok/s**, 2.70x compiled 4-bit plain decoding. The 4-bit model answers slightly worse. On 1,319 GSM8K maths questions it got 92.7% right, against 94.4% for bf16. On 591 Python problems it passed 78.5% against 80.7%, a gap that could be chance.
 
 This page used to lead with 3.1x, from one run on 16 prompts. Those 16 gave the same speed again, but 32 new prompts were slower (42.2 tok/s). Tables below use the first 16 unless they say 48. On the first 16, llama.cpp with the same draft weights is slightly faster than this decoder, at 48.5 against 46.5 tok/s.
 
@@ -74,8 +74,25 @@ Both targets answered the full GSM8K test set with greedy plain decoding, measur
 - In mistakes, that is 97 against 74.
 - I measured the targets without a draft, because speculative decoding is built to keep the target's output.
 - Answers ran in batches on an A10 with thinking mode off. One 4-bit answer was still cut off at 1,536 tokens and counts as wrong.
-- GSM8K is school maths. Code and chat quality are not tested.
+- GSM8K is school maths. Code is tested below. Chat quality is not tested.
 - `modal_quality.py` runs this and `report_quality.py` scores the saved answers.
+
+### Code quality
+
+Both targets wrote Python for HumanEval and sanitized MBPP with greedy plain decoding, measured 2026-12-27. A problem counts as passed when the code passes all of the dataset's tests.
+
+| Problems | bf16 | 4-bit, groups of 32 | Difference in points (95% interval) |
+|---|---|---|---|
+| All 591 | 477 (80.7%) | 464 (78.5%) | -2.2 (-4.9 to 0.5) |
+| HumanEval, 164 | 142 (86.6%) | 136 (82.9%) | -3.7 (-8.5 to 1.2) |
+| MBPP, 427 | 335 (78.5%) | 328 (76.8%) | -1.6 (-4.7 to 1.4) |
+
+- The drop is about as large as on GSM8K, but with 591 problems it could be chance (exact McNemar p = 0.14). bf16 alone passed 39 problems and 4-bit alone passed 26.
+- The 4-bit target wrote longer answers, 272 tokens on average against 162. Most of the extra is explanation on MBPP. On short coding tasks that could cancel most of its speed gain. On GSM8K its answers were 2% longer.
+- All 591 reference solutions pass the same scorer. In a separate check I removed the test lines that the models added after their own functions, and the difference was -2.0 points.
+- MBPP prompts include the tests, so the model sees them.
+- The generated code runs in Modal containers with no network access.
+- `modal_code_quality.py` runs this and `report_code_quality.py` makes the table.
 
 ## DSpark draft
 
@@ -189,7 +206,7 @@ The compiled version removes most of these launches.
 
 ## Limits
 
-One GPU type, batch size 1. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was measured on GSM8K only. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
+One GPU type, batch size 1. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was measured on maths and Python problems, one run each. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
 
 ## Run
 
@@ -210,6 +227,10 @@ One GPU type, batch size 1. Only DSpark at K=7 was repeated on 48 prompts, in bf
     uv run python report_repeat.py results/<repeat run folder>
     uv run modal run modal_quality.py::main
     uv run python report_quality.py results/<quality run folder>
+    uv run modal run modal_code_quality.py::check_reference
+    uv run modal run modal_code_quality.py::main
+    uv run modal run modal_code_quality.py::score --run-id <code run folder>
+    uv run python report_code_quality.py results/<code run folder>
 
 ## Licence
 

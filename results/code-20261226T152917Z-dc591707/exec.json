@@ -1,0 +1,7094 @@
+[
+  {
+    "precision": "bf16",
+    "index": 0,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 1,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 2,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 3,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 4,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 5,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 6,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 7,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 8,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 9,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 10,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 11,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 12,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 13,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 14,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 15,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 16,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 17,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 18,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 19,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 20,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 21,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 22,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 23,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 24,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 25,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 26,
+    "status": "failed",
+    "error": "k (most recent call last):\n  File \"/tmp/tmp2gp4x1xf/program.py\", line 35, in <module>\n    check(remove_duplicates)\n  File \"/tmp/tmp2gp4x1xf/program.py\", line 33, in check\n    assert candidate([1, 2, 3, 2, 4, 3, 5]) == [1, 4, 5]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 27,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 28,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 29,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 30,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 31,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 32,
+    "status": "failed",
+    "error": "^^^^\n  File \"/tmp/tmph2bxn8sr/program.py\", line 36, in f\n    return poly(xs, x)\n           ^^^^^^^^^^^\n  File \"/tmp/tmph2bxn8sr/program.py\", line 21, in poly\n    return sum([coeff * math.pow(x, i) for i, coeff in enumerate(xs)])\n                        ^^^^^^^^^^^^^^\nOverflowError: math range error\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 33,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 34,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 35,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 36,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 37,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 38,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 39,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 40,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 41,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 42,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 43,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 44,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 45,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 46,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 47,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 48,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 49,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 50,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 51,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 52,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 53,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 54,
+    "status": "failed",
+    "error": " recent call last):\n  File \"/tmp/tmp__nze8x3/program.py\", line 37, in <module>\n    check(same_chars)\n  File \"/tmp/tmp__nze8x3/program.py\", line 28, in check\n    assert candidate('eabcdzzzz', 'dddzzzzzzzddeddabc') == True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 55,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 56,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 57,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 58,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 59,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 60,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 61,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 62,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 63,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 64,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 65,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpxmnk10h_/program.py\", line 32, in <module>\n    check(circular_shift)\n  File \"/tmp/tmpxmnk10h_/program.py\", line 24, in check\n    assert candidate(12, 2) == \"12\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 66,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 67,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 68,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 69,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 70,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 71,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 72,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 73,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 74,
+    "status": "failed",
+    "error": "tmp/tmprflvw7xv/program.py\", line 44, in <module>\n    check(total_match)\n  File \"/tmp/tmprflvw7xv/program.py\", line 35, in check\n    assert candidate(['hi', 'admin'], ['hI', 'hi', 'hii']) == ['hi', 'admin']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 75,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 76,
+    "status": "failed",
+    "error": "dule>\n    check(is_simple_power)\n  File \"/tmp/tmp_89gpbpy/program.py\", line 36, in check\n    assert candidate(1, 12)==True, \"This prints if this assert fails 2 (also good for debugging!)\"\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: This prints if this assert fails 2 (also good for debugging!)\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 77,
+    "status": "failed",
+    "error": "line 26, in check\n    assert candidate(-1) == True, \"Third test error: \" + str(candidate(-1))\n           ^^^^^^^^^^^^^\n  File \"/tmp/tmpyieazkp4/program.py\", line 17, in iscube\n    cube_root = round(a ** (1/3))\n                ^^^^^^^^^^^^^^^^^\nTypeError: type complex doesn't define __round__ method\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 78,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 79,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 80,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 81,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 82,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 83,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 84,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 85,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 86,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 87,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 88,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 89,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 90,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 91,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 92,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 93,
+    "status": "failed",
+    "error": "== 'tgst', \"This prints if this assert fails 1 (good for debugging!)\"\n           ^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpnjjgj4px/program.py\", line 29, in encode\n    new_char = chr(ord('AEIOU')[index] + 2)\n                   ^^^^^^^^^^^^\nTypeError: ord() expected a character, but string of length 5 found\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 94,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 95,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 96,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpcjfhb7cn/program.py\", line 47, in <module>\n    check(count_up_to)\n  File \"/tmp/tmpcjfhb7cn/program.py\", line 35, in check\n    assert candidate(5) == [2,3]\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 97,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 98,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 99,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp95syn791/program.py\", line 43, in <module>\n    check(closest_integer)\n  File \"/tmp/tmp95syn791/program.py\", line 36, in check\n    assert candidate(\"-15.5\") == -16, \"Test 3\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Test 3\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 100,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 101,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 102,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 103,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 104,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 105,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 106,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 107,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 108,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp40tf4o8c/program.py\", line 46, in <module>\n    check(count_nums)\n  File \"/tmp/tmp40tf4o8c/program.py\", line 38, in check\n    assert candidate([12, 23, 34, -45, -56, 0]) == 5\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 109,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 110,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 111,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 112,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 113,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 114,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 115,
+    "status": "failed",
+    "error": "ck (most recent call last):\n  File \"/tmp/tmpykha7smc/program.py\", line 25, in <module>\n    check(max_fill)\n  File \"/tmp/tmpykha7smc/program.py\", line 22, in check\n    assert candidate([[1,1,1,1], [1,1,1,1]], 9) == 2, \"Error\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Error\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 116,
+    "status": "failed",
+    "error": "st recent call last):\n  File \"/tmp/tmpm4ofzyh2/program.py\", line 41, in <module>\n    check(sort_array)\n  File \"/tmp/tmpm4ofzyh2/program.py\", line 29, in check\n    assert candidate([-2,-3,-4,-5,-6]) == [-4, -2, -6, -5, -3]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 117,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 118,
+    "status": "failed",
+    "error": "ram.py\", line 34, in check\n    assert candidate(\"ali\") == \"\"\n           ^^^^^^^^^^^^^^^^\n  File \"/tmp/tmp1gs27z5j/program.py\", line 23, in get_closest_vowel\n    if word[i-1] not in vowels and word[i+1] not in vowels:\n                                   ~~~~^^^^^\nIndexError: string index out of range\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 119,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 120,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 121,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 122,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 123,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 124,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 125,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 126,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 127,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 128,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 129,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 130,
+    "status": "failed",
+    "error": "ne 48, in check\n    assert candidate(4) == [1, 3, 2.0, 8.0, 3.0]\n           ^^^^^^^^^^^^\n  File \"/tmp/tmpwsj1ou62/program.py\", line 35, in tri\n    result.append(result[i - 1] + result[i - 2] + result[i])\n                                                  ~~~~~~^^^\nIndexError: list index out of range\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 131,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 132,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp6abab1f9/program.py\", line 47, in <module>\n    check(is_nested)\n  File \"/tmp/tmp6abab1f9/program.py\", line 31, in check\n    assert candidate('[][]') == False\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 133,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 134,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp30kxiksc/program.py\", line 46, in <module>\n    check(check_if_last_char_is_a_letter)\n  File \"/tmp/tmp30kxiksc/program.py\", line 32, in check\n    assert candidate(\"apple pi e\") == True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 135,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpidw5lxfz/program.py\", line 30, in <module>\n    check(can_arrange)\n  File \"/tmp/tmpidw5lxfz/program.py\", line 24, in check\n    assert candidate([4,8,5,7,3])==4\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 136,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 137,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 138,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 139,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 140,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 141,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 142,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpfwlhc3yr/program.py\", line 43, in <module>\n    check(sum_squares)\n  File \"/tmp/tmpfwlhc3yr/program.py\", line 28, in check\n    assert candidate([1,2,3]) == 6\n           ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 143,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 144,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 145,
+    "status": "failed",
+    "error": "st):\n  File \"/tmp/tmpw6rt5s_y/program.py\", line 33, in <module>\n    check(order_by_points)\n  File \"/tmp/tmpw6rt5s_y/program.py\", line 22, in check\n    assert candidate([1, 11, -1, -11, -12]) == [-1, -11, 1, -12, 11]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 146,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 147,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 148,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 149,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 150,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 151,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 152,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 153,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 154,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 155,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 156,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 157,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 158,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 159,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 160,
+    "status": "failed",
+    "error": "raceback (most recent call last):\n  File \"/tmp/tmp1ezoog21/program.py\", line 54, in <module>\n    check(do_algebra)\n  File \"/tmp/tmp1ezoog21/program.py\", line 47, in check\n    assert candidate(['+', '*', '-'], [2, 3, 4, 5]) == 9\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 161,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 162,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 163,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpjd2h0g5z/program.py\", line 35, in <module>\n    check(generate_integers)\n  File \"/tmp/tmpjd2h0g5z/program.py\", line 26, in check\n    assert candidate(2, 10) == [2, 4, 6, 8], \"Test 1\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Test 1\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 164,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 165,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 166,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 167,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 168,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 169,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 170,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 171,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 172,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 173,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 174,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 175,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 176,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 177,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 178,
+    "status": "timeout",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 179,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 180,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 181,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 182,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 183,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 184,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 185,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp027zw4wf/program.py\", line 6, in <module>\n    assert max_difference([(3, 5), (1, 7), (10, 3), (1, 2)]) == 7\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 186,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 187,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 188,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 189,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp86bklu7j/program.py\", line 15, in <module>\n    assert bell_number(2)==2\n           ^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 190,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 191,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 192,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 193,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp6mxng6it/program.py\", line 21, in <module>\n    assert comb_sort([5, 15, 37, 25, 79]) == [5, 15, 25, 37, 79]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 194,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 195,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 196,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 197,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 198,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 199,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 200,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 201,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpf2m46jtv/program.py\", line 6, in <module>\n    assert get_Char(\"abc\") == \"f\"\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 202,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpr79m_yxp/program.py\", line 13, in <module>\n    assert sequence(10) == 6\n           ^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 203,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 204,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 205,
+    "status": "failed",
+    "error": "', 'B': 'Black', 'R': 'Red', 'G': 'Green', 'L': 'lavender'}\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 206,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 207,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 208,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 209,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 210,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 211,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 212,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 213,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 214,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 215,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 216,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 217,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 218,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 219,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 220,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 221,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp9hrprdip/program.py\", line 12, in <module>\n    assert eulerian_num(3, 1) == 4\n           ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 222,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 223,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 224,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 225,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 226,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 227,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 228,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 229,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 230,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 231,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 232,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 233,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 234,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 235,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 236,
+    "status": "failed",
+    "error": "\n    assert math.isclose(angle_complex(0,1j), 1.5707963267948966, rel_tol=0.001)\n                        ^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpsa3vtssn/program.py\", line 5, in angle_complex\n    return math.atan2(imag, real)\n           ^^^^^^^^^^^^^^^^^^^^^^\nTypeError: must be real number, not complex\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 237,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5cwt0ck1/program.py\", line 23, in <module>\n    assert find_length(\"11000010001\") == 6\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 238,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpgicdenbv/program.py\", line 17, in <module>\n    assert sum(10,15) == 6\n           ^^^^^^^^^^\nTypeError: 'int' object is not iterable\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 239,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 240,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 241,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 242,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 243,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 244,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 245,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 246,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 247,
+    "status": "failed",
+    "error": "t call last):\n  File \"/tmp/tmpdaxg_ob0/program.py\", line 16, in <module>\n    assert math.isclose(zero_count([0, 1, 2, -1, -5, 6, 0, -3, -2, 3, 4, 6, 8]), 0.181818, rel_tol=0.001)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 248,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp8h7x3w_6/program.py\", line 5, in <module>\n    assert is_Sum_Of_Powers_Of_Two(10) == True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 249,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 250,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 251,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 252,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 253,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpln_5xcgm/program.py\", line 11, in <module>\n    assert find_lists(([9, 8, 7, 6, 5, 4, 3, 2, 1])) == 1\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 254,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 255,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpgtyzysh4/program.py\", line 28, in <module>\n    assert find_solution(2, 3, 7) == (2, 1)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 256,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 257,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 258,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpurq4x1s9/program.py\", line 10, in <module>\n    assert math.isclose(area_polygon(4, 20), 400., rel_tol=0.001)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 259,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpslpzldsn/program.py\", line 9, in <module>\n    assert are_equivalent(23, 47) == True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 260,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 261,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 262,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 263,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 264,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 265,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 266,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 267,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 268,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp_qo_t_xg/program.py\", line 9, in <module>\n    assert is_majority([1, 1, 2, 4, 4, 4, 6, 6], 8, 4) == False\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 269,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 270,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 271,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 272,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp874qjm6w/program.py\", line 8, in <module>\n    assert all_Bits_Set_In_The_Given_Range(4,1,2) == True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 273,
+    "status": "failed",
+    "error": "aceback (most recent call last):\n  File \"/tmp/tmpi4vk3u1r/program.py\", line 7, in <module>\n    assert re_arrange_array([-1, 2, -3, 4, 5, 6, -7, 8, 9], 9) == [-1, -3, -7, 4, 5, 6, 2, 8, 9]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 274,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 275,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 276,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp8oe4zga7/program.py\", line 4, in <module>\n    assert math.isclose(lateralsurface_cylinder(10, 5), 314.15000000000003, rel_tol=0.001)\n                        ^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name 'lateralsurface_cylinder' is not defined\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 277,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 278,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpmi254px_/program.py\", line 6, in <module>\n    assert even_bit_set_number(10) == 10\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 279,
+    "status": "failed",
+    "error": "ll last):\n  File \"/tmp/tmpaaeq324d/program.py\", line 11, in <module>\n    assert check_occurences([(3, 1), (1, 3), (2, 5), (5, 2), (6, 3)] ) == {(1, 3): 2, (2, 5): 2, (3, 6): 1}\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 280,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 281,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 282,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 283,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 284,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 285,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 286,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 287,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 288,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpxa1pnawa/program.py\", line 8, in <module>\n    assert math.isclose(harmonic_sum(7), 2.5928571428571425, rel_tol=0.001)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 289,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5h4oy9qi/program.py\", line 5, in <module>\n    assert intersection_array([1, 2, 3, 5, 7, 8, 9, 10],[1, 2, 4, 8, 9])==[1, 2, 8, 9]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 290,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 291,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 292,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 293,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 294,
+    "status": "failed",
+    "error": "e\"],2)==[('Red', 'Red'), ('Red', 'Green'), ('Red', 'Blue'), ('Green', 'Green'), ('Green', 'Blue'), ('Blue', 'Blue')]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 295,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 296,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 297,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 298,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpe2l64uo3/program.py\", line 21, in <module>\n    assert newman_prime(3) == 7\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 299,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 300,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 301,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 302,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 303,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 304,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 305,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 306,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 307,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 308,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 309,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 310,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 311,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 312,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 313,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 314,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 315,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 316,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 317,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 318,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 319,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 320,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 321,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 322,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpzm5gtqmv/program.py\", line 47, in <module>\n    assert max_sub_array_sum_repeated([10, 20, -30, -1], 4, 3) == 30\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 323,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpolk7r9ke/program.py\", line 5, in <module>\n    assert square_Sum(2) == 20\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 324,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 325,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpumcs65uq/program.py\", line 29, in <module>\n    assert count_no_of_ways(4, 4) == 228\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 326,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 327,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 328,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 329,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpiwzp98vi/program.py\", line 11, in <module>\n    assert sum_div(8)==7\n           ^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 330,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 331,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 332,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 333,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 334,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 335,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpbbm52z5p/program.py\", line 13, in <module>\n    assert find_Element([1,2,3,4,5],[[0,2],[0,3]],2,1) == 3\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: find_Element() takes 3 positional arguments but 4 were given\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 336,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpmr9tgw18/program.py\", line 9, in <module>\n    assert start_withp([\"Python PHP\", \"Java JavaScript\", \"c c++\"])==('Python', 'PHP')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 337,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpkqbuge48/program.py\", line 26, in <module>\n    assert max_sum_increasing_subseq([1, 101, 2, 3, 100, 4, 5], 7, 4, 6) == 11\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 338,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 339,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 340,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 341,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpl4tg0_ye/program.py\", line 5, in <module>\n    assert string_to_tuple(\"python 3.0\")==('p', 'y', 't', 'h', 'o', 'n', '3', '.', '0')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 342,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpokver9nl/program.py\", line 11, in <module>\n    assert set_left_most_unset_bit(10) == 14\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 343,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 344,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpkyoaiip8/program.py\", line 5, in <module>\n    assert highest_Power_of_2(10) == 8\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 345,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 346,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 347,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 348,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpi_49toad/program.py\", line 18, in <module>\n    assert get_max_sum(60) == 106\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 349,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 350,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 351,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 352,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 353,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 354,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 355,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 356,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpntu60zql/program.py\", line 5, in <module>\n    assert extract_freq([(3, 4), (1, 2), (4, 3), (5, 6)] ) == 3\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 357,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 358,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 359,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 360,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 361,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 362,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 363,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 364,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 365,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 366,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 367,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 368,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpjrwmm2yp/program.py\", line 5, in <module>\n    assert overlapping([1,2,3,4,5],[6,7,8,9]) == False\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 369,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpgny2ql0r/program.py\", line 28, in <module>\n    assert max_Product([1,2,3,4,7,0,8,4]) == (7,8)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 370,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp0xqhqiv3/program.py\", line 25, in <module>\n    assert group_tuples([('x', 'y'), ('x', 'z'), ('w', 't')]) == [('x', 'y', 'z'), ('w', 't')]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 371,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 372,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpxhzsqwvq/program.py\", line 8, in <module>\n    assert round_and_sum([22.4, 4.0, -16.22, -9.10, 11.00, -12.22, 14.20, -5.20, 17.50])==243\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 373,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 374,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 375,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 376,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 377,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 378,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 379,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 380,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 381,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 382,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpo63rkz94/program.py\", line 8, in <module>\n    assert parabola_directrix(5,3,2)==-198\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 383,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmplkidjuny/program.py\", line 6, in <module>\n    assert common_element([1,2,3,4,5], [6,7,8,9])==None\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 384,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 385,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 386,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 387,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 388,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 389,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp3lnnz51t/program.py\", line 6, in <module>\n    assert remove_odd(\"python\") == \"yhn\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 390,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpmxv1ygin/program.py\", line 19, in <module>\n    assert count_bidirectional([(5, 6), (1, 2), (6, 5), (9, 1), (6, 5), (2, 1)] ) == 3\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 391,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 392,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp279gh7yb/program.py\", line 19, in <module>\n    assert find_adverb_position(\"clearly!! we can see the sky\")==(0, 7, 'clearly')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 393,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 394,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpsao_k6ic/program.py\", line 7, in <module>\n    assert positive_count([0, 1, 2, -1, -5, 6, 0, -3, -2, 3, 4, 6, 8])==0.54\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 395,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpgnmgxl3x/program.py\", line 5, in <module>\n    assert largest_neg([1,2,3,-4,-6]) == -6\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 396,
+    "status": "failed",
+    "error": "ssert trim_tuple([(5, 3, 2, 1, 4), (3, 4, 9, 2, 1), (9, 1, 2, 3, 5), (4, 8, 2, 1, 7)], 1) == '[(3, 2, 1), (4, 9, 2), (1, 2, 3), (8, 2, 1)]'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 397,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 398,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 399,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 400,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 401,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 402,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 403,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 404,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp9kahue6q/program.py\", line 22, in <module>\n    assert sumofFactors(18) == 26\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 405,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 406,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpdx4dvgzf/program.py\", line 5, in <module>\n    assert check_monthnumb_number(5)==True\n           ^^^^^^^^^^^^^^^^^^^^^^\nNameError: name 'check_monthnumb_number' is not defined. Did you mean: 'check_monthnumber'?\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 407,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 408,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 409,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 410,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpcal9g17y/program.py\", line 5, in <module>\n    assert remove_uppercase('cAstyoUrFavoRitETVshoWs') == 'cstyoravoitshos'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 411,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 412,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpz8ledrb7/program.py\", line 5, in <module>\n    assert upper_ctr('PYthon') == 1\n           ^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 413,
+    "status": "failed",
+    "error": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 414,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 415,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 416,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 417,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp713jr8zq/program.py\", line 24, in <module>\n    assert max_product([3, 100, 4, 5, 150, 6]) == 3000\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 418,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 419,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 420,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 421,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 422,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 423,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 424,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 425,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 426,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 427,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 428,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 429,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 430,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 431,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 432,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 433,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 434,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 435,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 436,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 437,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 438,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 439,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 440,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 441,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 442,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 443,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp4pw_ivyf/program.py\", line 11, in <module>\n    assert two_unique_nums([1,2,3,2,3,4,5]) == [1, 4, 5]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 444,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 445,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpnh179wup/program.py\", line 7, in <module>\n    assert surfacearea_cylinder(10,5)==942.45\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 446,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 447,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 448,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 449,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpxghj33h6/program.py\", line 10, in <module>\n    assert find_dissimilar((21, 11, 25, 26), (26, 34, 21, 36)) == (34, 36, 11, 25)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 450,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 451,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpjsgsonio/program.py\", line 12, in <module>\n    assert surface_Area(3,4) == 33\n           ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 452,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 453,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpa_h3m554/program.py\", line 10, in <module>\n    assert catalan_number(10)==16796\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 454,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 455,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 456,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 457,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 458,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 459,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpc22zyz95/program.py\", line 5, in <module>\n    assert perfect_squares(1,30)==[1, 4, 9, 16, 25]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 460,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpqbs9vvhz/program.py\", line 9, in <module>\n    assert polar_rect(3,4)==((5.0, 0.9272952180016122), (-2+2.4492935982947064e-16j))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 461,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 462,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 463,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 464,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 465,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 466,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 467,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 468,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 469,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 470,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 471,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 472,
+    "status": "timeout",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 473,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 474,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 475,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 476,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 477,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpfl5lrjwz/program.py\", line 11, in <module>\n    assert bell_Number(2) == 2\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 478,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpmq_131o5/program.py\", line 5, in <module>\n    assert remove_kth_element([1,1,2,3,4,4,5,1],3)==[1, 1, 3, 4, 4, 5, 1]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 479,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 480,
+    "status": "failed",
+    "error": "odbf_nke/program.py\", line 11, in <module>\n    assert merge([['x', 'y','z' ], ['a', 'b','c'], ['m', 'n','o']]) == [['x', 'a', 'm'], ['y', 'b', 'n'],['z', 'c','o']]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 481,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 482,
+    "status": "failed",
+    "error": "h2wr9/program.py\", line 5, in <module>\n    assert average_tuple(((10, 10, 10, 12), (30, 45, 56, 45), (81, 80, 39, 32), (1, 2, 3, 4)))==[30.5, 34.25, 27.0, 23.25]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 483,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 484,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpll19jr_d/program.py\", line 15, in <module>\n    assert min_Jumps((3,4),11)==3.5\n           ^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 485,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 486,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 487,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp04tjvuvs/program.py\", line 22, in <module>\n    assert largest_subset([1, 3, 6, 13, 17, 18]) == 4\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 488,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp67p4xec6/program.py\", line 23, in <module>\n    assert get_median([1, 12, 15, 26, 38], [2, 13, 17, 30, 45], 5) == 16.0\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 489,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 490,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 491,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 492,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 493,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 494,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 495,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 496,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 497,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpb7lrmmkn/program.py\", line 6, in <module>\n    assert replace_spaces('The_Avengers') == 'The Avengers'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 498,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 499,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 500,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 501,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 502,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpfr6gujtp/program.py\", line 17, in <module>\n    assert wind_chill(120,35)==40\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 503,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 504,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmphlkulu8h/program.py\", line 10, in <module>\n    assert remove_parenthesis([\"python (chrome)\"])==(\"python\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 505,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 506,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 507,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 508,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 509,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5uxwrft_/program.py\", line 28, in <module>\n    assert maxAverageOfPath([[1, 2, 3], [6, 5, 4], [7, 3, 9]]) == 5.2\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 510,
+    "status": "failed",
+    "error": "Alden Cantrell': (5.9, 65), 'Kierra Gentry': (6.0, 68), 'Pierre Cox': (5.8, 66)},6.0,70)=={'Cierra Vega': (6.2, 70)}\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 511,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 512,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 513,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 514,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 515,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 516,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 517,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 518,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 519,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 520,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 521,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpe06g6lxs/program.py\", line 17, in <module>\n    assert toggle_middle_bits(9) == 15\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 522,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 523,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 524,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpv68l54fq/program.py\", line 8, in <module>\n    assert geometric_sum(7) == 1.9921875\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 525,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpd6fpnrnj/program.py\", line 22, in <module>\n    assert find_Index(2) == 4\n           ^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 526,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 527,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 528,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 529,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 530,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 531,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 532,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 533,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 534,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 535,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 536,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 537,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 538,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp_z09mc25/program.py\", line 12, in <module>\n    assert jacobsthal_num(5) == 11\n           ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 539,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 540,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 541,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 542,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp6oj_wpfd/program.py\", line 11, in <module>\n    assert text_match_zero_one(\"dsabbbba\")==True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 543,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 544,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 545,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 546,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 547,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpxjpw6wef/program.py\", line 5, in <module>\n    assert check_monthnumber_number(6)==True\n           ^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name 'check_monthnumber_number' is not defined. Did you mean: 'check_monthnumber_days'?\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 548,
+    "status": "failed",
+    "error": "  File \"/tmp/tmpvomq5tyf/program.py\", line 13, in <module>\n    assert find_min_diff((1,5,3,19,18,25),6) == 1\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpvomq5tyf/program.py\", line 4, in find_min_diff\n    arr.sort()\n    ^^^^^^^^\nAttributeError: 'tuple' object has no attribute 'sort'\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 549,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 550,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 551,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 552,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpsik2gxkl/program.py\", line 12, in <module>\n    assert get_pairs_count([1,1,1,1],2) == 6\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 553,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp20_1cp49/program.py\", line 11, in <module>\n    assert (Diff([10, 15, 20, 25, 30, 35, 40], [25, 40, 35])) == [10, 20, 30, 15]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 554,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 555,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 556,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 557,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 558,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 559,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp6ocbdwvh/program.py\", line 10, in <module>\n    assert count_vowels('bestinstareels') == 7\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 560,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp2c3yq56r/program.py\", line 5, in <module>\n    assert find_sum([1,2,3,1,1,4,5,6]) == 21\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 561,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 562,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 563,
+    "status": "failed",
+    "error": "58xa/program.py\", line 16, in <module>\n    assert find_combinations([(2, 4), (6, 7), (5, 1), (6, 10)]) == [(8, 11), (7, 5), (8, 14), (11, 8), (12, 17), (11, 11)]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 564,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 565,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 566,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 567,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 568,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 569,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 570,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp32zvl24r/program.py\", line 9, in <module>\n    assert text_match_three(\"abbbba\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 571,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 572,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 573,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpxyuy0wxa/program.py\", line 11, in <module>\n    assert remove_nested((1, 5, 7, (4, 6), 10)) == (1, 5, 7, 10)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 574,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 575,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 576,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 577,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 578,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 579,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 580,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 581,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 582,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpf84zonxg/program.py\", line 14, in <module>\n    assert test_three_equal(1,2,2) == 2\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "bf16",
+    "index": 583,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 584,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 585,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 586,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 587,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 588,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 589,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "bf16",
+    "index": 590,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 0,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 1,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 2,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 3,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 4,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 5,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 6,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 7,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 8,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 9,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 10,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 11,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 12,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 13,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 14,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 15,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 16,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 17,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 18,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 19,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 20,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 21,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 22,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 23,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 24,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 25,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 26,
+    "status": "failed",
+    "error": "k (most recent call last):\n  File \"/tmp/tmp39vb7w7i/program.py\", line 34, in <module>\n    check(remove_duplicates)\n  File \"/tmp/tmp39vb7w7i/program.py\", line 32, in check\n    assert candidate([1, 2, 3, 2, 4, 3, 5]) == [1, 4, 5]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 27,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 28,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 29,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 30,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 31,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 32,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp7bbz4qki/program.py\", line 76, in <module>\n    check(find_zero)\n  File \"/tmp/tmp7bbz4qki/program.py\", line 73, in check\n    assert math.fabs(poly(coeffs, solution)) < 1e-4\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 33,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 34,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 35,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 36,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 37,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 38,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 39,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 40,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 41,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 42,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 43,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 44,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 45,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 46,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 47,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 48,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 49,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 50,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 51,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 52,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 53,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 54,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 55,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 56,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 57,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 58,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 59,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 60,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 61,
+    "status": "failed",
+    "error": "  File \"/tmp/tmp2jeqyipm/program.py\", line 5\n    \"\"\" brackets is a string of \"(\" and \")\".\n    ^\nSyntaxError: unterminated triple-quoted string literal (detected at line 33)\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 62,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 63,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 64,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 65,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 66,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 67,
+    "status": "failed",
+    "error": "check\n    assert candidate(\"5 apples and 6 oranges\",19) == 8\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmphgb4pgz9/program.py\", line 20, in fruit_distribution\n    oranges = int(parts[-1])\n              ^^^^^^^^^^^^^^\nValueError: invalid literal for int() with base 10: 'oranges'\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 68,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 69,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 70,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 71,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 72,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 73,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 74,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 75,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 76,
+    "status": "failed",
+    "error": "dule>\n    check(is_simple_power)\n  File \"/tmp/tmpphwas1_4/program.py\", line 40, in check\n    assert candidate(1, 12)==True, \"This prints if this assert fails 2 (also good for debugging!)\"\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: This prints if this assert fails 2 (also good for debugging!)\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 77,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 78,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 79,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 80,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 81,
+    "status": "failed",
+    "error": "gv0pm9hl/program.py\", line 69, in <module>\n    check(numerical_letter_grade)\n  File \"/tmp/tmpgv0pm9hl/program.py\", line 58, in check\n    assert candidate([4.0, 3, 1.7, 2, 3.5]) == ['A+', 'B', 'C-', 'C', 'A-']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 82,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 83,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpx_gc6fg1/program.py\", line 37, in <module>\n    check(starts_one_ends)\n  File \"/tmp/tmpx_gc6fg1/program.py\", line 27, in check\n    assert candidate(1) == 1\n           ^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 84,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 85,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 86,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 87,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 88,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 89,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 90,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 91,
+    "status": "failed",
+    "error": "call last):\n  File \"/tmp/tmpg5hjv9b6/program.py\", line 44, in <module>\n    check(is_bored)\n  File \"/tmp/tmpg5hjv9b6/program.py\", line 38, in check\n    assert candidate(\"You and I are going for a walk\") == 0, \"Test 6\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Test 6\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 92,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 93,
+    "status": "failed",
+    "error": "9, in <module>\n    check(encode)\n  File \"/tmp/tmpzl396kow/program.py\", line 40, in check\n    assert candidate('TEST') == 'tgst', \"This prints if this assert fails 1 (good for debugging!)\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: This prints if this assert fails 1 (good for debugging!)\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 94,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 95,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 96,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpxazvnj0q/program.py\", line 44, in <module>\n    check(count_up_to)\n  File \"/tmp/tmpxazvnj0q/program.py\", line 32, in check\n    assert candidate(5) == [2,3]\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 97,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 98,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 99,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 100,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 101,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 102,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp_i614161/program.py\", line 35, in <module>\n    check(choose_num)\n  File \"/tmp/tmp_i614161/program.py\", line 24, in check\n    assert candidate(13, 12) == -1\n           ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 103,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 104,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 105,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 106,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 107,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 108,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp1baxp07c/program.py\", line 46, in <module>\n    check(count_nums)\n  File \"/tmp/tmp1baxp07c/program.py\", line 38, in check\n    assert candidate([12, 23, 34, -45, -56, 0]) == 5\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 109,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 110,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 111,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 112,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 113,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 114,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 115,
+    "status": "failed",
+    "error": "ck (most recent call last):\n  File \"/tmp/tmpw1_5uk_5/program.py\", line 25, in <module>\n    check(max_fill)\n  File \"/tmp/tmpw1_5uk_5/program.py\", line 22, in check\n    assert candidate([[1,1,1,1], [1,1,1,1]], 9) == 2, \"Error\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Error\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 116,
+    "status": "failed",
+    "error": "st recent call last):\n  File \"/tmp/tmpuczn4rh8/program.py\", line 38, in <module>\n    check(sort_array)\n  File \"/tmp/tmpuczn4rh8/program.py\", line 26, in check\n    assert candidate([-2,-3,-4,-5,-6]) == [-4, -2, -6, -5, -3]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 117,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 118,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmplh1op77z/program.py\", line 51, in <module>\n    check(get_closest_vowel)\n  File \"/tmp/tmplh1op77z/program.py\", line 36, in check\n    assert candidate(\"eAsy\") == \"\"\n           ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 119,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp45xzl7hj/program.py\", line 60, in <module>\n    check(match_parens)\n          ^^^^^^^^^^^^\nNameError: name 'match_parens' is not defined. Did you mean: 'match_porens'?\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 120,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 121,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 122,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 123,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 124,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 125,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 126,
+    "status": "failed",
+    "error": "k(is_sorted)\n  File \"/tmp/tmpcfsyinjx/program.py\", line 40, in check\n    assert candidate([1, 2, 2, 3, 3, 4]) == True, \"This prints if this assert fails 7 (good for debugging!)\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: This prints if this assert fails 7 (good for debugging!)\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 127,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmppafd0wpf/program.py\", line 54, in <module>\n    check(intersection)\n  File \"/tmp/tmppafd0wpf/program.py\", line 43, in check\n    assert candidate((-1, 1), (0, 4)) == \"NO\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 128,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 129,
+    "status": "failed",
+    "error": "e \"/tmp/tmpej79zggk/program.py\", line 59, in check\n    assert candidate([[6, 4, 13, 10], [5, 7, 12, 1], [3, 16, 11, 15], [8, 14, 9, 2]], 7) == [1, 10, 1, 10, 1, 10, 1]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 130,
+    "status": "failed",
+    "error": "il/program.py\", line 57, in <module>\n    check(tri)\n  File \"/tmp/tmpoiipzkil/program.py\", line 54, in check\n    assert candidate(0) == [1]\n           ^^^^^^^^^^^^\n  File \"/tmp/tmpoiipzkil/program.py\", line 28, in tri\n    sequence[1] = 3\n    ~~~~~~~~^^^\nIndexError: list assignment index out of range\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 131,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 132,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp_mbofrti/program.py\", line 47, in <module>\n    check(is_nested)\n  File \"/tmp/tmp_mbofrti/program.py\", line 31, in check\n    assert candidate('[][]') == False\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 133,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 134,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpmzmh4hek/program.py\", line 55, in <module>\n    check(check_if_last_char_is_a_letter)\n  File \"/tmp/tmpmzmh4hek/program.py\", line 47, in check\n    assert candidate(\"eeeee e \") == False\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 135,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 136,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 137,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 138,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 139,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 140,
+    "status": "failed",
+    "error": "ert candidate(\"Yellow Yellow  Dirty  Fellow\") == \"Yellow_Yellow__Dirty__Fellow\", \"This prints if this assert fails 3 (good for debugging!)\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: This prints if this assert fails 3 (good for debugging!)\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 141,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 142,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpc7joj778/program.py\", line 43, in <module>\n    check(sum_squares)\n  File \"/tmp/tmpc7joj778/program.py\", line 28, in check\n    assert candidate([1,2,3]) == 6\n           ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 143,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 144,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 145,
+    "status": "failed",
+    "error": "st):\n  File \"/tmp/tmpaw1wltlv/program.py\", line 33, in <module>\n    check(order_by_points)\n  File \"/tmp/tmpaw1wltlv/program.py\", line 22, in check\n    assert candidate([1, 11, -1, -11, -12]) == [-1, -11, 1, -12, 11]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 146,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 147,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 148,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 149,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 150,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 151,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 152,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 153,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 154,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 155,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 156,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpgeyek0ep/program.py\", line 48, in <module>\n    check(int_to_mini_roman)\n  File \"/tmp/tmpgeyek0ep/program.py\", line 29, in check\n    assert candidate(19) == 'xix'\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 157,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 158,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 159,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 160,
+    "status": "failed",
+    "error": "raceback (most recent call last):\n  File \"/tmp/tmpjig2ttbh/program.py\", line 56, in <module>\n    check(do_algebra)\n  File \"/tmp/tmpjig2ttbh/program.py\", line 49, in check\n    assert candidate(['+', '*', '-'], [2, 3, 4, 5]) == 9\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 161,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 162,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 163,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp2xwfljod/program.py\", line 29, in <module>\n    check(generate_integers)\n  File \"/tmp/tmp2xwfljod/program.py\", line 20, in check\n    assert candidate(2, 10) == [2, 4, 6, 8], \"Test 1\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Test 1\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 164,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 165,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 166,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 167,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 168,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 169,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 170,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 171,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpciz_nbd8/program.py\", line 10, in <module>\n    assert remove_Occ(\"abcda\",\"a\") == \"bcd\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 172,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 173,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 174,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 175,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 176,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 177,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 178,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 179,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 180,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 181,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 182,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 183,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 184,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 185,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp3kctuur0/program.py\", line 10, in <module>\n    assert max_difference([(3, 5), (1, 7), (10, 3), (1, 2)]) == 7\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 186,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 187,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 188,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 189,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpml9nlb2k/program.py\", line 15, in <module>\n    assert bell_number(2)==2\n           ^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 190,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 191,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 192,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 193,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpmhixwiyy/program.py\", line 23, in <module>\n    assert comb_sort([5, 15, 37, 25, 79]) == [5, 15, 25, 37, 79]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 194,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 195,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp0_neos0t/program.py\", line 14, in <module>\n    assert is_samepatterns([\"red\",\"green\",\"greenn\"], [\"a\",\"b\",\"b\"])==False\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 196,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 197,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 198,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 199,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 200,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 201,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp1k79m9tc/program.py\", line 7, in <module>\n    assert get_Char(\"abc\") == \"f\"\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 202,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5k30zxzh/program.py\", line 13, in <module>\n    assert sequence(10) == 6\n           ^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 203,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 204,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 205,
+    "status": "failed",
+    "error": "e>\n    assert merge_dictionaries_three({\"R\": \"Red\", \"B\": \"Black\", \"P\": \"Pink\"}, {\"G\": \"Green\", \"W\": \"White\"}, {\"L\":\"lavender\",\"B\":\"Blue\"}) == \\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 206,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 207,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 208,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 209,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 210,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 211,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 212,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 213,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 214,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 215,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 216,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 217,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 218,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 219,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 220,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 221,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 222,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 223,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 224,
+    "status": "failed",
+    "error": "5tc78k8/program.py\", line 5, in <module>\n    assert add_lists([5, 6, 7], (9, 10)) == (9, 10, 5, 6, 7)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpa5tc78k8/program.py\", line 3, in add_lists\n    return t + lst\n           ~~^~~~~\nTypeError: can only concatenate tuple (not \"list\") to tuple\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 225,
+    "status": "failed",
+    "error": " 233, 154],[24, 26, 54, 48])==[4, 5, 11, 15, 19, 20, 24, 24, 25, 25, 26, 29, 48, 54, 56, 110, 154, 233]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 226,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 227,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 228,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 229,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpri8mp8jz/program.py\", line 2, in <module>\n    assert empty_dict([{},{},{}]) == True\n           ^^^^^^^^^^\nNameError: name 'empty_dict' is not defined\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 230,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 231,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 232,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 233,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 234,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 235,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpcax4laqd/program.py\", line 21, in <module>\n    assert amicable_numbers_sum(999)==504\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 236,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp6ilt0s8b/program.py\", line 9, in <module>\n    assert math.isclose(angle_complex(0,1j), 1.5707963267948966, rel_tol=0.001)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 237,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp3liywk57/program.py\", line 20, in <module>\n    assert find_length(\"11000010001\") == 6\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 238,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp3s9gm5mo/program.py\", line 2, in <module>\n    assert sum_common_divisors(10, 15) == 6\n           ^^^^^^^^^^^^^^^^^^^\nNameError: name 'sum_common_divisors' is not defined\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 239,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 240,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 241,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 242,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 243,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 244,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 245,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 246,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 247,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 248,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpfhafh9t4/program.py\", line 5, in <module>\n    assert is_Sum_Of_Powers_Of_Two(10) == True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 249,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 250,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 251,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 252,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 253,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmphfyhjg0h/program.py\", line 11, in <module>\n    assert find_lists(([9, 8, 7, 6, 5, 4, 3, 2, 1])) == 1\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 254,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 255,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpud843jow/program.py\", line 23, in <module>\n    assert find_solution(2, 3, 7) == (2, 1)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 256,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 257,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 258,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmptj_y2es_/program.py\", line 8, in <module>\n    assert math.isclose(area_polygon(4, 20), 400., rel_tol=0.001)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 259,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 260,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 261,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 262,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 263,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 264,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 265,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 266,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 267,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 268,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 269,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 270,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 271,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 272,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpl6sl74gh/program.py\", line 8, in <module>\n    assert all_Bits_Set_In_The_Given_Range(4,1,2) == True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 273,
+    "status": "failed",
+    "error": "aceback (most recent call last):\n  File \"/tmp/tmp7y_n20sf/program.py\", line 9, in <module>\n    assert re_arrange_array([-1, 2, -3, 4, 5, 6, -7, 8, 9], 9) == [-1, -3, -7, 4, 5, 6, 2, 8, 9]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 274,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 275,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 276,
+    "status": "failed",
+    "error": "last):\n  File \"/tmp/tmpr0076go6/program.py\", line 13, in <module>\n    assert math.isclose(lateralsuface_cylinder(10,5), 314.15000000000003, rel_tol=0.001)\n                        ^^^^^^^^^^^^^^^^^^^^^^\nNameError: name 'lateralsuface_cylinder' is not defined. Did you mean: 'lateralsurface_cylinder'?\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 277,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 278,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp6zwpb7zm/program.py\", line 7, in <module>\n    assert even_bit_set_number(10) == 10\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 279,
+    "status": "failed",
+    "error": "ll last):\n  File \"/tmp/tmpc70peess/program.py\", line 11, in <module>\n    assert check_occurences([(3, 1), (1, 3), (2, 5), (5, 2), (6, 3)] ) == {(1, 3): 2, (2, 5): 2, (3, 6): 1}\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 280,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 281,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 282,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 283,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 284,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 285,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 286,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 287,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 288,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmprij8r4qg/program.py\", line 8, in <module>\n    assert math.isclose(harmonic_sum(7), 2.5928571428571425, rel_tol=0.001)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 289,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpnq01yt7q/program.py\", line 11, in <module>\n    assert intersection\n           ^^^^^^^^^^^^\nNameError: name 'intersection' is not defined\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 290,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 291,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 292,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 293,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 294,
+    "status": "failed",
+    "error": "e\"],2)==[('Red', 'Red'), ('Red', 'Green'), ('Red', 'Blue'), ('Green', 'Green'), ('Green', 'Blue'), ('Blue', 'Blue')]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 295,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 296,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 297,
+    "status": "failed",
+    "error": "5, in <module>\n    assert maximize_elements(((1, 3), (4, 5), (2, 9), (1, 10)), ((6, 7), (3, 9), (1, 1), (7, 3))) == ((6, 7), (4, 9), (2, 9), (7, 10))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 298,
+    "status": "failed",
+    "error": "7wovg2sf/program.py\", line 6, in newman_prime\n    if a % 2 == 1 and is_prime(a):\n                      ^^^^^^^^^^^\n  File \"/tmp/tmp7wovg2sf/program.py\", line 17, in is_prime\n    for i in range(2, int(num**0.5) + 1):\n                          ~~~^^~~~\nOverflowError: int too large to convert to float\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 299,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 300,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 301,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 302,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 303,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 304,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 305,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 306,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 307,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 308,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 309,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 310,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 311,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 312,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 313,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 314,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 315,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmppfsx1r8b/program.py\", line 5, in <module>\n    assert is_num_decagonal(3) == 27\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 316,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 317,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 318,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 319,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 320,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 321,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 322,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpy5y7s1ve/program.py\", line 74, in <module>\n    assert max_sub_array_sum_repeated([-1, 10, 20], 3, 2) == 59\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 323,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 324,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 325,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 326,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 327,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpix2nhukn/program.py\", line 17, in <module>\n    assert otherside_rightangle(7,8)==10.63014581273465\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 328,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 329,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmppxa82ibk/program.py\", line 11, in <module>\n    assert sum_div(8)==7\n           ^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 330,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 331,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 332,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 333,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 334,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 335,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp1qwar195/program.py\", line 9, in <module>\n    assert find_Element([1,2,3,4,5],[[0,2],[0,3]],2,1) == 3\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 336,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp99g9r4uy/program.py\", line 11, in <module>\n    assert start_withp([\"Python PHP\", \"Java JavaScript\", \"c c++\"])==('Python', 'PHP')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 337,
+    "status": "failed",
+    "error": "ax_sum_increasing_subseq([1, 101, 2, 3, 100, 4, 5 ], 7, 4, 6) == 11\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmphtp09p1d/program.py\", line 7, in max_sum_increasing_subseq\n    if arr[l] < arr[j]:\n                ~~~^^^\nIndexError: list index out of range\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 338,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 339,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 340,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 341,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpf7u0198w/program.py\", line 5, in <module>\n    assert string_to_tuple(\"python 3.0\")==('p', 'y', 't', 'h', 'o', 'n', '3', '.', '0')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 342,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp30757oic/program.py\", line 5, in <module>\n    assert set_left_most_unset_bit(10) == 14\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 343,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 344,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 345,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 346,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 347,
+    "status": "failed",
+    "error": "2}}]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 348,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 349,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpre4x8w0i/program.py\", line 5, in <module>\n    assert max_length_list([[0], [1, 3], [5, 7], [9, 11], [13, 15, 17]])==(3, [13, 15, 17])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 350,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 351,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 352,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 353,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 354,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 355,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 356,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp64biiudo/program.py\", line 5, in <module>\n    assert extract_freq([(3, 4), (1, 2), (4, 3), (5, 6)] ) == 3\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 357,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 358,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 359,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 360,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 361,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 362,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 363,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 364,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 365,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpbeif23tg/program.py\", line 6, in <module>\n    assert snake_to_camel('android_tv') == 'AndroidTv'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 366,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 367,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 368,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp9pmh24y1/program.py\", line 5, in <module>\n    assert overlapping([1,2,3,4,5],[6,7,8,9]) == False\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 369,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpt5i1b6cq/program.py\", line 34, in <module>\n    assert max_Product([1,2,3,4,7,0,8,4]) == (7,8)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 370,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp6rhry5ft/program.py\", line 18, in <module>\n    assert group_tuples([('x', 'y'), ('x', 'z'), ('w', 't')]) == [('x', 'y', 'z'), ('w', 't')]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 371,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 372,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 373,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 374,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 375,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 376,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 377,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 378,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 379,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 380,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 381,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 382,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmplr4xxj4n/program.py\", line 10, in <module>\n    assert parabola_directrix(5,3,2)==-198\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 383,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmppdlls56l/program.py\", line 5, in <module>\n    assert common_element([1,2,3,4,5], [5,6,7,8,9])==True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 384,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 385,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 386,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmppwzzdy9h/program.py\", line 9, in <module>\n    assert text_match_one(\"abba\")==True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 387,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 388,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 389,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpz6w7mxg1/program.py\", line 5, in <module>\n    assert remove_odd(\"python\")==(\"yhn\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 390,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpqcxsbixm/program.py\", line 13, in <module>\n    assert count_bidirectional([(5, 6), (1, 2), (6, 5), (9, 1), (6, 5), (2, 1)] ) == 3\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 391,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 392,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpunqmynip/program.py\", line 13, in <module>\n    assert find_adverb_position(\"clearly!! we can see the sky\")==(0, 7, 'clearly')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 393,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 394,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpnmjyxt3s/program.py\", line 7, in <module>\n    assert positive_count([0, 1, 2, -1, -5, 6, 0, -3, -2, 3, 4, 6, 8])==0.54\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 395,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp1m6gjhal/program.py\", line 8, in <module>\n    assert largest_neg([1,2,3,-4,-6]) == -6\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 396,
+    "status": "failed",
+    "error": "l/program.py\", line 6, in <module>\n    assert trim_tuple([(5, 3, 2, 1, 4), (3, 4, 9, 2, 1), (9, 1, 2, 3, 5), (4, 8, 2, 1, 7)], 2) == '[(2,), (9,), (2,), (2,)]'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 397,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 398,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 399,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 400,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpiqfmlbp_/program.py\", line 14, in <module>\n    assert cal_sum(9) == 49\n           ^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 401,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 402,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 403,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpteynb8q_/program.py\", line 5, in <module>\n    assert loss_amount(1500,1200)==0\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 404,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 405,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 406,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpi15x5l25/program.py\", line 2, in <module>\n    assert check_monthnumber(5) == True\n           ^^^^^^^^^^^^^^^^^\nNameError: name 'check_monthnumber' is not defined\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 407,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 408,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 409,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 410,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp0evh2ae6/program.py\", line 20, in <module>\n    assert remove_uppercase('cAstyoUrFavoRitETVshoWs') == 'cstyoravoitshos'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 411,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 412,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpk6w5g2pk/program.py\", line 5, in <module>\n    assert upper_ctr('PYthon') == 1\n           ^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 413,
+    "status": "failed",
+    "error": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 414,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 415,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 416,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 417,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpx__hl7vq/program.py\", line 13, in <module>\n    assert max_product([3, 100, 4, 5, 150, 6]) == 3000\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 418,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 419,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 420,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 421,
+    "status": "failed",
+    "error": "m.py\", line 5, in <module>\n    assert tuple_intersection([(3, 4), (5, 6), (9, 10), (4, 5)] , [(5, 4), (3, 4), (6, 5), (9, 11)]) == {(4, 5), (3, 4), (5, 6)}\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 422,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 423,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 424,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 425,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 426,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 427,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 428,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 429,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 430,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 431,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 432,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 433,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 434,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 435,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 436,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 437,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 438,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 439,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 440,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 441,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 442,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 443,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp81wanlyc/program.py\", line 11, in <module>\n    assert two_unique_nums([1,2,3,2,3,4,5]) == [1, 4, 5]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 444,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 445,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp_9_8kxx_/program.py\", line 9, in <module>\n    assert surfacearea_cylinder(10, 5) == 942.45\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 446,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 447,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 448,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 449,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpf4cfufvf/program.py\", line 12, in <module>\n    assert find_dissimilar((21, 11, 25, 26), (26, 34, 21, 36)) == (34, 36, 11, 25)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 450,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpzvy6z3v6/program.py\", line 8, in <module>\n    assert extract_even((4, 5, (7, 6, (2, 4)), 6, 8)) == (4, (6, (2, 4)), 6, 8)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 451,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 452,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 453,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 454,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp365znuxz/program.py\", line 11, in <module>\n    assert find_adverbs(\"Clearly, he has no excuse for such behavior.\") == '0-7: Clearly'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 455,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 456,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 457,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 458,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 459,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 460,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp9ii60kvp/program.py\", line 9, in <module>\n    assert polar_rect(3,4)==((5.0, 0.9272952180016122), (-2+2.4492935982947064e-16j))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 461,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 462,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpyk0zqbda/program.py\", line 8, in <module>\n    assert sum_Of_product(3) == 15\n           ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 463,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 464,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 465,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 466,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 467,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp1dg5_xsm/program.py\", line 20, in <module>\n    assert find_kth([2, 3, 6, 7, 9], [1, 4, 8, 10], 5) == 6\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 468,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 469,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 470,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 471,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 472,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp4tk4rl6t/program.py\", line 19, in <module>\n    assert get_ludic(10) == [1, 2, 3, 5, 7]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 473,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 474,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 475,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 476,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 477,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpkact98xl/program.py\", line 11, in <module>\n    assert bell_Number(2) == 2\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 478,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp44c039mb/program.py\", line 5, in <module>\n    assert remove_kth_element([1,1,2,3,4,4,5,1],3)==[1, 1, 3, 4, 4, 5, 1]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 479,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 480,
+    "status": "failed",
+    "error": "pgf33kxn/program.py\", line 14, in <module>\n    assert merge([['x', 'y','z' ], ['a', 'b','c'], ['m', 'n','o']]) == [['x', 'a', 'm'], ['y', 'b', 'n'],['z', 'c','o']]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 481,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 482,
+    "status": "failed",
+    "error": "3u5jp/program.py\", line 5, in <module>\n    assert average_tuple(((10, 10, 10, 12), (30, 45, 56, 45), (81, 80, 39, 32), (1, 2, 3, 4)))==[30.5, 34.25, 27.0, 23.25]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 483,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 484,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp1tzt0l06/program.py\", line 9, in <module>\n    assert min_Jumps((3,4),11)==3.5\n           ^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 485,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 486,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 487,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpk19sqz18/program.py\", line 16, in <module>\n    assert largest_subset([ 1, 3, 6, 13, 17, 18 ]) == 4\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 488,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 489,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 490,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 491,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 492,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 493,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 494,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 495,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 496,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 497,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5pr0dfpq/program.py\", line 5, in <module>\n    assert replace_spaces('Jumanji The Jungle') == 'Jumanji_The_Jungle'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 498,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 499,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpwf5rh0dw/program.py\", line 10, in <module>\n    assert pair_xor_Sum([5,9,7,6],4) == 47\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 500,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 501,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 502,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpf4pvnwcp/program.py\", line 13, in <module>\n    assert wind_chill(120,35)==40\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 503,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 504,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpjjy9pp0p/program.py\", line 11, in <module>\n    assert remove_parenthesis([\"python (chrome)\"])==(\"python\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 505,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 506,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5cknm9f8/program.py\", line 9, in <module>\n    assert text_match_wordz_middle(\"pythonzabc.\")==True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 507,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 508,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 509,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 510,
+    "status": "failed",
+    "error": "Alden Cantrell': (5.9, 65), 'Kierra Gentry': (6.0, 68), 'Pierre Cox': (5.8, 66)},6.0,70)=={'Cierra Vega': (6.2, 70)}\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 511,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 512,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 513,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 514,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 515,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 516,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 517,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 518,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 519,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 520,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpfs27rksm/program.py\", line 10, in <module>\n    assert sum_Of_Subarray_Prod([1,2,3]) == 20\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 521,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpr8yx0o3j/program.py\", line 12, in <module>\n    assert toggle_middle_bits(9) == 15\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 522,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 523,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 524,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpob6pm85k/program.py\", line 8, in <module>\n    assert geometric_sum(7) == 1.9921875\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 525,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 526,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 527,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 528,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 529,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 530,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 531,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 532,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 533,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 534,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 535,
+    "status": "failed",
+    "error": "5id/program.py\", line 5, in <module>\n    assert sort_numeric_strings(['4','12','45','7','0','100','200','-12','-500']) == [-500, -12, 0, 4, 7, 12, 45, 100, 200]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 536,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 537,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 538,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpzhbb69t7/program.py\", line 13, in <module>\n    assert jacobsthal_num(5) == 11\n           ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 539,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 540,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 541,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 542,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpjd8279wz/program.py\", line 10, in <module>\n    assert text_match_zero_one(\"abbbba\")==True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 543,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 544,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 545,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 546,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 547,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 548,
+    "status": "failed",
+    "error": "  File \"/tmp/tmp1cn14ndf/program.py\", line 13, in <module>\n    assert find_min_diff((1,5,3,19,18,25),6) == 1\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmp1cn14ndf/program.py\", line 4, in find_min_diff\n    arr.sort()\n    ^^^^^^^^\nAttributeError: 'tuple' object has no attribute 'sort'\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 549,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 550,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 551,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 552,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 553,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpcoe3l41e/program.py\", line 5, in <module>\n    assert (Diff([10, 15, 20, 25, 30, 35, 40], [25, 40, 35])) == [10, 20, 30, 15]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 554,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 555,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 556,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 557,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 558,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 559,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpgiq12hef/program.py\", line 14, in <module>\n    assert count_vowels('bestinstareels') == 7\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 560,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpoxor2k6k/program.py\", line 8, in <module>\n    assert find_sum([1,2,3,1,1,4,5,6]) == 21\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 561,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 562,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 563,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 564,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 565,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp79t_mm3q/program.py\", line 11, in <module>\n    assert odd_length_sum([1,2,4]) == 14\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 566,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmpjr5pgs5_/program.py\", line 18, in <module>\n    assert rgb_to_hsv(255, 255, 255)==(0, 0.0, 100.0)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 567,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 568,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 569,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 570,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp542v4yb8/program.py\", line 10, in <module>\n    assert text_match_three(\"caacabbbba\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 571,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 572,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 573,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp3dep20rl/program.py\", line 11, in <module>\n    assert remove_nested((1, 5, 7, (4, 6), 10)) == (1, 5, 7, 10)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 574,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 575,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 576,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 577,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 578,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 579,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 580,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 581,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 582,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp2cs552na/program.py\", line 14, in <module>\n    assert test_three_equal(1,2,2) == 2\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 583,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"/tmp/tmp33545frw/program.py\", line 7, in <module>\n    assert count_rotation([3,2,1]) == 1\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "precision": "int4-g32",
+    "index": 584,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 585,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 586,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 587,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 588,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 589,
+    "status": "passed",
+    "error": ""
+  },
+  {
+    "precision": "int4-g32",
+    "index": 590,
+    "status": "passed",
+    "error": ""
+  }
+]
