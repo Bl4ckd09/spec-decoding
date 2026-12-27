@@ -4,7 +4,7 @@ Speculative decoder (`specdec.py`, Algorithm 1 of arXiv 2211.17192), compared wi
 
 **Best result: 2.9x plain decoding speed on one L4 (43.5 against 15.1 tok/s), with a DSpark draft that proposes 7 tokens per round.** This comes from three runs on 48 prompts, with a 95% interval of 2.74x to 3.02x. Against plain decoding that is also compiled, the gain is 2.75x. Code prompts reach 3.4x and chat prompts 2.5x.
 
-**With a 4-bit target the same setup reaches 76.6 tok/s**, 2.70x compiled 4-bit plain decoding. The 4-bit model answers slightly worse. On 1,319 GSM8K maths questions it got 92.7% right, against 94.4% for bf16. On 591 Python problems it passed 78.5% against 80.7%, a gap that could be chance.
+**With a 4-bit target the same setup reaches 76.6 tok/s**, 2.70x compiled 4-bit plain decoding. The 4-bit model answers slightly worse. On 1,319 GSM8K maths questions it got 92.7% right, against 94.4% for bf16. On 591 Python problems it passed 78.5% against 80.7%, a gap that could be chance. Both tests sampled their answers, see the [correction](#answer-quality).
 
 Faster tokens did not mean faster answers. On 300 coding problems with normal prompts, the 4-bit target took about as long per answer as bf16, because it writes more. Asking for only the code cut the bf16 time by about half with no drop in problems passed. See [whole-answer time](#whole-answer-time).
 
@@ -186,7 +186,9 @@ The same test on one H100, still one request at a time:
 
 ### Answer quality
 
-Both targets answered the full GSM8K test set with greedy plain decoding, measured 2026-12-26.
+Both targets answered the full GSM8K test set with plain decoding, sampled at temperature 1, measured 2026-12-26.
+
+**Correction, 2026-12-28:** this page used to say that this test and the code quality test were greedy. They were not. `bench/modal_quality.py` asked for greedy decoding, but Transformers 4.57.6 put the model's own `do_sample=True` back on, without the model's temperature, top-k and top-p. Both targets were sampled the same way, so the comparison still stands, but each score includes some luck. I have not rerun the tests with greedy decoding yet. The speed tests, the whole-answer times and the copying test use this repo's own decoder and are not affected.
 
 | Target | Correct | Accuracy | 95% interval | Right where the other was wrong |
 |---|---|---|---|---|
@@ -202,7 +204,7 @@ Both targets answered the full GSM8K test set with greedy plain decoding, measur
 
 ### Code quality
 
-Both targets wrote Python for HumanEval and sanitized MBPP with greedy plain decoding, measured 2026-12-27. A problem counts as passed when the code passes all of the dataset's tests.
+Both targets wrote Python for HumanEval and sanitized MBPP with plain decoding, sampled at temperature 1 (see the correction above), measured 2026-12-27. A problem counts as passed when the code passes all of the dataset's tests.
 
 | Problems | bf16 | 4-bit, groups of 32 | Difference in points (95% interval) |
 |---|---|---|---|
@@ -349,7 +351,7 @@ The compiled version removes most of these launches.
 
 ## Limits
 
-Almost everything ran on an L4. Only the [faster GPUs](#faster-gpus) section and the second table under [copying from the prompt](#copying-from-the-prompt) use others. Everything outside [several requests at once](#several-requests-at-once) handles one request at a time, except the maths and code quality tests, which use plain batched generation. The batched decoder is greedy only. Copying is greedy only too. The arrival test covers bf16 with 16 slots and short prompts. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was measured on maths and Python problems, one run each. Whole-answer time is one run per target on short Python problems. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
+Almost everything ran on an L4. Only the [faster GPUs](#faster-gpus) section and the second table under [copying from the prompt](#copying-from-the-prompt) use others. Everything outside [several requests at once](#several-requests-at-once) handles one request at a time, except the maths and code quality tests, which use plain batched generation. The batched decoder is greedy only. Copying is greedy only too. The arrival test covers bf16 with 16 slots and short prompts. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was measured on maths and Python problems, one sampled run each. Whole-answer time is one run per target on short Python problems. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
 
 ## Files
 
