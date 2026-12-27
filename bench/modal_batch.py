@@ -7,17 +7,19 @@ import modal
 
 from modal_app import DATA, ROOT, _download_results, gpu_options, volume
 from modal_dflash import CACHE, MAX_LEN, _check_prompts, _warm
-from modal_dspark import DRAFT_PATH, compile_cache
+from modal_dspark import DRAFT_PATH, compile_cache, int4_compile_cache
 from modal_fast import _graph_guards
-from modal_repeat import bf16_image, cpu, prepare_repeat
+from modal_repeat import bf16_image, cpu, int4_image, prepare_repeat
 from probe_batch import load_target
 
 app = modal.App("spec-decoding-batch")
-ALLOWED_BATCHES = (1, 4, 8)
+ALLOWED_PRECISIONS = ("bf16", "int4-g32")
+ALLOWED_BATCHES = (1, 4, 8, 16)
 VERIFY = 8
 
 batch_cpu = cpu.add_local_python_source("modal_repeat", "modal_fast", "probe_batch")
 batch_bf16 = bf16_image.add_local_python_source("modal_repeat", "batch", "probe_batch")
+batch_int4 = int4_image.add_local_python_source("modal_repeat", "batch", "probe_batch", "int4")
 batch_gpu_options = {
     **gpu_options,
     "timeout": 3600,
@@ -32,6 +34,12 @@ def _parse_batches(batches):
     if not values or any(value not in ALLOWED_BATCHES for value in values):
         raise ValueError(f"batches must be a subset of {ALLOWED_BATCHES}, got {batches!r}")
     return values
+
+
+def _validate(precision, batches):
+    if precision not in ALLOWED_PRECISIONS:
+        raise ValueError(f"Unsupported precision={precision!r}; expected one of {ALLOWED_PRECISIONS}")
+    return _parse_batches(batches)
 
 
 def _first_diff(plain, spec):
@@ -75,8 +83,7 @@ def _fill_rows(batch_target, batch_draft, single_target, single_draft, prompts, 
             torch.tensor(lengths, device=device), feat_width)
 
 
-@app.function(image=batch_bf16, **{**batch_gpu_options, "volumes": {str(DATA): volume, CACHE: compile_cache}})
-def run_batch(prompts: list, batch: int, small: bool, run_id: str):
+def _run_batch(prompts, batch, small, precision, cache_vol, run_id):
     os.environ["TORCHINDUCTOR_CACHE_DIR"] = CACHE
     os.environ["TORCHINDUCTOR_FX_GRAPH_CACHE"] = "1"
 
@@ -90,14 +97,14 @@ def run_batch(prompts: list, batch: int, small: bool, run_id: str):
     expected = 4 if small else 48
     _check_prompts(prompts, small, limit, VERIFY_BLOCK_SIZE, expected=expected)
     volume.reload()
-    compile_cache.reload()
-    model, layer_ids, sync = load_target("bf16")
+    cache_vol.reload()
+    model, layer_ids, sync = load_target(precision)
     eos = model.generation_config.eos_token_id
     eos = {eos} if isinstance(eos, int) else set(eos or ())
     folder = DATA / "results" / run_id
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"b{batch}.json"
-    record = dict(batch=batch, max_new=limit, n_prompts=len(prompts), runs=[])
+    record = dict(batch=batch, precision=precision, max_new=limit, n_prompts=len(prompts), runs=[])
 
     def save():
         path.write_text(json.dumps(record, indent=2) + "\n")
@@ -173,23 +180,34 @@ def run_batch(prompts: list, batch: int, small: bool, run_id: str):
             peak_memory_bytes=torch.cuda.max_memory_allocated(),
         )
         save()
-    compile_cache.commit()
+    cache_vol.commit()
     return record
 
 
+@app.function(image=batch_bf16, **{**batch_gpu_options, "volumes": {str(DATA): volume, CACHE: compile_cache}})
+def run_batch_bf16(prompts: list, batch: int, small: bool, run_id: str):
+    return _run_batch(prompts, batch, small, "bf16", compile_cache, run_id)
+
+
+@app.function(image=batch_int4, **{**batch_gpu_options, "volumes": {str(DATA): volume, CACHE: int4_compile_cache}})
+def run_batch_int4(prompts: list, batch: int, small: bool, run_id: str):
+    return _run_batch(prompts, batch, small, "int4-g32", int4_compile_cache, run_id)
+
+
 @app.local_entrypoint()
-def main(batches: str = "1,4,8", small: bool = False):
-    selected = _parse_batches(batches)
+def main(precision: str = "bf16", batches: str = "1,4,8", small: bool = False):
+    selected = _validate(precision, batches)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    run_id = f"batch-{stamp}-{uuid4().hex[:8]}"
+    run_id = f"batch-{precision}-{stamp}-{uuid4().hex[:8]}"
     local = ROOT / "results" / run_id
     local.mkdir(parents=True, exist_ok=True)
     prompts = prepare_batch.remote()
     if small:
         prompts = prompts[:4]
     errors = []
+    fn = run_batch_bf16 if precision == "bf16" else run_batch_int4
     try:
-        outcomes = list(run_batch.starmap(
+        outcomes = list(fn.starmap(
             [(prompts, batch, small, run_id) for batch in selected],
             return_exceptions=True,
         ))

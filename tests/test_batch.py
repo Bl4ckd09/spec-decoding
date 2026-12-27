@@ -7,6 +7,7 @@ from dspark import BLOCK_SIZE, VERIFY_BLOCK_SIZE, DSparkDraft
 from parity_dspark import tiny_models
 from probe_batch import project
 from specdec import HFModel, generate_plain
+import modal_batch
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -118,6 +119,23 @@ def test_changing_one_row_does_not_change_another(models):
     torch.testing.assert_close(other_tokens[1], tokens[1])
     torch.testing.assert_close(other_draft_logits[1], draft_logits[1])
     assert not torch.equal(other_logits[0], logits[0])
+
+
+def test_modal_batch_rejects_bad_args_before_remote(monkeypatch):
+    def boom(*_args, **_kwargs):
+        raise AssertionError("remote call")
+
+    monkeypatch.setattr(modal_batch.prepare_batch, "remote", boom)
+    monkeypatch.setattr(modal_batch.run_batch_bf16, "starmap", boom)
+    monkeypatch.setattr(modal_batch.run_batch_int4, "starmap", boom)
+    with pytest.raises(ValueError, match="precision"):
+        modal_batch.main(precision="fp8")
+    with pytest.raises(ValueError, match="batches"):
+        modal_batch.main(batches="2")
+    with pytest.raises(ValueError, match="batches"):
+        modal_batch.main(precision="int4-g32", batches="1,3")
+    modal_batch._validate("bf16", "1,4,8,16")
+    modal_batch._validate("int4-g32", "16")
 
 
 def test_project_hand_checked():
