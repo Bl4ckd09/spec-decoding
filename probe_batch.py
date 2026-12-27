@@ -73,6 +73,26 @@ def _oom(exc):
     return "out of memory" in text or exc.__class__.__name__ == "OutOfMemoryError"
 
 
+def load_target(precision):
+    import torch
+    from transformers import AutoModelForCausalLM
+
+    target_bits, hqq = PRECISIONS[precision]
+    sync = torch.cuda.synchronize
+    model = AutoModelForCausalLM.from_pretrained(
+        _hf_path(TARGET), local_files_only=True, dtype=torch.bfloat16,
+        attn_implementation="sdpa", device_map="cuda",
+    )
+    if target_bits == 4:
+        from int4 import quantise_target
+
+        quantise_target(model, group_size=32, hqq=hqq)
+        gc.collect()
+    sync()
+    layer_ids = json.loads((DRAFT_PATH / "config.json").read_text())["target_layer_ids"]
+    return model, layer_ids, sync
+
+
 def project(rows, tokens_per_round, round_overhead_ms):
     projected = []
     for row in rows:
@@ -96,7 +116,6 @@ def _run_probe(prompts, precision, batches, cache_vol, run_id):
     os.environ["TORCHINDUCTOR_FX_GRAPH_CACHE"] = "1"
 
     import torch
-    from transformers import AutoModelForCausalLM
 
     from batch import BatchDraft, BatchTarget
     from dflash import DFlashTarget
@@ -105,19 +124,7 @@ def _run_probe(prompts, precision, batches, cache_vol, run_id):
     _check_prompts(prompts, False, 128, VERIFY_BLOCK_SIZE, expected=48)
     volume.reload()
     cache_vol.reload()
-    target_bits, hqq = PRECISIONS[precision]
-    sync = torch.cuda.synchronize
-    model = AutoModelForCausalLM.from_pretrained(
-        _hf_path(TARGET), local_files_only=True, dtype=torch.bfloat16,
-        attn_implementation="sdpa", device_map="cuda",
-    )
-    if target_bits == 4:
-        from int4 import quantise_target
-
-        quantise_target(model, group_size=32, hqq=hqq)
-        gc.collect()
-    sync()
-    layer_ids = json.loads((DRAFT_PATH / "config.json").read_text())["target_layer_ids"]
+    model, layer_ids, sync = load_target(precision)
     cycled = _cycle(prompts)
     rows = []
     folder = DATA / "results" / run_id
@@ -169,8 +176,10 @@ def _run_probe(prompts, precision, batches, cache_vol, run_id):
                 def run_verify():
                     return batch_target.step(verify_ids, verify_pos)
 
+                draft_counts = torch.full_like(lengths_t, VERIFY)
+
                 def run_draft():
-                    return batch_draft.propose(draft_seeds, draft_features, lengths_t)
+                    return batch_draft.propose(draft_seeds, draft_features, lengths_t, draft_counts)
 
                 for name, call in (("plain", run_plain), ("verify", run_verify), ("draft", run_draft)):
                     _warm(f"B={batch} {name}", call, require_replay)

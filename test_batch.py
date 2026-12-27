@@ -1,11 +1,12 @@
 import pytest
 import torch
 
-from batch import BatchDraft, BatchTarget
+from batch import BatchDraft, BatchTarget, generate_batch
 from dflash import DFlashTarget
-from dspark import VERIFY_BLOCK_SIZE, DSparkDraft
+from dspark import BLOCK_SIZE, VERIFY_BLOCK_SIZE, DSparkDraft
 from parity_dspark import tiny_models
 from probe_batch import project
+from specdec import HFModel, generate_plain
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -78,7 +79,8 @@ def test_batch_draft_matches_single_request(models):
         _, prefix_features = target.prefill_with_features(prefix)
         draft.prefill(prefix_features)
         expected.append(draft.propose(seed.reshape(1), feat))
-    tokens, logits = batch.propose(torch.stack(seeds), torch.stack(features), torch.tensor(lengths))
+    tokens, logits = batch.propose(torch.stack(seeds), torch.stack(features), torch.tensor(lengths),
+                                   torch.full((2,), VERIFY_BLOCK_SIZE))
     for row, (ref_tokens, ref_logits) in enumerate(expected):
         torch.testing.assert_close(tokens[row], ref_tokens)
         torch.testing.assert_close(logits[row], ref_logits, atol=1e-4, rtol=0)
@@ -103,13 +105,14 @@ def test_changing_one_row_does_not_change_another(models):
     ids, positions = torch.stack(ids), torch.stack(positions)
     seeds, features, lengths = torch.stack(seeds), torch.stack(features), torch.tensor(lengths)
     logits, feats = target_batch.step(ids, positions)
-    tokens, draft_logits = draft_batch.propose(seeds, features, lengths)
+    counts = torch.full((2,), VERIFY_BLOCK_SIZE)
+    tokens, draft_logits = draft_batch.propose(seeds, features, lengths, counts)
     changed = ids.clone()
     changed[0] = (changed[0] + 1) % model.config.vocab_size
     other_logits, other_feats = target_batch.step(changed, positions)
     changed_seeds = seeds.clone()
     changed_seeds[0] = (changed_seeds[0] + 1) % model.config.vocab_size
-    other_tokens, other_draft_logits = draft_batch.propose(changed_seeds, features, lengths)
+    other_tokens, other_draft_logits = draft_batch.propose(changed_seeds, features, lengths, counts)
     torch.testing.assert_close(other_logits[1], logits[1])
     torch.testing.assert_close(other_feats[1], feats[1])
     torch.testing.assert_close(other_tokens[1], tokens[1])
@@ -129,3 +132,111 @@ def test_project_hand_checked():
     assert got[1]["plain_tok_s"] == pytest.approx(250.0)
     assert got[1]["spec_tok_s"] == pytest.approx(1000 * 16 / 41)
     assert got[1]["ratio"] == pytest.approx((1000 * 16 / 41) / 250)
+
+
+def _prompts():
+    return (
+        [3, 7, 11, 9, 5],
+        [1, 4, 6, 8, 10, 12, 14],
+        [2, 8, 1, 4, 6, 8, 10, 12, 14],
+        [9, 5, 2, 8],
+        [4, 6, 8, 10, 12, 14, 16, 18, 3],
+    )
+
+
+def _plain_outputs(model, prompts, max_new, eos):
+    target = HFModel(model)
+    gen = torch.Generator().manual_seed(0)
+    outputs = []
+    for prompt in prompts:
+        target.crop(0)
+        tokens, _ = generate_plain(target, prompt, max_new, 0, gen, eos)
+        outputs.append(tokens)
+    return outputs
+
+
+def _early_eos(model, prompts, max_new):
+    outputs = _plain_outputs(model, prompts, max_new, ())
+    for token in range(model.config.vocab_size):
+        hits = sum(token in out for out in outputs)
+        if 0 < hits < len(outputs):
+            return {token}
+    return {outputs[0][-1]}
+
+
+@torch.inference_mode()
+@pytest.mark.parametrize("slots", [1, 2, 3])
+@pytest.mark.parametrize("spec", [False, True])
+@pytest.mark.parametrize("max_new,eos", [(12, False), (12, True), (1, False)])
+def test_generate_batch_matches_plain(models, slots, spec, max_new, eos):
+    model, config, draft = models
+    prompts = _prompts()
+    eos_ids = _early_eos(model, prompts, max_new) if eos else set()
+    expected = _plain_outputs(model, prompts, max_new, eos_ids)
+    target = BatchTarget(model, config.target_layer_ids, slots, 64)
+    single_target = DFlashTarget(model, config.target_layer_ids, 64, block_size=VERIFY_BLOCK_SIZE)
+    batch_draft = BatchDraft(draft, slots) if spec else None
+    outputs, stats = generate_batch(
+        target, single_target, prompts, max_new, eos_ids,
+        draft=batch_draft, single_draft=draft if spec else None,
+    )
+    assert outputs == expected
+    assert [row["tokens"] for row in stats["prompts"]] == [len(out) for out in outputs]
+    assert sum(row["tokens"] for row in stats["prompts"]) == sum(len(out) for out in outputs)
+    assert stats["decode_seconds"] == pytest.approx(stats["total_seconds"] - stats["prefill_seconds"])
+    if spec:
+        assert stats["drafted"] == BLOCK_SIZE * stats["row_rounds"]
+        assert 0 <= stats["accepted"] <= stats["drafted"]
+    else:
+        assert stats["drafted"] == stats["accepted"] == 0
+    if stats["rounds"]:
+        assert stats["rounds"] <= stats["row_rounds"] <= stats["rounds"] * slots
+    if eos:
+        assert any(len(out) < max_new for out in outputs)
+
+
+def test_generate_batch_rejects_bad_input(models):
+    model, config, draft = models
+    target = BatchTarget(model, config.target_layer_ids, 2, 64)
+    single_target = DFlashTarget(model, config.target_layer_ids, 64, block_size=VERIFY_BLOCK_SIZE)
+    batch_draft = BatchDraft(draft, 2)
+    with pytest.raises(ValueError):
+        generate_batch(target, single_target, [[]], 4, ())
+    with pytest.raises(ValueError):
+        generate_batch(target, single_target, [list(range(60))], 8, ())
+    with pytest.raises(ValueError):
+        generate_batch(target, single_target, [[1, 2, 3]], 4, (), draft=batch_draft)
+    with pytest.raises(ValueError):
+        generate_batch(target, single_target, [[1, 2, 3]], 4, (), single_draft=draft)
+
+
+@torch.inference_mode()
+def test_batch_draft_counts_match_single_request(models):
+    model, config, draft = models
+    sequences = (
+        torch.tensor([3, 7, 11, 9, 5, 2, 8, 1, 4, 6, 8, 10, 12, 14, 16]),
+        torch.tensor([1, 4, 6, 8, 10, 12, 14, 16, 18, 3, 5, 7, 9, 11, 13, 15, 17, 19, 2]),
+        torch.tensor([5, 2, 8, 1, 4, 6, 8, 10, 12, 14, 16, 3, 7, 11, 9]),
+    )
+    counts = (0, 3, 8)
+    batch = BatchDraft(draft, 3)
+    seeds, features, lengths, expected = [], [], [], []
+    for seq, n in zip(sequences, counts):
+        target, prefix, block, logits, feat, seed = _prefill_row(model, config, draft, seq)
+        batch.load_row(len(seeds))
+        padded = feat.new_zeros(VERIFY_BLOCK_SIZE, feat.shape[-1])
+        if n:
+            padded[:n] = feat[:n]
+        seeds.append(seed)
+        features.append(padded)
+        lengths.append(draft.length)
+        target.crop(0)
+        _, prefix_features = target.prefill_with_features(prefix)
+        draft.prefill(prefix_features)
+        expected.append(draft.propose(seed.reshape(1), feat[:n]))
+    tokens, logits = batch.propose(
+        torch.stack(seeds), torch.stack(features), torch.tensor(lengths), torch.tensor(counts),
+    )
+    for row, (ref_tokens, ref_logits) in enumerate(expected):
+        torch.testing.assert_close(tokens[row], ref_tokens)
+        torch.testing.assert_close(logits[row], ref_logits, atol=1e-4, rtol=0)

@@ -1,3 +1,5 @@
+from time import perf_counter
+
 import torch
 import torch.nn.functional as F
 from transformers.models.qwen3.modeling_qwen3 import repeat_kv
@@ -9,6 +11,12 @@ from dspark import BLOCK_SIZE, VERIFY_BLOCK_SIZE
 def _write(cache, positions, states):
     index = positions[:, None, :, None].expand_as(states)
     cache.scatter_(2, index, states.to(dtype=cache.dtype))
+
+
+def _clock(device):
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+    return perf_counter()
 
 
 class RowCache:
@@ -146,17 +154,18 @@ class BatchDraft:
         attended = F.scaled_dot_product_attention(q, keys, values, attn_mask=visible)
         return attn.o_proj(attended.transpose(1, 2).reshape(self.batch, x.shape[1], -1))
 
-    def _propose(self, seeds, features, lengths):
+    def _propose(self, seeds, features, lengths, counts):
         draft = self.draft
+        starts = lengths + counts
         context_positions = lengths[:, None] + draft._context_offsets
-        block_positions = lengths[:, None] + VERIFY_BLOCK_SIZE + draft._offsets
+        block_positions = starts[:, None] + draft._offsets
         ids = torch.cat((seeds[:, None], draft._masks.expand(self.batch, -1)), dim=1)
         hidden = draft.embed_tokens(ids)
         context = draft.hidden_norm(draft.fc(features))
         context_rope = self._rope(context_positions)
         block_rope = self._rope(block_positions)
         visible = torch.cat((
-            self._slots < block_positions[:, :1],
+            self._slots < starts[:, None],
             draft._visible_block.expand(self.batch, BLOCK_SIZE),
         ), dim=1)[:, None, None]
         for i, layer in enumerate(draft.layers):
@@ -178,9 +187,150 @@ class BatchDraft:
             corrected.append(logits)
         return torch.stack(tokens, 1), torch.stack(corrected, 1)
 
-    def propose(self, seeds, features, lengths):
+    def propose(self, seeds, features, lengths, counts):
         if self._compiled is None:
-            return self._propose(seeds, features, lengths)
+            return self._propose(seeds, features, lengths, counts)
         torch.compiler.cudagraph_mark_step_begin()
-        tokens, logits = self._compiled(seeds, features, lengths)
+        tokens, logits = self._compiled(seeds, features, lengths, counts)
         return tokens.clone(), logits.clone()
+
+
+def _cut(tokens, room, eos_ids):
+    tokens = tokens[:room]
+    for i, token in enumerate(tokens):
+        if token in eos_ids:
+            return tokens[:i + 1], True
+    return tokens, len(tokens) >= room
+
+
+@torch.inference_mode()
+def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None, single_draft=None):
+    if (draft is None) != (single_draft is None):
+        raise ValueError("draft and single_draft must both be given or both omitted")
+    if max_new < 0:
+        raise ValueError("max_new must be nonnegative")
+    eos_ids = set(eos_ids)
+    for prompt in prompts:
+        if not prompt:
+            raise ValueError("prompt_ids must be a nonempty token sequence")
+        if len(prompt) + max_new + VERIFY_BLOCK_SIZE > target.max_len:
+            raise ValueError("prompt and generation exceed max_len")
+    batch, device = target.batch, target.device
+    stats = dict(total_seconds=0.0, prefill_seconds=0.0, decode_seconds=0.0,
+                 rounds=0, row_rounds=0, drafted=0, accepted=0, prompts=[])
+    outputs = [None] * len(prompts)
+    finish = [None] * len(prompts)
+    if not prompts or max_new == 0:
+        stats["prompts"] = [dict(finish_seconds=0.0, tokens=0) for _ in prompts]
+        return [[] for _ in prompts], stats
+
+    spec = draft is not None
+    feat_width = single_target.model.config.hidden_size * len(single_target.target_layer_ids)
+    offsets = torch.arange(VERIFY_BLOCK_SIZE, device=device)
+    keep = offsets[None, :]
+    queue = list(range(len(prompts)))
+    slots = [None] * batch
+    start = _clock(device)
+
+    def refill(row):
+        while queue:
+            index = queue.pop(0)
+            prompt = torch.tensor(prompts[index], device=device, dtype=torch.long)
+            t0 = _clock(device)
+            single_target.crop(0)
+            logits, features = single_target.prefill_with_features(prompt)
+            if spec:
+                single_draft.prefill(features)
+            target.load_row(row, single_target.cache, single_target.length)
+            if spec:
+                draft.load_row(row)
+            stats["prefill_seconds"] += _clock(device) - t0
+            token = int(logits.argmax())
+            done = token in eos_ids or max_new == 1
+            state = dict(
+                index=index, tokens=[token], pending=token, length=len(prompt),
+                draft_length=len(prompt), counts=0,
+                features=features.new_zeros(VERIFY_BLOCK_SIZE, features.shape[-1]),
+            )
+            if done:
+                outputs[index] = state["tokens"]
+                finish[index] = _clock(device) - start
+                continue
+            slots[row] = state
+            return
+        slots[row] = None
+
+    for row in range(batch):
+        refill(row)
+
+    while any(slot is not None for slot in slots):
+        active = [slot is not None for slot in slots]
+        stats["rounds"] += 1
+        stats["row_rounds"] += sum(active)
+        ids = torch.zeros(batch, VERIFY_BLOCK_SIZE if spec else 1, device=device, dtype=torch.long)
+        positions = torch.zeros_like(ids)
+        seeds = torch.zeros(batch, device=device, dtype=torch.long)
+        draft_lengths = torch.zeros(batch, device=device, dtype=torch.long)
+        counts = torch.zeros(batch, device=device, dtype=torch.long)
+        features = torch.zeros(batch, VERIFY_BLOCK_SIZE, feat_width, device=device,
+                               dtype=single_target.model.dtype)
+        for row, slot in enumerate(slots):
+            if slot is None:
+                continue
+            seeds[row] = slot["pending"]
+            ids[row, 0] = slot["pending"]
+            if spec:
+                draft_lengths[row] = slot["draft_length"]
+                counts[row] = slot["counts"]
+                features[row] = slot["features"]
+                positions[row] = slot["length"] + offsets
+            else:
+                positions[row, 0] = slot["length"]
+
+        if spec:
+            proposed, _ = draft.propose(seeds, features, draft_lengths, counts)
+            ids[:, 0] = seeds
+            ids[:, 1:] = proposed
+            for row, slot in enumerate(slots):
+                if slot is not None:
+                    slot["draft_length"] += slot["counts"]
+            logits, checked = target.step(ids, positions)
+            pred = logits.argmax(-1)
+            matched = proposed.eq(pred[:, :-1]).to(torch.int64).cumprod(1).sum(1)
+            bonus = pred.gather(1, matched[:, None]).squeeze(1)
+            packed = torch.cat((proposed, matched[:, None], bonus[:, None]), 1).tolist()
+        else:
+            logits, _ = target.step(ids, positions)
+            packed = logits[:, 0].argmax(-1).tolist()
+            checked = None
+
+        finished = []
+        for row, slot in enumerate(slots):
+            if slot is None:
+                continue
+            room = max_new - len(slot["tokens"])
+            if spec:
+                n, bonus = packed[row][BLOCK_SIZE], packed[row][BLOCK_SIZE + 1]
+                emitted, done = _cut(packed[row][:n] + [bonus], room, eos_ids)
+                stats["drafted"] += BLOCK_SIZE
+                stats["accepted"] += min(n, len(emitted))
+                slot["counts"] = len(emitted)
+                slot["features"] = checked[row].masked_fill(
+                    keep.squeeze(0)[:, None] >= slot["counts"], 0)
+            else:
+                emitted, done = _cut([packed[row]], room, eos_ids)
+            slot["tokens"].extend(emitted)
+            slot["pending"] = slot["tokens"][-1]
+            slot["length"] += len(emitted)
+            if done:
+                outputs[slot["index"]] = slot["tokens"]
+                finish[slot["index"]] = _clock(device) - start
+                finished.append(row)
+        for row in finished:
+            refill(row)
+
+    stats["total_seconds"] = _clock(device) - start
+    stats["decode_seconds"] = stats["total_seconds"] - stats["prefill_seconds"]
+    stats["prompts"] = [dict(finish_seconds=finish[i], tokens=len(outputs[i]))
+                        for i in range(len(prompts))]
+    return outputs, stats
