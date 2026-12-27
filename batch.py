@@ -57,9 +57,13 @@ class BatchTarget:
         self._compiled = _compile(self._with_features) if compile else None
 
     def load_row(self, row, static_cache, length):
-        for keys, values, src_k, src_v in zip(
-            self.cache.key_cache, self.cache.value_cache,
-            static_cache.key_cache, static_cache.value_cache,
+        src = (
+            zip(static_cache.key_cache, static_cache.value_cache)
+            if hasattr(static_cache, "key_cache") else
+            ((layer.keys, layer.values) for layer in static_cache.layers)
+        )
+        for keys, values, (src_k, src_v) in zip(
+            self.cache.key_cache, self.cache.value_cache, src,
         ):
             keys[row, :, :length] = src_k[0, :, :length]
             values[row, :, :length] = src_v[0, :, :length]
