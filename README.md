@@ -10,6 +10,10 @@ Faster tokens did not mean faster answers. On 300 coding problems with normal pr
 
 **With 16 requests at once the bf16 decoder reaches 244 tok/s in total**, 2.1x plain decoding with the same batching. The 4-bit target is faster for one request, but with 8 or more it falls behind bf16 and speculation stops helping. See [several requests at once](#several-requests-at-once).
 
+**On one H100 it reaches 3,337 tok/s in total with 64 requests at once**, 1.8x plain decoding with the same batching. See [faster GPUs](#faster-gpus).
+
+**On code edits, copying drafts from the prompt reaches 147 tok/s on one L4**, 10x plain decoding and 1.94x DSpark alone. On the usual 48 prompts it changes nothing. See [copying from the prompt](#copying-from-the-prompt).
+
 **When requests arrive at random times, full answers come about 2.8x sooner than with plain decoding** (6.1 s against 17.0 s at 0.4 requests per second). See [requests that arrive over time](#requests-that-arrive-over-time).
 
 This page used to lead with 3.1x, from one run on 16 prompts. Those 16 gave the same speed again, but 32 new prompts were slower (42.2 tok/s). Tables below use the first 16 unless they say 48. On the first 16, llama.cpp with the same draft weights is slightly faster than this decoder, at 48.5 against 46.5 tok/s.
@@ -74,6 +78,34 @@ DSpark at K=7 and temperature 0, 48 prompts (24 code, 24 chat), 128 new tokens, 
 - The two runs of each setting gave the same tokens, and speeds within 3%. Peak GPU memory was 10.7 GB with 16 requests.
 - I only tried K=7. A shorter draft could do better in 4-bit.
 
+### Faster GPUs
+
+The same decoder in bf16 on larger GPUs, with prompts still read one at a time. 192 requests (the 48 prompts four times), or 48 with one slot, measured 2026-12-27. The cost uses Modal's list price that day for the GPU alone (L4 $0.74, A100 40 GB $2.19 and H100 $4.29 per hour) and assumes a full queue.
+
+| GPU | Requests at once | Plain, total | DSpark, total | Speedup | DSpark, GPU cost per 1M tokens |
+|---|---|---|---|---|---|
+| L4 | 16 | 114 tok/s | 266 tok/s | 2.3x | $0.78 |
+| A100 | 1 | 61 tok/s | 172 tok/s | 2.8x | $3.53 |
+| A100 | 16 | 479 tok/s | 966 tok/s | 2.0x | $0.63 |
+| A100 | 64 | 732 tok/s | 1,067 tok/s | 1.5x | $0.57 |
+| H100 | 1 | 115 tok/s | 328 tok/s | 2.9x | $3.64 |
+| H100 | 16 | 945 tok/s | 1,994 tok/s | 2.1x | $0.60 |
+| H100 | 64 | 1,157 tok/s | 1,607 tok/s | 1.4x | $0.74 |
+
+On the H100, reading prompts one at a time took 33% of the time with 16 requests and 55% with 64. `batch.py` can now read up to four prompts in one compiled pass, straight into their slots (`batch_prefill=True`). Both ways ran in the same container on one H100:
+
+| Requests at once | One at a time, DSpark | In groups, DSpark | Gain | In groups, plain | GPU cost per 1M tokens, DSpark in groups |
+|---|---|---|---|---|---|
+| 16 | 1,961 tok/s | 2,476 tok/s | 1.26x | 1,061 tok/s | $0.48 |
+| 64 | 2,409 tok/s | **3,337 tok/s** | **1.39x** | 1,853 tok/s | **$0.36** |
+
+- The old way depends a lot on the machine. With 64 requests it gave 1,607 tok/s in one container and 2,409 in another, so I only compare the two ways inside one container.
+- The L4 ran out of memory with 32 requests.
+- Each setting ran twice in one container, with the same tokens and speeds within 1.2%.
+- Up to 115 of 192 outputs differ between DSpark and plain decoding, or between the two ways of reading prompts. Where DSpark and plain first differ, the top two logits were at most 0.5 apart.
+- The compiled pass covers prompts of up to 64 tokens. Longer ones are read in groups without compiling. I have not timed reading in groups on the L4 or the A100.
+- `bench/modal_batch.py --gpu H100 --prefill both` runs the comparison.
+
 ### Requests that arrive over time
 
 The tests above start with a full queue. Here 96 requests arrive at random times (Poisson) and take one of 16 slots, bf16, up to 128 new tokens, measured 2026-12-27. Plain decoding and DSpark get the same requests at the same times. Times are medians counted from the arrival, over two random timings (192 requests).
@@ -91,6 +123,26 @@ The tests above start with a full queue. Here 96 requests arrive at random times
 - Reading one prompt pauses the other requests for about 0.08 s.
 - Every round runs all 16 slots, also when most are empty. It takes about 170 ms, against 86 ms with one slot, so light traffic could be served faster with smaller batches. I have not built that.
 - `bench/modal_arrivals.py` runs this and `bench/report_arrivals.py` makes the table.
+
+## Copying from the prompt
+
+In a code edit most of the answer repeats the input. `lookup.py` looks for an earlier copy of the last 4 or more tokens and proposes the 32 tokens that followed it, with no draft model. When there is no match it does a normal DSpark round. The target checks every token either way. bf16, one request at a time, temperature 0, measured 2026-12-27.
+
+| Prompts | Plain, compiled | DSpark | DSpark and copying | Copying against DSpark |
+|---|---|---|---|---|
+| 50 code edits | 14.7 tok/s | 75.8 tok/s | **147.3 tok/s** | **1.94x** (1.75 to 2.14) |
+| The 48 prompts above | 15.7 tok/s | 43.5 tok/s | 43.3 tok/s | 1.00x (0.98 to 1.01) |
+
+- The code edits are a random 50 of the 105 problems in [CanItEdit](https://huggingface.co/datasets/nuprl/CanItEdit), after leaving out 8 with long prompts. The model gets the code and an instruction, and returns the whole edited file. I did not score the edits.
+- Speeds are decode only. With prompt reading, the median code edit takes 2.1 s, against 3.5 s with DSpark and 17.1 s with plain decoding.
+- Every code edit got faster, from 1.03x to 3.64x. On the 48 prompts, single prompts range from 0.89x to 1.11x.
+- On code edits 45% of rounds copy, and 21 copied tokens are accepted in each of them.
+- Before building it I replayed saved answers with measured step times (`bench/modal_copy_probe.py`). My main setting, 16 copied tokens, came out at 1.34x and 32 tokens at 1.62x, so I built the version with 32 after seeing those numbers. The replay used the same 50 problems.
+- The real decoder beat the replay because the draft model catches up on copied text in one cheap step.
+- DSpark and copying each ran twice with the same tokens and speeds within 0.5%. Plain decoding ran once.
+- 6 of 50 code edits and 23 of the 48 outputs differ from plain decoding, against 6 and 21 for DSpark alone. At each first difference the top two logits were at most 0.5 apart.
+- The batched decoder does not copy yet.
+- `bench/modal_lookup.py` runs this and `bench/report_lookup.py` makes the table.
 
 ## 4-bit target
 
@@ -284,13 +336,13 @@ The compiled version removes most of these launches.
 
 ## Limits
 
-One GPU type. Everything outside [several requests at once](#several-requests-at-once) handles one request at a time, except the maths and code quality tests, which use plain batched generation. The batched decoder is greedy only. The arrival test covers bf16 with 16 slots and short prompts. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was measured on maths and Python problems, one run each. Whole-answer time is one run per target on short Python problems. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
+Almost everything ran on an L4. Only the [faster GPUs](#faster-gpus) section uses others. Everything outside [several requests at once](#several-requests-at-once) handles one request at a time, except the maths and code quality tests, which use plain batched generation. The batched decoder is greedy only. Copying is greedy only too. The arrival test covers bf16 with 16 slots and short prompts. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was measured on maths and Python problems, one run each. Whole-answer time is one run per target on short Python problems. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
 
 ## Files
 
 | Path | What is in it |
 |---|---|
-| `specdec.py`, `dflash.py`, `dspark.py`, `batch.py`, `int4.py` | The decoder: the algorithm, the two trained drafts, batching and 4-bit |
+| `specdec.py`, `dflash.py`, `dspark.py`, `lookup.py`, `batch.py`, `int4.py` | The decoder: the algorithm, the two trained drafts, copying, batching and 4-bit |
 | `bench/` | Modal benchmarks, probes, report scripts and prompts |
 | `tests/` | Tests and parity checks against the authors' code |
 | `results/` | Raw results, summaries and charts |
@@ -328,9 +380,14 @@ Run these from the repo root.
     uv run modal run bench/modal_batch.py         # about 24 min on 3 GPUs
     uv run modal run bench/modal_batch.py --precision int4-g32 --batches 1,8,16
     uv run python bench/report_batch.py results/<batch run folder>
+    uv run modal run bench/modal_batch.py --gpu H100 --batches 16,64 --requests 192 --prefill both
+    uv run modal run bench/modal_copy_probe.py
+    uv run python bench/report_copy.py results/<copy run folder>
+    uv run modal run bench/modal_lookup.py        # about 30 min on 2 GPUs
+    uv run python bench/report_lookup.py results/<lookup run folder>
     uv run modal run bench/modal_arrivals.py      # about 25 min on 3 GPUs
     uv run python bench/report_arrivals.py results/<arrivals run folder>
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). The Qwen3 models (Apache 2.0) and the DFlash weights (MIT) have their own licences. The DSpark weights page lists none.
+MIT, see [LICENSE](LICENSE). The Qwen3 models (Apache 2.0) and the DFlash weights (MIT) have their own licences. The DSpark weights page lists none. `bench/edits.json` holds problems from CanItEdit (MIT).

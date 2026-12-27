@@ -1,0 +1,56 @@
+[
+  {
+    "batch": 1,
+    "n_differ": 25,
+    "max_logit_gap": 0.25,
+    "spec_runs_equal": true,
+    "peak_memory_bytes": 18873414144,
+    "requests": 48,
+    "plain": {
+      "total_tok_s": [
+        114.96144405614808,
+        [
+          115.08726732220266,
+          114.8356207900935
+        ]
+      ],
+      "decode_tok_s": [
+        117.60750466283014,
+        [
+          117.83711735009047,
+          117.37789197556981
+        ]
+      ],
+      "tokens_per_round_per_row": 1.0079325731284086,
+      "mean_active_rows": 1.0,
+      "mean_finish_seconds": 27.26535953360417,
+      "decode_ms_per_round": 8.570340965873413,
+      "overhead_ms_per_round": 0.1714124658732885,
+      "dollars_per_million_tokens": 10.368693693668442
+    },
+    "spec": {
+      "total_tok_s": [
+        327.66059192078546,
+        [
+          327.7767649310931,
+          327.5444189104778
+        ]
+      ],
+      "decode_tok_s": [
+        350.0714439121432,
+        [
+          350.1436817985463,
+          349.99920602574014
+        ]
+      ],
+      "tokens_per_round_per_row": 3.741717791411043,
+      "mean_active_rows": 1.0,
+      "mean_finish_seconds": 8.74578922440626,
+      "decode_ms_per_round": 10.688440933435555,
+      "overhead_ms_per_round": -0.07475606656727862,
+      "dollars_per_million_tokens": 3.6379107814350022
+    },
+    "ratio_total": 2.8501781150274472,
+    "ratio_decode": 2.9766080397315267
+  }
+]

@@ -1,0 +1,186 @@
+{
+  "run": "copy-20261227T133402Z-1830ab09",
+  "problems": 50,
+  "measured": {
+    "tokens": 14190,
+    "seconds": 187.10923889800023,
+    "tok_s": 75.83805098868187,
+    "acceptance": 0.8532097204663577,
+    "rounds": 2034
+  },
+  "dspark_only": {
+    "matched_problems": 45,
+    "simulated_rounds": 2031,
+    "measured_rounds": 2034,
+    "tok_s": 74.67257850835419
+  },
+  "main": {
+    "n": 4,
+    "limit": 16
+  },
+  "settings": [
+    {
+      "n": 2,
+      "limit": 16,
+      "tok_s": 97.07079017972228,
+      "speedup": 1.2999523000114723,
+      "ci95": [
+        1.226271443847485,
+        1.37911231574285
+      ],
+      "copy_round_share": 0.654557916381083,
+      "tokens_per_copy_round": 10.962303664921466,
+      "rounds": 1459,
+      "copy_rounds": 955,
+      "copied_tokens": 10469
+    },
+    {
+      "n": 2,
+      "limit": 32,
+      "tok_s": 116.27714295066731,
+      "speedup": 1.557159874125125,
+      "ci95": [
+        1.428114197834621,
+        1.6981842777701806
+      ],
+      "copy_round_share": 0.5613577023498695,
+      "tokens_per_copy_round": 16.713178294573645,
+      "rounds": 1149,
+      "copy_rounds": 645,
+      "copied_tokens": 10780
+    },
+    {
+      "n": 3,
+      "limit": 16,
+      "tok_s": 99.47241967401665,
+      "speedup": 1.3321144342549776,
+      "ci95": [
+        1.2647412903880706,
+        1.4025381826810785
+      ],
+      "copy_round_share": 0.602555003548616,
+      "tokens_per_copy_round": 12.069493521790342,
+      "rounds": 1409,
+      "copy_rounds": 849,
+      "copied_tokens": 10247
+    },
+    {
+      "n": 3,
+      "limit": 32,
+      "tok_s": 119.40690670317574,
+      "speedup": 1.5990730344180732,
+      "ci95": [
+        1.4768576727655298,
+        1.7306899179753132
+      ],
+      "copy_round_share": 0.49321266968325794,
+      "tokens_per_copy_round": 19.359633027522936,
+      "rounds": 1105,
+      "copy_rounds": 545,
+      "copied_tokens": 10551
+    },
+    {
+      "n": 4,
+      "limit": 16,
+      "tok_s": 100.43133660237214,
+      "speedup": 1.3449560549343573,
+      "ci95": [
+        1.2799948330043225,
+        1.4121321826244864
+      ],
+      "copy_round_share": 0.5718390804597702,
+      "tokens_per_copy_round": 12.644472361809045,
+      "rounds": 1392,
+      "copy_rounds": 796,
+      "copied_tokens": 10065,
+      "speedup_median": 1.3241193350165932,
+      "speedup_min": 0.9034721987329568,
+      "speedup_max": 1.840831686816497,
+      "copied_run_share": 0.7631430584918957
+    },
+    {
+      "n": 4,
+      "limit": 32,
+      "tok_s": 120.87649677892075,
+      "speedup": 1.6187534861327626,
+      "ci95": [
+        1.4986788807349563,
+        1.7475261761237284
+      ],
+      "copy_round_share": 0.4522058823529412,
+      "tokens_per_copy_round": 21.073170731707318,
+      "rounds": 1088,
+      "copy_rounds": 492,
+      "copied_tokens": 10368
+    },
+    {
+      "n": 6,
+      "limit": 16,
+      "tok_s": 100.5436790045046,
+      "speedup": 1.3464605215588747,
+      "ci95": [
+        1.281418487389488,
+        1.4147785682237468
+      ],
+      "copy_round_share": 0.5428983417447729,
+      "tokens_per_copy_round": 13.086321381142099,
+      "rounds": 1387,
+      "copy_rounds": 753,
+      "copied_tokens": 9854
+    },
+    {
+      "n": 6,
+      "limit": 32,
+      "tok_s": 120.93790710407491,
+      "speedup": 1.6195758807303628,
+      "ci95": [
+        1.499703681987364,
+        1.7499938792851324
+      ],
+      "copy_round_share": 0.41566820276497696,
+      "tokens_per_copy_round": 22.518847006651885,
+      "rounds": 1085,
+      "copy_rounds": 451,
+      "copied_tokens": 10156
+    },
+    {
+      "n": 8,
+      "limit": 16,
+      "tok_s": 100.64711711201628,
+      "speedup": 1.3478457436789346,
+      "ci95": [
+        1.2837981421979694,
+        1.4157558295936794
+      ],
+      "copy_round_share": 0.5166184971098265,
+      "tokens_per_copy_round": 13.46013986013986,
+      "rounds": 1384,
+      "copy_rounds": 715,
+      "copied_tokens": 9624
+    },
+    {
+      "n": 8,
+      "limit": 32,
+      "tok_s": 120.38394426896835,
+      "speedup": 1.612157322992403,
+      "ci95": [
+        1.4928927919618875,
+        1.7416061202784385
+      ],
+      "copy_round_share": 0.386801099908341,
+      "tokens_per_copy_round": 23.502369668246445,
+      "rounds": 1091,
+      "copy_rounds": 422,
+      "copied_tokens": 9918
+    }
+  ],
+  "step_ms": {
+    "check_8": 74.86851999999544,
+    "check_17": 81.1388694999664,
+    "check_33": 82.7002570000559,
+    "draft": 18.696028000022125,
+    "plain": 68.85751800007256
+  },
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 0
+}

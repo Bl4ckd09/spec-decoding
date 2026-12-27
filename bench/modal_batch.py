@@ -1,12 +1,13 @@
 import json
 import os
 from datetime import datetime, timezone
+from statistics import median
 from uuid import uuid4
 
 import modal
 
 from modal_app import DATA, ROOT, _download_results, gpu_options, volume
-from modal_dflash import CACHE, MAX_LEN, _check_prompts, _warm
+from modal_dflash import CACHE, MAX_LEN, _check_prompts, _measure, _warm
 from modal_dspark import DRAFT_PATH, compile_cache, int4_compile_cache
 from modal_fast import _graph_guards
 from modal_repeat import bf16_image, cpu, int4_image, prepare_repeat
@@ -14,8 +15,11 @@ from probe_batch import load_target
 
 app = modal.App("spec-decoding-batch")
 ALLOWED_PRECISIONS = ("bf16", "int4-g32")
-ALLOWED_BATCHES = (1, 4, 8, 16)
+ALLOWED_BATCHES = (1, 4, 8, 16, 32, 64)
+ALLOWED_GPUS = ("L4", "A100", "H100")
+ALLOWED_PREFILL = ("single", "batch", "both")
 VERIFY = 8
+STEP_REPEATS = 20
 
 batch_cpu = cpu.add_local_python_source("modal_repeat", "modal_fast", "probe_batch")
 batch_bf16 = bf16_image.add_local_python_source("modal_repeat", "batch", "probe_batch")
@@ -36,10 +40,25 @@ def _parse_batches(batches):
     return values
 
 
-def _validate(precision, batches):
+def _validate(precision, batches, gpu="L4", requests=48, small=False, prefill="single"):
     if precision not in ALLOWED_PRECISIONS:
         raise ValueError(f"Unsupported precision={precision!r}; expected one of {ALLOWED_PRECISIONS}")
+    if gpu not in ALLOWED_GPUS:
+        raise ValueError(f"Unsupported gpu={gpu!r}; expected one of {ALLOWED_GPUS}")
+    if precision == "int4-g32" and gpu != "L4":
+        raise ValueError("4-bit stays L4 only")
+    if requests < 48:
+        raise ValueError(f"requests must be at least 48, got {requests}")
+    if small and requests != 48:
+        raise ValueError("requests must stay 48 when small")
+    if prefill not in ALLOWED_PREFILL:
+        raise ValueError(f"Unsupported prefill={prefill!r}; expected one of {ALLOWED_PREFILL}")
     return _parse_batches(batches)
+
+
+def _cycle_prompts(prompts, requests):
+    width = len(prompts)
+    return [prompts[i % width] for i in range(requests)]
 
 
 def _first_diff(plain, spec):
@@ -83,13 +102,14 @@ def _fill_rows(batch_target, batch_draft, single_target, single_draft, prompts, 
             torch.tensor(lengths, device=device), feat_width)
 
 
-def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=None):
+def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=None,
+                       warm_prefill=False):
     os.environ["TORCHINDUCTOR_CACHE_DIR"] = CACHE
     os.environ["TORCHINDUCTOR_FX_GRAPH_CACHE"] = "1"
 
     import torch
 
-    from batch import BatchDraft, BatchTarget
+    from batch import PREFILL_LENGTH, PREFILL_ROWS, BatchDraft, BatchTarget
     from dflash import DFlashTarget
     from dspark import VERIFY_BLOCK_SIZE, DSparkDraft
 
@@ -110,6 +130,20 @@ def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=No
         batch_target = BatchTarget(model, layer_ids, batch, MAX_LEN, compile=True)
         batch_draft = BatchDraft(single_draft, batch, compile=True)
         require_replay, check_graphs = _graph_guards(model.device)
+        if warm_prefill:
+            for rows in PREFILL_ROWS:
+                if rows > batch:
+                    continue
+                ids = torch.zeros(rows, PREFILL_LENGTH, device=model.device, dtype=torch.long)
+                lengths = torch.full((rows,), PREFILL_LENGTH, device=model.device, dtype=torch.long)
+                row_ids = torch.arange(rows, device=model.device)
+
+                def run_prefill(ids=ids, lengths=lengths, row_ids=row_ids):
+                    _, features = batch_target.prefill(ids, lengths, row_ids)
+                    batch_draft.prefill(features, row_ids)
+                    return features
+
+                _warm(f"B={batch} prefill{rows}", run_prefill, require_replay)
         seeds, features, lengths, _ = _fill_rows(
             batch_target, batch_draft, single_target, single_draft, prompts, batch)
         offsets = torch.arange(VERIFY, device=model.device)
@@ -136,11 +170,39 @@ def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=No
         torch=torch, model=model, sync=sync, eos=eos, limit=limit,
         single_target=single_target, single_draft=single_draft,
         batch_target=batch_target, batch_draft=batch_draft, check_graphs=check_graphs,
+        run_plain=run_plain, run_check=run_check, run_draft=run_draft,
     )
 
 
-def _run_batch(prompts, batch, small, precision, cache_vol, run_id):
-    loaded = load_and_warm_batch(prompts, batch, small, precision, cache_vol)
+def _compare_outputs(plain, spec, token_prompts, single_target, model):
+    import torch
+
+    differences = []
+    max_gap = None
+    for prompt, plain_out, spec_out in zip(token_prompts, plain, spec):
+        pos = _first_diff(plain_out, spec_out)
+        if pos is None:
+            continue
+        shared = plain_out[:pos]
+        ids = torch.tensor(prompt + shared, device=model.device)
+        single_target.crop(0)
+        logits, _ = single_target.prefill_with_features(ids)
+        top = logits.float().topk(2).values
+        gap = float(top[0] - top[1])
+        max_gap = gap if max_gap is None else max(max_gap, gap)
+        differences.append(dict(
+            position=pos,
+            plain=plain_out[pos] if pos < len(plain_out) else None,
+            spec=spec_out[pos] if pos < len(spec_out) else None,
+            gap=gap,
+        ))
+    return differences, len(differences), max_gap
+
+
+def _run_batch(prompts, batch, small, precision, cache_vol, run_id, gpu="L4", requests=48,
+               prefill="single"):
+    loaded = load_and_warm_batch(
+        prompts, batch, small, precision, cache_vol, warm_prefill=prefill != "single")
     torch = loaded["torch"]
     model, sync, eos, limit = loaded["model"], loaded["sync"], loaded["eos"], loaded["limit"]
     single_target, single_draft = loaded["single_target"], loaded["single_draft"]
@@ -151,83 +213,122 @@ def _run_batch(prompts, batch, small, precision, cache_vol, run_id):
     folder = DATA / "results" / run_id
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"b{batch}.json"
-    record = dict(batch=batch, precision=precision, max_new=limit, n_prompts=len(prompts), runs=[])
+    record = dict(batch=batch, precision=precision, max_new=limit, n_prompts=len(prompts),
+                  gpu=gpu, gpu_name=torch.cuda.get_device_name(), requests=requests, runs=[])
 
     def save():
         path.write_text(json.dumps(record, indent=2) + "\n")
         volume.commit()
 
     with torch.inference_mode():
+        with torch.compiler.set_stance("fail_on_recompile"):
+            record["step_ms"] = {
+                name: median([_measure(sync, check_graphs, loaded[f"run_{name}"])
+                              for _ in range(STEP_REPEATS)])
+                for name in ("plain", "check", "draft")
+            }
+        if not small:
+            prompts = _cycle_prompts(prompts, requests)
+            record["n_prompts"] = len(prompts)
         torch.cuda.reset_peak_memory_stats()
         token_prompts = [ids for _, _, ids in prompts]
         order = (("plain", None, None), ("spec", batch_draft, single_draft),
                  ("spec", batch_draft, single_draft), ("plain", None, None))
+        modes = ("single", "batch") if prefill == "both" else (prefill,)
         with torch.compiler.set_stance("fail_on_recompile"):
-            for kind, draft, draft_single in order:
-                outputs, stats = generate_batch(
-                    batch_target, single_target, token_prompts, limit, eos,
-                    draft=draft, single_draft=draft_single,
-                )
-                sync()
-                check_graphs()
-                record["runs"].append(dict(kind=kind, outputs=outputs, stats=stats))
-                save()
+            for mode in modes:
+                for kind, draft, draft_single in order:
+                    outputs, stats = generate_batch(
+                        batch_target, single_target, token_prompts, limit, eos,
+                        draft=draft, single_draft=draft_single,
+                        batch_prefill=mode == "batch",
+                    )
+                    sync()
+                    check_graphs()
+                    record["runs"].append(dict(
+                        kind=kind, outputs=outputs, stats=stats, prefill=mode))
+                    save()
 
-        plain, spec = record["runs"][0]["outputs"], record["runs"][1]["outputs"]
-        differences = []
-        max_gap = None
-        for prompt, plain_out, spec_out in zip(token_prompts, plain, spec):
-            pos = _first_diff(plain_out, spec_out)
-            if pos is None:
-                continue
-            shared = plain_out[:pos]
-            ids = torch.tensor(prompt + shared, device=model.device)
-            single_target.crop(0)
-            logits, _ = single_target.prefill_with_features(ids)
-            top = logits.float().topk(2).values
-            gap = float(top[0] - top[1])
-            max_gap = gap if max_gap is None else max(max_gap, gap)
-            differences.append(dict(
-                position=pos,
-                plain=plain_out[pos] if pos < len(plain_out) else None,
-                spec=spec_out[pos] if pos < len(spec_out) else None,
-                gap=gap,
-            ))
+        def mode_runs(mode):
+            return [run for run in record["runs"] if run["prefill"] == mode]
+
+        compares = {}
+        for mode in modes:
+            runs = mode_runs(mode)
+            differences, n_differ, max_gap = _compare_outputs(
+                runs[0]["outputs"], runs[1]["outputs"], token_prompts, single_target, model)
+            compares[mode] = dict(
+                differences=differences, n_differ=n_differ, max_logit_gap=max_gap,
+                spec_runs_equal=runs[1]["outputs"] == runs[2]["outputs"],
+            )
+        primary = compares[modes[0]]
         record.update(
-            differences=differences, n_differ=len(differences), max_logit_gap=max_gap,
-            spec_runs_equal=record["runs"][1]["outputs"] == record["runs"][2]["outputs"],
+            differences=primary["differences"], n_differ=primary["n_differ"],
+            max_logit_gap=primary["max_logit_gap"],
+            spec_runs_equal=primary["spec_runs_equal"],
             peak_memory_bytes=torch.cuda.max_memory_allocated(),
         )
+        if prefill == "both":
+            record["prefill_compare"] = compares
+            spec_single = mode_runs("single")[1]["outputs"]
+            spec_batch = mode_runs("batch")[1]["outputs"]
+            record["n_differ_modes"] = sum(
+                left != right for left, right in zip(spec_single, spec_batch))
         save()
     cache_vol.commit()
     return record
 
 
 @app.function(image=batch_bf16, **{**batch_gpu_options, "volumes": {str(DATA): volume, CACHE: compile_cache}})
-def run_batch_bf16(prompts: list, batch: int, small: bool, run_id: str):
-    return _run_batch(prompts, batch, small, "bf16", compile_cache, run_id)
+def run_batch_bf16(prompts: list, batch: int, small: bool, run_id: str, requests: int = 48,
+                  prefill: str = "single"):
+    return _run_batch(prompts, batch, small, "bf16", compile_cache, run_id, "L4", requests, prefill)
+
+
+@app.function(image=batch_bf16, **{**batch_gpu_options, "gpu": "A100-40GB",
+                                  "volumes": {str(DATA): volume, CACHE: compile_cache}})
+def run_batch_bf16_a100(prompts: list, batch: int, small: bool, run_id: str, requests: int = 48,
+                       prefill: str = "single"):
+    return _run_batch(prompts, batch, small, "bf16", compile_cache, run_id, "A100", requests, prefill)
+
+
+@app.function(image=batch_bf16, **{**batch_gpu_options, "gpu": "H100",
+                                  "volumes": {str(DATA): volume, CACHE: compile_cache}})
+def run_batch_bf16_h100(prompts: list, batch: int, small: bool, run_id: str, requests: int = 48,
+                       prefill: str = "single"):
+    return _run_batch(prompts, batch, small, "bf16", compile_cache, run_id, "H100", requests, prefill)
 
 
 @app.function(image=batch_int4, **{**batch_gpu_options, "volumes": {str(DATA): volume, CACHE: int4_compile_cache}})
-def run_batch_int4(prompts: list, batch: int, small: bool, run_id: str):
-    return _run_batch(prompts, batch, small, "int4-g32", int4_compile_cache, run_id)
+def run_batch_int4(prompts: list, batch: int, small: bool, run_id: str, requests: int = 48,
+                  prefill: str = "single"):
+    return _run_batch(prompts, batch, small, "int4-g32", int4_compile_cache, run_id, "L4", requests,
+                      prefill)
 
 
 @app.local_entrypoint()
-def main(precision: str = "bf16", batches: str = "1,4,8", small: bool = False):
-    selected = _validate(precision, batches)
+def main(precision: str = "bf16", batches: str = "1,4,8", small: bool = False,
+         gpu: str = "L4", requests: int = 48, prefill: str = "single"):
+    selected = _validate(precision, batches, gpu, requests, small, prefill)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    run_id = f"batch-{precision}-{stamp}-{uuid4().hex[:8]}"
+    run_id = f"batch-{precision}-{gpu}-{stamp}-{uuid4().hex[:8]}"
     local = ROOT / "results" / run_id
     local.mkdir(parents=True, exist_ok=True)
     prompts = prepare_batch.remote()
     if small:
         prompts = prompts[:4]
     errors = []
-    fn = run_batch_bf16 if precision == "bf16" else run_batch_int4
+    if precision == "int4-g32":
+        fn = run_batch_int4
+    elif gpu == "A100":
+        fn = run_batch_bf16_a100
+    elif gpu == "H100":
+        fn = run_batch_bf16_h100
+    else:
+        fn = run_batch_bf16
     try:
         outcomes = list(fn.starmap(
-            [(prompts, batch, small, run_id) for batch in selected],
+            [(prompts, batch, small, run_id, requests, prefill) for batch in selected],
             return_exceptions=True,
         ))
         errors.extend(item for item in outcomes if isinstance(item, Exception))

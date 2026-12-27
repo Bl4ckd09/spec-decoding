@@ -1,6 +1,7 @@
 import pytest
 import torch
 
+import batch
 from batch import BatchDraft, BatchTarget, generate_batch
 from dflash import DFlashTarget
 from dspark import BLOCK_SIZE, VERIFY_BLOCK_SIZE, DSparkDraft
@@ -127,6 +128,8 @@ def test_modal_batch_rejects_bad_args_before_remote(monkeypatch):
 
     monkeypatch.setattr(modal_batch.prepare_batch, "remote", boom)
     monkeypatch.setattr(modal_batch.run_batch_bf16, "starmap", boom)
+    monkeypatch.setattr(modal_batch.run_batch_bf16_a100, "starmap", boom)
+    monkeypatch.setattr(modal_batch.run_batch_bf16_h100, "starmap", boom)
     monkeypatch.setattr(modal_batch.run_batch_int4, "starmap", boom)
     with pytest.raises(ValueError, match="precision"):
         modal_batch.main(precision="fp8")
@@ -134,8 +137,30 @@ def test_modal_batch_rejects_bad_args_before_remote(monkeypatch):
         modal_batch.main(batches="2")
     with pytest.raises(ValueError, match="batches"):
         modal_batch.main(precision="int4-g32", batches="1,3")
-    modal_batch._validate("bf16", "1,4,8,16")
+    with pytest.raises(ValueError, match="gpu"):
+        modal_batch.main(gpu="T4")
+    with pytest.raises(ValueError, match="L4"):
+        modal_batch.main(precision="int4-g32", gpu="A100")
+    with pytest.raises(ValueError, match="requests"):
+        modal_batch.main(requests=47)
+    with pytest.raises(ValueError, match="requests"):
+        modal_batch.main(small=True, requests=96)
+    with pytest.raises(ValueError, match="prefill"):
+        modal_batch.main(prefill="rows")
+    modal_batch._validate("bf16", "1,4,8,16,32,64")
+    modal_batch._validate("bf16", "1", prefill="both")
+    modal_batch._validate("bf16", "1", prefill="batch")
     modal_batch._validate("int4-g32", "16")
+    modal_batch._validate("bf16", "64", gpu="H100", requests=96)
+
+
+def test_cycle_prompts_in_order():
+    prompts = list(range(48))
+    assert modal_batch._cycle_prompts(prompts, 48) == prompts
+    cycled = modal_batch._cycle_prompts(prompts, 50)
+    assert cycled[:48] == prompts
+    assert cycled[48:] == [0, 1]
+    assert modal_batch._cycle_prompts(prompts, 96) == prompts + prompts
 
 
 def test_project_hand_checked():
@@ -312,3 +337,140 @@ def test_batch_draft_counts_match_single_request(models):
     for row, (ref_tokens, ref_logits) in enumerate(expected):
         torch.testing.assert_close(tokens[row], ref_tokens)
         torch.testing.assert_close(logits[row], ref_logits, atol=1e-4, rtol=0)
+
+
+def _pad_prompts(prompts, length):
+    ids = torch.zeros(len(prompts), length, dtype=torch.long)
+    lengths = torch.tensor([len(prompt) for prompt in prompts])
+    for i, prompt in enumerate(prompts):
+        ids[i, :len(prompt)] = torch.tensor(prompt)
+    return ids, lengths
+
+
+@torch.inference_mode()
+def test_batch_prefill_matches_single_request(models):
+    model, config, draft = models
+    long = [3, 7, 11, 9, 5, 2, 8, 1, 4, 6, 8, 10]
+    prompts = ([3, 7, 11], [1, 4, 6, 8, 10, 12, 14], [2, 8])
+    rows = torch.tensor([0, 2, 3])
+    target = BatchTarget(model, config.target_layer_ids, 4, 64)
+    batch_draft = BatchDraft(draft, 4)
+    held_keys = held_values = held_dkeys = held_dvalues = None
+    for row in range(4):
+        single = DFlashTarget(model, config.target_layer_ids, 64, block_size=VERIFY_BLOCK_SIZE)
+        _, feat = single.prefill_with_features(torch.tensor(long))
+        draft.prefill(feat)
+        target.load_row(row, single.cache, single.length)
+        batch_draft.load_row(row)
+        if row == 1:
+            held_keys = [keys[row].clone() for keys in target.cache.key_cache]
+            held_values = [values[row].clone() for values in target.cache.value_cache]
+            held_dkeys = [keys[row].clone() for keys in batch_draft.keys]
+            held_dvalues = [values[row].clone() for values in batch_draft.values]
+    ids, lengths = _pad_prompts(prompts, 16)
+    logits, features = target.prefill(ids, lengths, rows)
+    batch_draft.prefill(features, rows)
+    for keys, saved in zip(target.cache.key_cache, held_keys):
+        torch.testing.assert_close(keys[1], saved)
+    for values, saved in zip(target.cache.value_cache, held_values):
+        torch.testing.assert_close(values[1], saved)
+    for keys, saved in zip(batch_draft.keys, held_dkeys):
+        torch.testing.assert_close(keys[1], saved)
+    for values, saved in zip(batch_draft.values, held_dvalues):
+        torch.testing.assert_close(values[1], saved)
+    step_ids = torch.zeros(4, 1, dtype=torch.long)
+    step_pos = torch.zeros(4, 1, dtype=torch.long)
+    seeds = torch.zeros(4, dtype=torch.long)
+    prop_features = torch.zeros(4, VERIFY_BLOCK_SIZE, features.shape[-1])
+    prop_lengths = torch.zeros(4, dtype=torch.long)
+    expected_step = []
+    expected_prop = []
+    for i, (prompt, row) in enumerate(zip(prompts, rows.tolist())):
+        single = DFlashTarget(model, config.target_layer_ids, 64, block_size=VERIFY_BLOCK_SIZE)
+        ref_logits, ref_feat = single.prefill_with_features(torch.tensor(prompt))
+        torch.testing.assert_close(logits[i], ref_logits, atol=1e-4, rtol=0)
+        torch.testing.assert_close(features[i, :len(prompt)], ref_feat, atol=1e-4, rtol=0)
+        seed = ref_logits.argmax()
+        step_ids[row, 0] = seed
+        step_pos[row, 0] = len(prompt)
+        seeds[row] = seed
+        prop_lengths[row] = len(prompt)
+        expected_step.append(single._with_features(
+            seed.reshape(1), single._positions[single.length:single.length + 1]))
+        draft.prefill(ref_feat)
+        expected_prop.append(draft.propose(
+            seed.reshape(1), ref_feat.new_zeros(0, ref_feat.shape[-1])))
+    got_step, got_feat = target.step(step_ids, step_pos)
+    tokens, prop = batch_draft.propose(
+        seeds, prop_features, prop_lengths, torch.zeros(4, dtype=torch.long))
+    for i, row in enumerate(rows.tolist()):
+        ref_step, ref_step_feat = expected_step[i]
+        torch.testing.assert_close(got_step[row, 0], ref_step[0], atol=1e-4, rtol=0)
+        torch.testing.assert_close(got_feat[row, 0], ref_step_feat[0], atol=1e-4, rtol=0)
+        ref_tokens, ref_prop = expected_prop[i]
+        torch.testing.assert_close(tokens[row], ref_tokens)
+        torch.testing.assert_close(prop[row], ref_prop, atol=1e-4, rtol=0)
+
+
+@torch.inference_mode()
+@pytest.mark.parametrize("slots", [1, 3, 5])
+@pytest.mark.parametrize("spec", [False, True])
+@pytest.mark.parametrize("max_new,eos", [(12, False), (12, True), (1, False)])
+def test_generate_batch_prefill_matches_plain(models, slots, spec, max_new, eos):
+    model, config, draft = models
+    prompts = _prompts()
+    eos_ids = _early_eos(model, prompts, max_new) if eos else set()
+    expected = _plain_outputs(model, prompts, max_new, eos_ids)
+    target = BatchTarget(model, config.target_layer_ids, slots, 64)
+    single_target = DFlashTarget(model, config.target_layer_ids, 64, block_size=VERIFY_BLOCK_SIZE)
+    batch_draft = BatchDraft(draft, slots) if spec else None
+    outputs, stats = generate_batch(
+        target, single_target, prompts, max_new, eos_ids,
+        draft=batch_draft, single_draft=draft if spec else None, batch_prefill=True,
+    )
+    assert outputs == expected
+    assert stats["prefill_groups"] >= 1
+    assert stats["decode_seconds"] == pytest.approx(stats["total_seconds"] - stats["prefill_seconds"])
+
+
+@torch.inference_mode()
+@pytest.mark.parametrize("spec", [False, True])
+def test_generate_batch_prefill_long_prompt(models, spec, monkeypatch):
+    monkeypatch.setattr(batch, "PREFILL_LENGTH", 4)
+    model, config, draft = models
+    prompts = _prompts()
+    expected = _plain_outputs(model, prompts, 8, set())
+    target = BatchTarget(model, config.target_layer_ids, 3, 64)
+    single_target = DFlashTarget(model, config.target_layer_ids, 64, block_size=VERIFY_BLOCK_SIZE)
+    batch_draft = BatchDraft(draft, 3) if spec else None
+    outputs, stats = generate_batch(
+        target, single_target, prompts, 8, set(),
+        draft=batch_draft, single_draft=draft if spec else None, batch_prefill=True,
+    )
+    assert outputs == expected
+    assert max(len(prompt) for prompt in prompts) > 4
+    assert stats["prefill_groups"] >= 1
+
+
+@torch.inference_mode()
+@pytest.mark.parametrize("slots", [1, 3])
+@pytest.mark.parametrize("spec", [False, True])
+def test_generate_batch_prefill_arrivals_match_plain(models, slots, spec):
+    model, config, draft = models
+    prompts = _prompts()
+    expected = _plain_outputs(model, prompts, 8, set())
+    arrivals = [0.0, 0.0, 0.02, 0.03, 0.05]
+    target = BatchTarget(model, config.target_layer_ids, slots, 64)
+    single_target = DFlashTarget(model, config.target_layer_ids, 64, block_size=VERIFY_BLOCK_SIZE)
+    batch_draft = BatchDraft(draft, slots) if spec else None
+    outputs, stats = generate_batch(
+        target, single_target, prompts, 8, set(),
+        draft=batch_draft, single_draft=draft if spec else None, arrivals=arrivals,
+        batch_prefill=True,
+    )
+    assert outputs == expected
+    starts = [row["start_seconds"] for row in stats["prompts"]]
+    assert starts == sorted(starts)
+    for arrival, row in zip(arrivals, stats["prompts"]):
+        assert arrival <= row["start_seconds"] <= row["first_token_seconds"] <= row["finish_seconds"]
+

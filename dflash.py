@@ -131,16 +131,20 @@ class DFlashDraft(nn.Module):
         return self._cos.index_select(2, positions), self._sin.index_select(2, positions)
 
     def prefill(self, features):
+        self.length = 0
+        self.append(features)
+
+    def append(self, features):
         n = features.shape[0]
-        if n > self.max_len:
+        if self.length + n > self.max_len:
             raise ValueError("DFlash draft cache capacity exceeded")
         if n:
-            positions = self._positions[:n]
+            positions = self._positions[self.length:self.length + n]
             rope = self._rope(positions)
             context = self.hidden_norm(self.fc(features))
             for layer in self.layers:
                 layer.self_attn.cache_context(context, positions, rope)
-        self.length = n
+            self.length += n
 
     def forward(self, seed, features, context_positions, block_positions):
         embed, lm_head = self._io
@@ -224,12 +228,13 @@ class DFlashTarget(StaticHFModel):
         self.length = end
         return result
 
-    def verify(self, ids):
+    def verify(self, ids, block_size=None):
         n = ids.numel()
-        cache_end = self.length + self.block_size
-        if not 1 <= n <= self.block_size or cache_end > self.max_len:
+        size = self.block_size if block_size is None else block_size
+        cache_end = self.length + size
+        if not 1 <= n <= size or cache_end > self.max_len:
             raise ValueError("DFlash target cache capacity exceeded or invalid verification block")
-        args = (F.pad(ids, (0, self.block_size - n)), self._positions[self.length:cache_end])
+        args = (F.pad(ids, (0, size - n)), self._positions[self.length:cache_end])
         if self._verify_compiled is None:
             logits, features = self._with_features(*args)
             logits, features = logits[:n], features[:n]
