@@ -95,7 +95,7 @@ def _speedups(plain_runs, dspark_runs, copy_runs):
         copy_over_dspark_median=float(median(finite)) if finite else None,
         copy_over_dspark_min=float(min(finite)) if finite else None,
         copy_over_dspark_max=float(max(finite)) if finite else None,
-        prompts_slower=sum(c > d for c, d in zip(copy, dspark)),
+        prompts_slower=int(sum(c > d for c, d in zip(copy, dspark))),
         per_prompt=per_prompt,
     )
 

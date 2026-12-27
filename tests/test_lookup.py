@@ -1,3 +1,4 @@
+import json
 import random
 from pathlib import Path
 
@@ -242,8 +243,9 @@ def test_report_lookup_hand_numbers(tmp_path):
                 [stats(0.8, 0.1, 4), stats(0.4, 0.1, 2)]),
         ],
     )
-    (folder / "edits.json").write_text(__import__("json").dumps(payload))
+    (folder / "edits.json").write_text(json.dumps(payload))
     summary = report_lookup.summarize(folder)
+    json.dumps(summary)
     edits = summary["sets"]["edits"]
     # tokens 6; dspark decode seconds 0.6 mean; copy 0.4; plain 1.2
     assert edits["kinds"]["plain"]["decode_tok_s"] == pytest.approx(6 / 1.2)
