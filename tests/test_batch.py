@@ -127,6 +127,8 @@ def test_modal_batch_rejects_bad_args_before_remote(monkeypatch):
 
     monkeypatch.setattr(modal_batch.prepare_batch, "remote", boom)
     monkeypatch.setattr(modal_batch.run_batch_bf16, "starmap", boom)
+    monkeypatch.setattr(modal_batch.run_batch_bf16_a100, "starmap", boom)
+    monkeypatch.setattr(modal_batch.run_batch_bf16_h100, "starmap", boom)
     monkeypatch.setattr(modal_batch.run_batch_int4, "starmap", boom)
     with pytest.raises(ValueError, match="precision"):
         modal_batch.main(precision="fp8")
@@ -134,8 +136,26 @@ def test_modal_batch_rejects_bad_args_before_remote(monkeypatch):
         modal_batch.main(batches="2")
     with pytest.raises(ValueError, match="batches"):
         modal_batch.main(precision="int4-g32", batches="1,3")
-    modal_batch._validate("bf16", "1,4,8,16")
+    with pytest.raises(ValueError, match="gpu"):
+        modal_batch.main(gpu="T4")
+    with pytest.raises(ValueError, match="L4"):
+        modal_batch.main(precision="int4-g32", gpu="A100")
+    with pytest.raises(ValueError, match="requests"):
+        modal_batch.main(requests=47)
+    with pytest.raises(ValueError, match="requests"):
+        modal_batch.main(small=True, requests=96)
+    modal_batch._validate("bf16", "1,4,8,16,32,64")
     modal_batch._validate("int4-g32", "16")
+    modal_batch._validate("bf16", "64", gpu="H100", requests=96)
+
+
+def test_cycle_prompts_in_order():
+    prompts = list(range(48))
+    assert modal_batch._cycle_prompts(prompts, 48) == prompts
+    cycled = modal_batch._cycle_prompts(prompts, 50)
+    assert cycled[:48] == prompts
+    assert cycled[48:] == [0, 1]
+    assert modal_batch._cycle_prompts(prompts, 96) == prompts + prompts
 
 
 def test_project_hand_checked():

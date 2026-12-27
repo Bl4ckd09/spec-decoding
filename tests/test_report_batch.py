@@ -17,6 +17,7 @@ def _run(kind, tokens, total, decode, rounds, row_rounds, finish):
 def test_report_hand_checked():
     record = dict(
         batch=2, n_differ=1, max_logit_gap=0.25, spec_runs_equal=True, peak_memory_bytes=10,
+        n_prompts=1,
         runs=[
             _run("plain", 10, 2.0, 1.0, 5, 10, 1.5),
             _run("spec", 10, 1.0, 0.5, 2, 4, 0.8),
@@ -38,11 +39,36 @@ def test_report_hand_checked():
     assert got["spec"]["decode_ms_per_round"] == pytest.approx(250.0)
     assert got["n_differ"] == 1
     assert got["max_logit_gap"] == 0.25
+    assert "overhead_ms_per_round" not in got["plain"]
+    assert "dollars_per_million_tokens" not in got["spec"]
+
+
+def test_overhead_and_price_hand_checked():
+    record = dict(
+        batch=2, n_differ=1, max_logit_gap=0.25, spec_runs_equal=True, peak_memory_bytes=10,
+        n_prompts=48, requests=96, gpu="A100",
+        step_ms=dict(plain=10.0, check=20.0, draft=5.0),
+        runs=[
+            _run("plain", 10, 2.0, 1.0, 5, 10, 1.5),
+            _run("spec", 10, 1.0, 0.5, 2, 4, 0.8),
+            _run("spec", 10, 1.0, 0.5, 2, 4, 0.8),
+            _run("plain", 10, 2.0, 1.0, 5, 10, 1.5),
+        ],
+    )
+    got = summarize_record(record, price=3.6)
+    # plain 200 - 10; spec 250 - (20 + 5)
+    assert got["plain"]["overhead_ms_per_round"] == pytest.approx(190.0)
+    assert got["spec"]["overhead_ms_per_round"] == pytest.approx(225.0)
+    # 3.6 $/h, 5 tok/s plain and 10 tok/s spec
+    assert got["plain"]["dollars_per_million_tokens"] == pytest.approx(200.0)
+    assert got["spec"]["dollars_per_million_tokens"] == pytest.approx(100.0)
+    assert got["requests"] == 96
 
 
 def test_missing_run_raises(tmp_path):
     record = dict(
         batch=1, n_differ=0, max_logit_gap=None, spec_runs_equal=True, peak_memory_bytes=1,
+        n_prompts=1,
         runs=[
             _run("plain", 4, 1.0, 0.5, 2, 2, 0.4),
             _run("spec", 4, 1.0, 0.5, 1, 1, 0.3),
@@ -57,6 +83,7 @@ def test_missing_run_raises(tmp_path):
 def _full_record(batch=1, precision=None):
     record = dict(
         batch=batch, n_differ=0, max_logit_gap=None, spec_runs_equal=True, peak_memory_bytes=1,
+        n_prompts=1,
         runs=[
             _run("plain", 10, 2.0, 1.0, 5, 10, 1.5),
             _run("spec", 10, 1.0, 0.5, 2, 4, 0.8),
@@ -76,6 +103,13 @@ def test_missing_precision_defaults_to_bf16(tmp_path):
     assert report_batch._folder_precision([_full_record()]) == "bf16"
 
 
+def test_missing_gpu_defaults_to_l4(tmp_path):
+    (tmp_path / "b1.json").write_text(json.dumps(_full_record()))
+    rows = summarize(tmp_path)
+    assert rows[0]["requests"] == 1
+    assert report_batch._folder_gpu([_full_record()]) == "L4"
+
+
 def test_mixed_precision_raises(tmp_path):
     (tmp_path / "b1.json").write_text(json.dumps(_full_record(precision="bf16")))
     (tmp_path / "b4.json").write_text(json.dumps(_full_record(batch=4, precision="int4-g32")))
@@ -83,13 +117,31 @@ def test_mixed_precision_raises(tmp_path):
         summarize(tmp_path)
 
 
+def test_mixed_gpu_raises(tmp_path):
+    left = _full_record()
+    right = _full_record(batch=4)
+    left["gpu"] = "L4"
+    right["gpu"] = "H100"
+    (tmp_path / "b1.json").write_text(json.dumps(left))
+    (tmp_path / "b4.json").write_text(json.dumps(right))
+    with pytest.raises(ValueError, match="mixed"):
+        summarize(tmp_path)
+
+
 def test_summary_file_names_and_out(tmp_path, monkeypatch, capsys):
     bf16 = tmp_path / "bf16"
     int4 = tmp_path / "int4"
+    a100 = tmp_path / "a100"
     bf16.mkdir()
     int4.mkdir()
+    a100.mkdir()
     (bf16 / "b1.json").write_text(json.dumps(_full_record()))
     (int4 / "b1.json").write_text(json.dumps(_full_record(precision="int4-g32")))
+    a100_record = _full_record()
+    a100_record["gpu"] = "A100"
+    a100_record["requests"] = 96
+    a100_record["step_ms"] = dict(plain=10.0, check=20.0, draft=5.0)
+    (a100 / "b1.json").write_text(json.dumps(a100_record))
     output = tmp_path / "out"
     monkeypatch.setattr(report_batch, "RESULTS", output)
 
@@ -105,6 +157,21 @@ def test_summary_file_names_and_out(tmp_path, monkeypatch, capsys):
     report_batch.main()
     assert (output / "batch_int4-g32_summary.json").is_file()
     assert (output / "batch_summary.json").read_text() == bf16_saved
+
+    monkeypatch.setattr(sys, "argv", ["report_batch.py", str(a100), "--price", "3.6"])
+    report_batch.main()
+    assert (output / "batch_bf16_A100_summary.json").is_file()
+    a100_saved = json.loads((output / "batch_bf16_A100_summary.json").read_text())
+    assert a100_saved[0]["spec"]["overhead_ms_per_round"] == pytest.approx(225.0)
+    assert a100_saved[0]["spec"]["dollars_per_million_tokens"] == pytest.approx(100.0)
+    assert a100_saved[0]["requests"] == 96
+    printed = capsys.readouterr().out
+    assert "overhead=225.00" in printed
+    assert "$/Mtok=100.0000" in printed
+
+    monkeypatch.setattr(sys, "argv", ["report_batch.py", str(bf16), "--price", "0"])
+    with pytest.raises(SystemExit):
+        report_batch.main()
 
     monkeypatch.setattr(sys, "argv", ["report_batch.py", str(bf16), "--out", "batch_bf16_alt.json"])
     report_batch.main()
