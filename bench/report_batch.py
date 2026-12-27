@@ -41,35 +41,68 @@ def summarize_record(record):
         tokens_per = []
         active = []
         finish = []
+        ms_per_round = []
         for run in runs:
             stats = run["stats"]
             row_rounds = stats["row_rounds"]
+            rounds = stats["rounds"]
+            if rounds <= 0:
+                raise ValueError("invalid rounds")
             tokens_per.append(_tokens(run) / row_rounds if row_rounds else 0.0)
-            active.append(row_rounds / stats["rounds"] if stats["rounds"] else 0.0)
+            active.append(row_rounds / rounds)
             finish.append(sum(row["finish_seconds"] for row in stats["prompts"]) / len(stats["prompts"]))
+            ms_per_round.append(1000 * stats["decode_seconds"] / rounds)
         summary[kind] = dict(
             total_tok_s=_mean_pair(total),
             decode_tok_s=_mean_pair(decode),
             tokens_per_round_per_row=sum(tokens_per) / 2,
             mean_active_rows=sum(active) / 2,
             mean_finish_seconds=sum(finish) / 2,
+            decode_ms_per_round=sum(ms_per_round) / 2,
         )
     summary["ratio_total"] = summary["spec"]["total_tok_s"][0] / summary["plain"]["total_tok_s"][0]
     summary["ratio_decode"] = summary["spec"]["decode_tok_s"][0] / summary["plain"]["decode_tok_s"][0]
     return summary
 
 
-def summarize(folder):
+def _precision(record):
+    return record.get("precision", "bf16")
+
+
+def _folder_precision(records):
+    values = {_precision(record) for record in records}
+    if len(values) != 1:
+        raise ValueError(f"mixed precisions: {sorted(values)}")
+    return values.pop()
+
+
+def _summary_name(precision, out=None):
+    if out is not None:
+        if not out or "/" in out or "\\" in out or Path(out).name != out:
+            raise ValueError(f"out must be a file name, got {out!r}")
+        return out
+    if precision == "bf16":
+        return "batch_summary.json"
+    return f"batch_{precision}_summary.json"
+
+
+def _records(folder):
     folder = Path(folder)
     files = sorted(folder.glob("b*.json"), key=lambda path: int(path.stem[1:]))
     if not files:
         raise ValueError(f"No batch result files in {folder}")
-    return [summarize_record(json.loads(path.read_text())) for path in files]
+    return [json.loads(path.read_text()) for path in files]
+
+
+def summarize(folder):
+    records = _records(folder)
+    _folder_precision(records)
+    return [summarize_record(record) for record in records]
 
 
 def _show(rows):
     print(f"{'B':>3} {'kind':<5} {'total tok/s':>22} {'decode tok/s':>22} "
-          f"{'tok/rnd':>8} {'active':>7} {'finish':>8}")
+          f"{'tok/rnd':>8} {'active':>7} {'finish':>8} {'ms/rnd':>8}")
     for row in rows:
         for kind in KINDS:
             item = row[kind]
@@ -78,7 +111,7 @@ def _show(rows):
             print(f"{row['batch']:3d} {kind:<5} {total_mean:8.2f} ({total[0]:.2f}, {total[1]:.2f}) "
                   f"{decode_mean:8.2f} ({decode[0]:.2f}, {decode[1]:.2f}) "
                   f"{item['tokens_per_round_per_row']:8.3f} {item['mean_active_rows']:7.2f} "
-                  f"{item['mean_finish_seconds']:8.3f}")
+                  f"{item['mean_finish_seconds']:8.3f} {item['decode_ms_per_round']:8.2f}")
         print(f"{row['batch']:3d} ratio total={row['ratio_total']:.3f} decode={row['ratio_decode']:.3f} "
               f"differ={row['n_differ']} max_gap={row['max_logit_gap']}")
 
@@ -86,13 +119,17 @@ def _show(rows):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("folder", type=Path)
+    parser.add_argument("--out")
     args = parser.parse_args()
     try:
-        rows = summarize(args.folder)
+        records = _records(args.folder)
+        precision = _folder_precision(records)
+        rows = [summarize_record(record) for record in records]
+        name = _summary_name(precision, args.out)
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, f"{error}\n")
     RESULTS.mkdir(exist_ok=True)
-    out = RESULTS / "batch_summary.json"
+    out = RESULTS / name
     out.write_text(json.dumps(rows, indent=2) + "\n")
     _show(rows)
 

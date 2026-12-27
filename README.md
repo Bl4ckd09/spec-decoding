@@ -8,7 +8,7 @@ Speculative decoder (`specdec.py`, Algorithm 1 of arXiv 2211.17192), compared wi
 
 Faster tokens did not mean faster answers. On 300 coding problems with normal prompts, the 4-bit target took about as long per answer as bf16, because it writes more. Asking for only the code cut the bf16 time by about half with no drop in problems passed. See [whole-answer time](#whole-answer-time).
 
-**With 8 requests at once the decoder reaches 180 tok/s in total**, 2.2x plain decoding with the same batching. See [several requests at once](#several-requests-at-once).
+**With 16 requests at once the bf16 decoder reaches 244 tok/s in total**, 2.1x plain decoding with the same batching. The 4-bit target is faster for one request, but with 8 or more it falls behind bf16 and speculation stops helping. See [several requests at once](#several-requests-at-once).
 
 This page used to lead with 3.1x, from one run on 16 prompts. Those 16 gave the same speed again, but 32 new prompts were slower (42.2 tok/s). Tables below use the first 16 unless they say 48. On the first 16, llama.cpp with the same draft weights is slightly faster than this decoder, at 48.5 against 46.5 tok/s.
 
@@ -46,16 +46,31 @@ DSpark at K=7 and temperature 0, 48 prompts (24 code, 24 chat), 128 new tokens, 
 |---|---|---|---|---|---|
 | 1 | 15.3 tok/s | 41.5 tok/s | 2.72x | 42.6 tok/s | 1.0 |
 | 4 | 50.1 tok/s | 127.8 tok/s | 2.55x | 139.6 tok/s | 3.9 |
-| 8 | 81.0 tok/s | **180.4 tok/s** | **2.23x** | 204.8 tok/s | 7.0 |
+| 8 | 81.0 tok/s | 180.4 tok/s | 2.23x | 204.8 tok/s | 7.0 |
+| 16 | 113.9 tok/s | **244.3 tok/s** | **2.15x** | 291.0 tok/s | 13.7 |
 
 - Total speed includes reading the prompts. Compiling at startup is left out. Plain decoding is compiled and uses the same queue.
 - With 8 requests, checking 8 tokens for each takes 102 ms and one plain step takes 92 ms, so checking extra tokens stays cheap (`bench/probe_batch.py`).
 - From those step times I projected 2.7x at 8 requests. The rounds ran as fast as projected. The rest was lost to prompts, which are read one at a time while the other requests wait, and to slots that stay empty at the end of the queue.
-- Each setting ran twice in one container. Speeds matched within 0.2% and the tokens were the same.
+- Each setting ran twice in one container. In bf16 the speeds matched within 0.2%, and the tokens were the same.
 - With one request, all 48 outputs equal those of the single-request decoder.
 - Between 21 and 25 of 48 DSpark outputs differ from plain decoding at the same batch size. At each first difference the top two logits were at most 0.25 apart, which fits bf16 rounding. On tiny float32 models the outputs are equal.
-- Peak GPU memory was 19.5 GB with 8 requests.
+- Peak GPU memory was 19.5 GB with 8 requests and 20.2 GB with 16.
 - `bench/modal_batch.py` runs this and `bench/report_batch.py` makes the table.
+
+### With the 4-bit target
+
+| Requests at once | Plain, total | DSpark, total | Speedup | Time per DSpark round, 4-bit | Same, bf16 |
+|---|---|---|---|---|---|
+| 1 | 25.9 tok/s | **69.1 tok/s** | **2.67x** | 49 ms | 86 ms |
+| 8 | 128.3 tok/s | 134.7 tok/s | 1.05x | 178 ms | 126 ms |
+| 16 | 138.4 tok/s | 134.8 tok/s | 0.97x | 336 ms | 172 ms |
+
+- In 4-bit the time per round grows almost in line with the number of tokens checked, so checking extra tokens is no longer cheap. The torchao 4-bit kernel is the likely cause. I have not profiled it.
+- Plain 4-bit decoding is still faster than plain bf16 at every size here.
+- On this GPU I would use bf16 with DSpark for several requests, and 4-bit for one request or when bf16 does not fit.
+- The two runs of each setting gave the same tokens, and speeds within 3%. Peak GPU memory was 10.7 GB with 16 requests.
+- I only tried K=7. A shorter draft could do better in 4-bit.
 
 ## 4-bit target
 
@@ -249,7 +264,7 @@ The compiled version removes most of these launches.
 
 ## Limits
 
-One GPU type. Everything outside [several requests at once](#several-requests-at-once) handles one request at a time, except the maths and code quality tests, which use plain batched generation. The batched decoder is greedy only and was measured in bf16 with a full queue, not with requests arriving over time. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was measured on maths and Python problems, one run each. Whole-answer time is one run per target on short Python problems. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
+One GPU type. Everything outside [several requests at once](#several-requests-at-once) handles one request at a time, except the maths and code quality tests, which use plain batched generation. The batched decoder is greedy only and was measured with a full queue, not with requests arriving over time. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was measured on maths and Python problems, one run each. Whole-answer time is one run per target on short Python problems. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
 
 ## Files
 
@@ -291,6 +306,7 @@ Run these from the repo root.
     uv run python bench/report_answer_time.py results/<answers run folder>
     uv run modal run bench/probe_batch.py
     uv run modal run bench/modal_batch.py         # about 24 min on 3 GPUs
+    uv run modal run bench/modal_batch.py --precision int4-g32 --batches 1,8,16
     uv run python bench/report_batch.py results/<batch run folder>
 
 ## Licence
