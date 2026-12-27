@@ -226,6 +226,60 @@ def test_generate_batch_rejects_bad_input(models):
         generate_batch(target, single_target, [[1, 2, 3]], 4, (), draft=batch_draft)
     with pytest.raises(ValueError):
         generate_batch(target, single_target, [[1, 2, 3]], 4, (), single_draft=draft)
+    with pytest.raises(ValueError):
+        generate_batch(target, single_target, [[1, 2, 3]], 4, (), arrivals=[0.0, 0.1])
+    with pytest.raises(ValueError):
+        generate_batch(target, single_target, [[1, 2, 3]], 4, (), arrivals=[-0.1])
+    with pytest.raises(ValueError):
+        generate_batch(target, single_target, [[1, 2, 3], [4, 5, 6]], 4, (), arrivals=[0.2, 0.1])
+
+
+@torch.inference_mode()
+@pytest.mark.parametrize("slots", [1, 3])
+@pytest.mark.parametrize("spec", [False, True])
+def test_generate_batch_arrivals_match_plain(models, slots, spec):
+    model, config, draft = models
+    prompts = _prompts()
+    expected = _plain_outputs(model, prompts, 8, set())
+    arrivals = [0.0, 0.0, 0.02, 0.03, 0.05]
+    target = BatchTarget(model, config.target_layer_ids, slots, 64)
+    single_target = DFlashTarget(model, config.target_layer_ids, 64, block_size=VERIFY_BLOCK_SIZE)
+    batch_draft = BatchDraft(draft, slots) if spec else None
+    outputs, stats = generate_batch(
+        target, single_target, prompts, 8, set(),
+        draft=batch_draft, single_draft=draft if spec else None, arrivals=arrivals,
+    )
+    assert outputs == expected
+    assert stats["decode_seconds"] == pytest.approx(
+        stats["total_seconds"] - stats["prefill_seconds"] - stats["idle_seconds"])
+    starts = []
+    for arrival, row in zip(arrivals, stats["prompts"]):
+        assert row["arrival_seconds"] == arrival
+        assert arrival <= row["start_seconds"] <= row["first_token_seconds"] <= row["finish_seconds"]
+        starts.append(row["start_seconds"])
+    assert starts == sorted(starts)
+
+
+@torch.inference_mode()
+@pytest.mark.parametrize("spec", [False, True])
+def test_generate_batch_arrivals_gap_empties_slots(models, spec):
+    model, config, draft = models
+    prompts = _prompts()[:3]
+    expected = _plain_outputs(model, prompts, 1, set())
+    arrivals = [0.0, 0.0, 0.04]
+    target = BatchTarget(model, config.target_layer_ids, 1, 64)
+    single_target = DFlashTarget(model, config.target_layer_ids, 64, block_size=VERIFY_BLOCK_SIZE)
+    batch_draft = BatchDraft(draft, 1) if spec else None
+    outputs, stats = generate_batch(
+        target, single_target, prompts, 1, set(),
+        draft=batch_draft, single_draft=draft if spec else None, arrivals=arrivals,
+    )
+    assert outputs == expected
+    assert stats["idle_seconds"] > 0
+    assert stats["prompts"][2]["start_seconds"] >= arrivals[2]
+    for arrival, row in zip(arrivals, stats["prompts"]):
+        assert arrival <= row["start_seconds"] <= row["first_token_seconds"] <= row["finish_seconds"]
+        assert row["max_gap_seconds"] == 0
 
 
 @torch.inference_mode()
