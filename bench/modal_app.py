@@ -14,6 +14,8 @@ import modal
 
 
 ROOT = Path(__file__).resolve().parent
+if ROOT.name == "bench":
+    ROOT = ROOT.parent
 DATA = Path("/data")
 PROMPTS = "/opt/prompts.json"
 TARGET = "Qwen3-8B"
@@ -47,7 +49,7 @@ cpu_base_image = (
                   f"https://github.com/ggml-org/llama.cpp.git {LLAMA_REVISION}",
                   "git -C /opt/llama checkout --detach FETCH_HEAD")
 )
-cpu_image = cpu_base_image.add_local_file(ROOT / "prompts.json", PROMPTS)
+cpu_image = cpu_base_image.add_local_file(ROOT / "bench" / "prompts.json", PROMPTS)
 hf_image = (
     base.pip_install("torch==2.7.1", "accelerate==1.8.1", *HF_PINS)
     .add_local_python_source("specdec")

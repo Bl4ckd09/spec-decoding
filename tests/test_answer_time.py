@@ -188,5 +188,6 @@ def test_report_answer_time_cli_and_no_torch_import(tmp_path, monkeypatch, capsy
     proc = subprocess.run(
         [sys.executable, "-c", "import sys, report_answer_time; assert 'torch' not in sys.modules"],
         check=False,
+        cwd="bench",
     )
     assert proc.returncode == 0

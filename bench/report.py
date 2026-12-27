@@ -5,7 +5,7 @@ from collections import defaultdict
 from pathlib import Path
 
 
-RESULTS = Path(__file__).resolve().parent / "results"
+RESULTS = Path(__file__).resolve().parent.parent / "results"
 
 
 def _read(folder):

@@ -36,7 +36,7 @@ DSpark at K=7 and temperature 0, 48 prompts (24 code, 24 chat), 128 new tokens, 
 - Brackets are 95% bootstrap intervals over prompts.
 - The three DSpark runs reached 43.4 to 43.6 tok/s and gave the same tokens each time. Almost all of the spread is between prompts.
 - Per prompt, the gain over compiled plain decoding runs from 1.8x to 4.4x in the first run.
-- `modal_repeat.py` runs this and `report_repeat.py` makes the table.
+- `bench/modal_repeat.py` runs this and `bench/report_repeat.py` makes the table.
 
 ## Several requests at once
 
@@ -49,13 +49,13 @@ DSpark at K=7 and temperature 0, 48 prompts (24 code, 24 chat), 128 new tokens, 
 | 8 | 81.0 tok/s | **180.4 tok/s** | **2.23x** | 204.8 tok/s | 7.0 |
 
 - Total speed includes reading the prompts. Compiling at startup is left out. Plain decoding is compiled and uses the same queue.
-- With 8 requests, checking 8 tokens for each takes 102 ms and one plain step takes 92 ms, so checking extra tokens stays cheap (`probe_batch.py`).
+- With 8 requests, checking 8 tokens for each takes 102 ms and one plain step takes 92 ms, so checking extra tokens stays cheap (`bench/probe_batch.py`).
 - From those step times I projected 2.7x at 8 requests. The rounds ran as fast as projected. The rest was lost to prompts, which are read one at a time while the other requests wait, and to slots that stay empty at the end of the queue.
 - Each setting ran twice in one container. Speeds matched within 0.2% and the tokens were the same.
 - With one request, all 48 outputs equal those of the single-request decoder.
 - Between 21 and 25 of 48 DSpark outputs differ from plain decoding at the same batch size. At each first difference the top two logits were at most 0.25 apart, which fits bf16 rounding. On tiny float32 models the outputs are equal.
 - Peak GPU memory was 19.5 GB with 8 requests.
-- `modal_batch.py` runs this and `report_batch.py` makes the table.
+- `bench/modal_batch.py` runs this and `bench/report_batch.py` makes the table.
 
 ## 4-bit target
 
@@ -67,7 +67,7 @@ DSpark at K=7 and temperature 0, 48 prompts (24 code, 24 chat), 128 new tokens, 
 | Code | 28.4 tok/s | 90.2 tok/s | 3.17x (2.98 to 3.38) | 47% |
 | Chat | 28.4 tok/s | 66.4 tok/s | 2.35x (2.22 to 2.47) | 31% |
 
-`probe_int4.py` times one check of 8 tokens and compares next-token choices with bf16 over 1,024 positions:
+`bench/probe_int4.py` times one check of 8 tokens and compares next-token choices with bf16 over 1,024 positions:
 
 | Target | Time per check | Same next token as bf16 | Weights |
 |---|---|---|---|
@@ -98,7 +98,7 @@ Both targets answered the full GSM8K test set with greedy plain decoding, measur
 - I measured the targets without a draft, because speculative decoding is built to keep the target's output.
 - Answers ran in batches on an A10 with thinking mode off. One 4-bit answer was still cut off at 1,536 tokens and counts as wrong.
 - GSM8K is school maths. Code is tested below. Chat quality is not tested.
-- `modal_quality.py` runs this and `report_quality.py` scores the saved answers.
+- `bench/modal_quality.py` runs this and `bench/report_quality.py` scores the saved answers.
 
 ### Code quality
 
@@ -115,7 +115,7 @@ Both targets wrote Python for HumanEval and sanitized MBPP with greedy plain dec
 - All 591 reference solutions pass the same scorer. In a separate check I removed the test lines that the models added after their own functions, and the difference was -2.0 points.
 - MBPP prompts include the tests, so the model sees them.
 - The generated code runs in Modal containers with no network access.
-- `modal_code_quality.py` runs this and `report_code_quality.py` makes the table.
+- `bench/modal_code_quality.py` runs this and `bench/report_code_quality.py` makes the table.
 
 ### Whole-answer time
 
@@ -135,7 +135,7 @@ This test times each answer from the prompt to the end token, on 300 of the Pyth
 - Times include reading the prompt, which is not compiled. Compiling at startup is left out. Speed is decode only.
 - I left out one MBPP problem because its prompt is too long for the 1,536-token cache. Seven answers with normal prompts, six of them 4-bit, were cut off at 1,024 tokens.
 - Each target ran once.
-- `modal_answer_time.py` runs this and `report_answer_time.py` makes the table.
+- `bench/modal_answer_time.py` runs this and `bench/report_answer_time.py` makes the table.
 
 ## DSpark draft
 
@@ -153,7 +153,7 @@ The table in this section is one run on the first 16 prompts. `dspark.py` extend
 - One draft pass takes 18 ms and one target check 69 ms.
 - llama.cpp with the same weights gets 48.5 tok/s at K=7, with 45% accepted and 4.06 tokens per round. It ran in a separate container.
 - At K=7, 9 of 16 greedy outputs differ from compiled plain decoding. At each first difference the top two logits were at most 0.125 apart, which fits bf16 rounding.
-- On a tiny random model the draft picks the same tokens as the authors' code, with logits within 1e-7 (`parity_dspark.py`).
+- On a tiny random model the draft picks the same tokens as the authors' code, with logits within 1e-7 (`tests/parity_dspark.py`).
 - The confidence head in the checkpoint is loaded but not used.
 
 ## DFlash draft
@@ -172,7 +172,7 @@ The table in this section is one run on the first 16 prompts. `dspark.py` extend
 - The gain flattens after K=8, because long runs of accepted tokens are rare on these prompts.
 - llama.cpp with the same weights gets 36.5 tok/s at K=8 and 37.7 at K=15, with 25% and 15% accepted.
 - At K=15, 8 of 16 greedy outputs differ from compiled plain decoding. At each first difference the top two logits were at most 0.125 apart, which fits bf16 rounding.
-- On a tiny random model the draft logits match the authors' code within 1e-7 (`parity_dflash.py`).
+- On a tiny random model the draft logits match the authors' code within 1e-7 (`tests/parity_dflash.py`).
 
 ## Generic drafts at temperature 0, compiled
 
@@ -223,7 +223,7 @@ Baselines: ours 15.1 to 15.2 tok/s, llama.cpp 16.8 tok/s. Our results at tempera
 
 ## Why the first version was slow
 
-`profile_decoder.py` times one cached forward pass of one token on the L4 (median of 60):
+`bench/profile_decoder.py` times one cached forward pass of one token on the L4 (median of 60):
 
 | Model | Wall time | GPU busy | GPU idle |
 |---|---|---|---|
@@ -251,35 +251,47 @@ The compiled version removes most of these launches.
 
 One GPU type. Everything outside [several requests at once](#several-requests-at-once) handles one request at a time, except the maths and code quality tests, which use plain batched generation. The batched decoder is greedy only and was measured in bf16 with a full queue, not with requests arriving over time. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was measured on maths and Python problems, one run each. Whole-answer time is one run per target on short Python problems. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
 
+## Files
+
+| Path | What is in it |
+|---|---|
+| `specdec.py`, `dflash.py`, `dspark.py`, `batch.py`, `int4.py` | The decoder: the algorithm, the two trained drafts, batching and 4-bit |
+| `bench/` | Modal benchmarks, probes, report scripts and prompts |
+| `tests/` | Tests and parity checks against the authors' code |
+| `results/` | Raw results, summaries and charts |
+| `docs/briefs/` | The task briefs each part was built from |
+
 ## Run
 
+Run these from the repo root.
+
     uv run pytest -q
-    uv run modal run modal_app.py::smoke
-    uv run modal run modal_app.py::main     # about 51 min, about $1.20
-    uv run python report.py
-    uv run modal run profile_decoder.py     # about 5 min
-    uv run modal run modal_fast.py::main    # about 41 min
-    uv run python report_fast.py results/<fast run folder>
-    uv run modal run modal_dflash.py::main  # about 31 min
-    uv run python report_dflash.py results/<dflash run folder>
-    uv run modal run modal_dspark.py::main
-    uv run python report_dflash.py results/<dspark run folder>
-    uv run modal run probe_int4.py
-    uv run modal run modal_dspark.py::main --backend hf --target-bits 4
-    uv run modal run modal_repeat.py --precision bf16       # or int4-g32
-    uv run python report_repeat.py results/<repeat run folder>
-    uv run modal run modal_quality.py::main
-    uv run python report_quality.py results/<quality run folder>
-    uv run modal run modal_code_quality.py::check_reference
-    uv run modal run modal_code_quality.py::main
-    uv run modal run modal_code_quality.py::score --run-id <code run folder>
-    uv run python report_code_quality.py results/<code run folder>
-    uv run modal run modal_answer_time.py::main
-    uv run modal run modal_answer_time.py::score --run-id <answers run folder>
-    uv run python report_answer_time.py results/<answers run folder>
-    uv run modal run probe_batch.py
-    uv run modal run modal_batch.py         # about 24 min on 3 GPUs
-    uv run python report_batch.py results/<batch run folder>
+    uv run modal run bench/modal_app.py::smoke
+    uv run modal run bench/modal_app.py::main     # about 51 min, about $1.20
+    uv run python bench/report.py
+    uv run modal run bench/profile_decoder.py     # about 5 min
+    uv run modal run bench/modal_fast.py::main    # about 41 min
+    uv run python bench/report_fast.py results/<fast run folder>
+    uv run modal run bench/modal_dflash.py::main  # about 31 min
+    uv run python bench/report_dflash.py results/<dflash run folder>
+    uv run modal run bench/modal_dspark.py::main
+    uv run python bench/report_dflash.py results/<dspark run folder>
+    uv run modal run bench/probe_int4.py
+    uv run modal run bench/modal_dspark.py::main --backend hf --target-bits 4
+    uv run modal run bench/modal_repeat.py --precision bf16       # or int4-g32
+    uv run python bench/report_repeat.py results/<repeat run folder>
+    uv run modal run bench/modal_quality.py::main
+    uv run python bench/report_quality.py results/<quality run folder>
+    uv run modal run bench/modal_code_quality.py::check_reference
+    uv run modal run bench/modal_code_quality.py::main
+    uv run modal run bench/modal_code_quality.py::score --run-id <code run folder>
+    uv run python bench/report_code_quality.py results/<code run folder>
+    uv run modal run bench/modal_answer_time.py::main
+    uv run modal run bench/modal_answer_time.py::score --run-id <answers run folder>
+    uv run python bench/report_answer_time.py results/<answers run folder>
+    uv run modal run bench/probe_batch.py
+    uv run modal run bench/modal_batch.py         # about 24 min on 3 GPUs
+    uv run python bench/report_batch.py results/<batch run folder>
 
 ## Licence
 

@@ -27,7 +27,7 @@ VERIFY_BLOCK_SIZE = 8
 
 cpu = (
     dspark_cpu
-    .add_local_file(ROOT / "prompts48.json", PROMPTS48)
+    .add_local_file(ROOT / "bench" / "prompts48.json", PROMPTS48)
     .add_local_python_source("modal_dspark")
 )
 bf16_image = dspark_image.add_local_python_source("modal_dspark")

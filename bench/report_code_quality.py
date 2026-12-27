@@ -7,7 +7,7 @@ import numpy as np
 from report_quality import mcnemar_exact_pvalue, paired_bootstrap_diff_ci, wilson_ci
 
 
-RESULTS = Path(__file__).resolve().parent / "results"
+RESULTS = Path(__file__).resolve().parent.parent / "results"
 DATASETS = ("all", "humaneval", "mbpp")
 
 

@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 
-RESULTS = Path(__file__).resolve().parent / "results"
+RESULTS = Path(__file__).resolve().parent.parent / "results"
 BOOTSTRAP_RESAMPLES = 10_000
 BOOTSTRAP_SEED = 0
 WILSON_Z = 1.959963984540054

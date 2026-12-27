@@ -16,3 +16,7 @@ package = false
 constraint-dependencies = [
     "cbor2==5.7.1; sys_platform == 'darwin' and platform_machine == 'x86_64'",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "bench"]
+testpaths = ["tests"]

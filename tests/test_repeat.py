@@ -219,6 +219,7 @@ def test_report_repeat_cli_and_no_torch_import(tmp_path, monkeypatch, capsys):
     proc = subprocess.run(
         [sys.executable, "-c", "import sys, report_repeat; assert 'torch' not in sys.modules"],
         check=False,
+        cwd="bench",
     )
     assert proc.returncode == 0
 
@@ -249,7 +250,7 @@ def test_modal_repeat_helpers():
     with pytest.raises(ValueError, match="k"):
         modal_repeat._validate_args("bf16", 3, 8)
 
-    prompts48 = modal_repeat._load_prompts48(24, modal_repeat.ROOT / "prompts48.json")
+    prompts48 = modal_repeat._load_prompts48(24, modal_repeat.ROOT / "bench" / "prompts48.json")
     assert len(prompts48) == 48
     assert sum(kind == "code" for _, kind, _ in prompts48) == 24
     assert sum(kind == "chat" for _, kind, _ in prompts48) == 24
