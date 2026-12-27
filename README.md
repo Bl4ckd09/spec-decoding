@@ -6,6 +6,8 @@ Speculative decoder (`specdec.py`, Algorithm 1 of arXiv 2211.17192), compared wi
 
 **With a 4-bit target the same setup reaches 76.6 tok/s**, 2.70x compiled 4-bit plain decoding. The 4-bit model answers slightly worse. On 1,319 GSM8K maths questions it got 92.7% right, against 94.4% for bf16. On 591 Python problems it passed 78.5% against 80.7%, a gap that could be chance.
 
+Faster tokens did not mean faster answers. On 300 coding problems with normal prompts, the 4-bit target took about as long per answer as bf16, because it writes more. Asking for only the code cut the bf16 time by about half with no drop in problems passed. See [whole-answer time](#whole-answer-time).
+
 This page used to lead with 3.1x, from one run on 16 prompts. Those 16 gave the same speed again, but 32 new prompts were slower (42.2 tok/s). Tables below use the first 16 unless they say 48. On the first 16, llama.cpp with the same draft weights is slightly faster than this decoder, at 48.5 against 46.5 tok/s.
 
 | Version | Best speed | Against eager plain |
@@ -88,11 +90,31 @@ Both targets wrote Python for HumanEval and sanitized MBPP with greedy plain dec
 | MBPP, 427 | 335 (78.5%) | 328 (76.8%) | -1.6 (-4.7 to 1.4) |
 
 - The drop is about as large as on GSM8K, but with 591 problems it could be chance (exact McNemar p = 0.14). bf16 alone passed 39 problems and 4-bit alone passed 26.
-- The 4-bit target wrote longer answers, 272 tokens on average against 162. Most of the extra is explanation on MBPP. On short coding tasks that could cancel most of its speed gain. On GSM8K its answers were 2% longer.
+- The 4-bit target wrote longer answers, 272 tokens on average against 162. Most of the extra is explanation on MBPP. The next section shows what that does to the time per answer. On GSM8K its answers were 2% longer.
 - All 591 reference solutions pass the same scorer. In a separate check I removed the test lines that the models added after their own functions, and the difference was -2.0 points.
 - MBPP prompts include the tests, so the model sees them.
 - The generated code runs in Modal containers with no network access.
 - `modal_code_quality.py` runs this and `report_code_quality.py` makes the table.
+
+### Whole-answer time
+
+This test times each answer from the prompt to the end token, on 300 of the Python problems (83 HumanEval, 217 MBPP). Both targets use DSpark at K=7 on an L4, one answer at a time, measured 2026-12-27. The code-only prompt adds "Return only the code block, with no explanation."
+
+| Prompt | Target | Mean time | Mean length | Speed | Passed |
+|---|---|---|---|---|---|
+| Normal | bf16 | 2.63 s | 167 tokens | 66 tok/s | 241 (80.3%) |
+| Normal | 4-bit, groups of 32 | 2.77 s | 269 tokens | 107 tok/s | 237 (79.0%) |
+| Code only | bf16 | 1.26 s | 80 tokens | 70 tok/s | 242 (80.7%) |
+| Code only | 4-bit, groups of 32 | **0.99 s** | 83 tokens | 118 tok/s | 225 (75.0%) |
+
+- With normal prompts the 4-bit target took 1.05x the bf16 time (95% interval 0.98x to 1.14x). It was quicker on HumanEval (0.80x) and slower on MBPP (1.16x).
+- With code-only prompts it took 0.79x the bf16 time (0.76x to 0.82x), but passed 17 fewer problems (exact McNemar p = 0.002).
+- The code-only prompt cut the bf16 time to 0.48x (0.43x to 0.53x).
+- For short coding tasks I would use bf16 with the code-only prompt, if the GPU has room for it.
+- Times include reading the prompt, which is not compiled. Compiling at startup is left out. Speed is decode only.
+- I left out one MBPP problem because its prompt is too long for the 1,536-token cache. Seven answers with normal prompts, six of them 4-bit, were cut off at 1,024 tokens.
+- Each target ran once.
+- `modal_answer_time.py` runs this and `report_answer_time.py` makes the table.
 
 ## DSpark draft
 
@@ -206,7 +228,7 @@ The compiled version removes most of these launches.
 
 ## Limits
 
-One GPU type, batch size 1. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was measured on maths and Python problems, one run each. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
+One GPU type, batch size 1. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was measured on maths and Python problems, one run each. Whole-answer time is one run per target on short Python problems. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
 
 ## Run
 
@@ -231,6 +253,9 @@ One GPU type, batch size 1. Only DSpark at K=7 was repeated on 48 prompts, in bf
     uv run modal run modal_code_quality.py::main
     uv run modal run modal_code_quality.py::score --run-id <code run folder>
     uv run python report_code_quality.py results/<code run folder>
+    uv run modal run modal_answer_time.py::main
+    uv run modal run modal_answer_time.py::score --run-id <answers run folder>
+    uv run python report_answer_time.py results/<answers run folder>
 
 ## Licence
 
