@@ -6,7 +6,7 @@ from statistics import mean, median
 import numpy as np
 
 
-RESULTS = Path(__file__).resolve().parent / "results"
+RESULTS = Path(__file__).resolve().parent.parent / "results"
 PRECISIONS = ("bf16", "int4-g32")
 STYLES = ("normal", "code-only")
 DATASETS = ("all", "humaneval", "mbpp")

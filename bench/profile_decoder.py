@@ -12,7 +12,7 @@ from modal_app import DATA, DRAFTS, ROOT, TARGET, _hf_path, hf_image, volume
 
 app = modal.App("spec-decoding-profile")
 image = hf_image.add_local_python_source("modal_app").add_local_file(
-    ROOT / "prompts.json", "/root/prompts.json"
+    ROOT / "bench" / "prompts.json", "/root/prompts.json"
 )
 GPU_OPTIONS = dict(image=image, gpu="L4", volumes={str(DATA): volume}, retries=0, timeout=900)
 WARMUP = 5

@@ -205,5 +205,6 @@ def test_report_code_quality_has_no_torch_import():
         capture_output=True,
         text=True,
         check=False,
+        cwd="bench",
     )
     assert result.returncode == 0, result.stderr

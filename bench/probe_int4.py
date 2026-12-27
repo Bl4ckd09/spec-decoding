@@ -13,7 +13,7 @@ app = modal.App("spec-decoding-int4-probe")
 image = (
     base.pip_install("torch==2.7.1", "accelerate==1.8.1", *HF_PINS, "torchao==0.12.0")
     .add_local_python_source("modal_app", "modal_fast", "specdec", "dflash", "int4")
-    .add_local_file(ROOT / "prompts.json", PROMPTS)
+    .add_local_file(ROOT / "bench" / "prompts.json", PROMPTS)
 )
 DSPARK_CONFIG = (DATA / "hf" / "dspark_qwen3_8b_block7"
                  / "03326e5043815da1f81b109078b2889737c26017" / "config.json")

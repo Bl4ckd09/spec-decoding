@@ -5,3 +5,4 @@ results/
 omp.log
 omp.log
 *.log
+.modal-profile
