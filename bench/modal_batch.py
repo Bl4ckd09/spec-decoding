@@ -83,32 +83,25 @@ def _fill_rows(batch_target, batch_draft, single_target, single_draft, prompts, 
             torch.tensor(lengths, device=device), feat_width)
 
 
-def _run_batch(prompts, batch, small, precision, cache_vol, run_id):
+def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=None):
     os.environ["TORCHINDUCTOR_CACHE_DIR"] = CACHE
     os.environ["TORCHINDUCTOR_FX_GRAPH_CACHE"] = "1"
 
     import torch
 
-    from batch import BatchDraft, BatchTarget, generate_batch
+    from batch import BatchDraft, BatchTarget
     from dflash import DFlashTarget
     from dspark import VERIFY_BLOCK_SIZE, DSparkDraft
 
     limit = 32 if small else 128
-    expected = 4 if small else 48
+    if expected is None:
+        expected = 4 if small else 48
     _check_prompts(prompts, small, limit, VERIFY_BLOCK_SIZE, expected=expected)
     volume.reload()
     cache_vol.reload()
     model, layer_ids, sync = load_target(precision)
     eos = model.generation_config.eos_token_id
     eos = {eos} if isinstance(eos, int) else set(eos or ())
-    folder = DATA / "results" / run_id
-    folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"b{batch}.json"
-    record = dict(batch=batch, precision=precision, max_new=limit, n_prompts=len(prompts), runs=[])
-
-    def save():
-        path.write_text(json.dumps(record, indent=2) + "\n")
-        volume.commit()
 
     with torch.inference_mode():
         single_target = DFlashTarget(model, layer_ids, MAX_LEN, compile=False,
@@ -139,6 +132,32 @@ def _run_batch(prompts, batch, small, precision, cache_vol, run_id):
         for name, call in (("plain", run_plain), ("check", run_check), ("draft", run_draft)):
             _warm(f"B={batch} {name}", call, require_replay)
 
+    return dict(
+        torch=torch, model=model, sync=sync, eos=eos, limit=limit,
+        single_target=single_target, single_draft=single_draft,
+        batch_target=batch_target, batch_draft=batch_draft, check_graphs=check_graphs,
+    )
+
+
+def _run_batch(prompts, batch, small, precision, cache_vol, run_id):
+    loaded = load_and_warm_batch(prompts, batch, small, precision, cache_vol)
+    torch = loaded["torch"]
+    model, sync, eos, limit = loaded["model"], loaded["sync"], loaded["eos"], loaded["limit"]
+    single_target, single_draft = loaded["single_target"], loaded["single_draft"]
+    batch_target, batch_draft = loaded["batch_target"], loaded["batch_draft"]
+    check_graphs = loaded["check_graphs"]
+    from batch import generate_batch
+
+    folder = DATA / "results" / run_id
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"b{batch}.json"
+    record = dict(batch=batch, precision=precision, max_new=limit, n_prompts=len(prompts), runs=[])
+
+    def save():
+        path.write_text(json.dumps(record, indent=2) + "\n")
+        volume.commit()
+
+    with torch.inference_mode():
         torch.cuda.reset_peak_memory_stats()
         token_prompts = [ids for _, _, ids in prompts]
         order = (("plain", None, None), ("spec", batch_draft, single_draft),

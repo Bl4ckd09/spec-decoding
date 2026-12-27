@@ -1,4 +1,5 @@
-from time import perf_counter
+from math import isfinite
+from time import perf_counter, sleep
 
 import torch
 import torch.nn.functional as F
@@ -203,12 +204,35 @@ def _cut(tokens, room, eos_ids):
     return tokens, len(tokens) >= room
 
 
+def _check_arrivals(arrivals, n):
+    try:
+        values = list(arrivals)
+    except TypeError as error:
+        raise ValueError("arrivals must be a sequence of times") from error
+    if len(values) != n:
+        raise ValueError("arrivals must have one time per prompt")
+    checked = []
+    previous = None
+    for value in values:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError("arrivals must be nonnegative and not decreasing")
+        stamp = float(value)
+        if not isfinite(stamp) or stamp < 0 or (previous is not None and stamp < previous):
+            raise ValueError("arrivals must be nonnegative and not decreasing")
+        checked.append(stamp)
+        previous = stamp
+    return checked
+
+
 @torch.inference_mode()
-def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None, single_draft=None):
+def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None, single_draft=None,
+                   arrivals=None):
     if (draft is None) != (single_draft is None):
         raise ValueError("draft and single_draft must both be given or both omitted")
     if max_new < 0:
         raise ValueError("max_new must be nonnegative")
+    if arrivals is not None:
+        arrivals = _check_arrivals(arrivals, len(prompts))
     eos_ids = set(eos_ids)
     for prompt in prompts:
         if not prompt:
@@ -220,6 +244,13 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
                  rounds=0, row_rounds=0, drafted=0, accepted=0, prompts=[])
     outputs = [None] * len(prompts)
     finish = [None] * len(prompts)
+    track = arrivals is not None
+    started = [None] * len(prompts)
+    first_token = [None] * len(prompts)
+    max_gap = [0.0] * len(prompts)
+    last_token = [None] * len(prompts)
+    if track:
+        stats["idle_seconds"] = 0.0
     if not prompts or max_new == 0:
         stats["prompts"] = [dict(finish_seconds=0.0, tokens=0) for _ in prompts]
         return [[] for _ in prompts], stats
@@ -232,11 +263,32 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
     slots = [None] * batch
     start = _clock(device)
 
+    def elapsed():
+        return _clock(device) - start
+
+    def ready():
+        if not queue:
+            return False
+        if not track:
+            return True
+        return elapsed() >= arrivals[queue[0]]
+
+    def wait_for_arrival():
+        while queue and not any(slot is not None for slot in slots):
+            wait = arrivals[queue[0]] - elapsed()
+            if wait <= 0:
+                return
+            t0 = perf_counter()
+            sleep(wait)
+            stats["idle_seconds"] += perf_counter() - t0
+
     def refill(row):
-        while queue:
+        while ready():
             index = queue.pop(0)
             prompt = torch.tensor(prompts[index], device=device, dtype=torch.long)
             t0 = _clock(device)
+            if track:
+                started[index] = t0 - start
             single_target.crop(0)
             logits, features = single_target.prefill_with_features(prompt)
             if spec:
@@ -246,6 +298,8 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
                 draft.load_row(row)
             stats["prefill_seconds"] += _clock(device) - t0
             token = int(logits.argmax())
+            if track:
+                first_token[index] = last_token[index] = elapsed()
             done = token in eos_ids or max_new == 1
             state = dict(
                 index=index, tokens=[token], pending=token, length=len(prompt),
@@ -260,10 +314,20 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
             return
         slots[row] = None
 
+    def fill_free():
+        for row in range(batch):
+            if slots[row] is None:
+                refill(row)
+
+    wait_for_arrival() if track else None
     for row in range(batch):
         refill(row)
 
-    while any(slot is not None for slot in slots):
+    while any(slot is not None for slot in slots) or (track and queue):
+        if track and not any(slot is not None for slot in slots):
+            wait_for_arrival()
+            fill_free()
+            continue
         active = [slot is not None for slot in slots]
         stats["rounds"] += 1
         stats["row_rounds"] += sum(active)
@@ -304,6 +368,15 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
             packed = logits[:, 0].argmax(-1).tolist()
             checked = None
 
+        if track:
+            now = elapsed()
+            for slot in slots:
+                if slot is None:
+                    continue
+                index = slot["index"]
+                max_gap[index] = max(max_gap[index], now - last_token[index])
+                last_token[index] = now
+
         finished = []
         for row, slot in enumerate(slots):
             if slot is None:
@@ -328,9 +401,20 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
                 finished.append(row)
         for row in finished:
             refill(row)
+        if track:
+            fill_free()
 
     stats["total_seconds"] = _clock(device) - start
-    stats["decode_seconds"] = stats["total_seconds"] - stats["prefill_seconds"]
-    stats["prompts"] = [dict(finish_seconds=finish[i], tokens=len(outputs[i]))
-                        for i in range(len(prompts))]
+    idle = stats["idle_seconds"] if track else 0.0
+    stats["decode_seconds"] = stats["total_seconds"] - stats["prefill_seconds"] - idle
+    if track:
+        stats["prompts"] = [
+            dict(finish_seconds=finish[i], tokens=len(outputs[i]),
+                 arrival_seconds=arrivals[i], start_seconds=started[i],
+                 first_token_seconds=first_token[i], max_gap_seconds=max_gap[i])
+            for i in range(len(prompts))
+        ]
+    else:
+        stats["prompts"] = [dict(finish_seconds=finish[i], tokens=len(outputs[i]))
+                            for i in range(len(prompts))]
     return outputs, stats
