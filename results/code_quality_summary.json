@@ -1,45 +1,45 @@
 {
-  "run": "code-20261226T152917Z-dc591707",
+  "run": "code-20261227T153416Z-2d6eb60c",
   "splits": {
     "all": {
       "n_questions": 591,
       "precisions": {
         "bf16": {
           "n": 591,
-          "passed": 477,
-          "accuracy": 0.8071065989847716,
+          "passed": 476,
+          "accuracy": 0.805414551607445,
           "wilson_ci95": [
-            0.773353152678087,
-            0.8368934846690599
+            0.7715675479880157,
+            0.8353168489329761
           ],
-          "truncated": 0,
-          "timeouts": 2
+          "truncated": 1,
+          "timeouts": 1
         },
         "int4-g32": {
           "n": 591,
-          "passed": 464,
-          "accuracy": 0.7851099830795262,
+          "passed": 475,
+          "accuracy": 0.8037225042301185,
           "wilson_ci95": [
-            0.750209318728634,
-            0.8163281930784968
+            0.7697828591232799,
+            0.8337392973715568
           ],
-          "truncated": 2,
-          "timeouts": 0
+          "truncated": 9,
+          "timeouts": 1
         }
       },
       "paired": {
         "baseline": "bf16",
         "candidate": "int4-g32",
-        "both_right": 438,
-        "only_bf16_right": 39,
-        "only_4bit_right": 26,
-        "both_wrong": 88,
-        "diff_points": -2.1996615905245376,
+        "both_right": 443,
+        "only_bf16_right": 33,
+        "only_4bit_right": 32,
+        "both_wrong": 83,
+        "diff_points": -0.16920473773265332,
         "diff_ci95_points": [
-          -4.906937394247039,
-          0.5076142131979695
+          -2.8764805414551606,
+          2.5380710659898478
         ],
-        "mcnemar_exact_p": 0.13603239487789212
+        "mcnemar_exact_p": 1.0
       }
     },
     "humaneval": {
@@ -47,24 +47,24 @@
       "precisions": {
         "bf16": {
           "n": 164,
-          "passed": 142,
-          "accuracy": 0.8658536585365854,
+          "passed": 139,
+          "accuracy": 0.8475609756097561,
           "wilson_ci95": [
-            0.8052450282028014,
-            0.9097153924415198
+            0.7846483514233874,
+            0.8945640481887177
           ],
           "truncated": 0,
           "timeouts": 0
         },
         "int4-g32": {
           "n": 164,
-          "passed": 136,
-          "accuracy": 0.8292682926829268,
+          "passed": 138,
+          "accuracy": 0.8414634146341463,
           "wilson_ci95": [
-            0.7643105101389711,
-            0.8791538684409179
+            0.7778420785428521,
+            0.8894543140585143
           ],
-          "truncated": 0,
+          "truncated": 1,
           "timeouts": 0
         }
       },
@@ -72,15 +72,15 @@
         "baseline": "bf16",
         "candidate": "int4-g32",
         "both_right": 130,
-        "only_bf16_right": 12,
-        "only_4bit_right": 6,
-        "both_wrong": 16,
-        "diff_points": -3.658536585365857,
+        "only_bf16_right": 9,
+        "only_4bit_right": 8,
+        "both_wrong": 17,
+        "diff_points": -0.6097560975609762,
         "diff_ci95_points": [
-          -8.536585365853659,
-          1.2195121951219512
+          -5.487804878048781,
+          4.2682926829268295
         ],
-        "mcnemar_exact_p": 0.237884521484375
+        "mcnemar_exact_p": 1.0
       }
     },
     "mbpp": {
@@ -88,40 +88,40 @@
       "precisions": {
         "bf16": {
           "n": 427,
-          "passed": 335,
-          "accuracy": 0.7845433255269321,
+          "passed": 337,
+          "accuracy": 0.7892271662763466,
           "wilson_ci95": [
-            0.7431014870303433,
-            0.8209110865626051
+            0.7480499807136852,
+            0.8252467504692705
           ],
-          "truncated": 0,
-          "timeouts": 2
+          "truncated": 1,
+          "timeouts": 1
         },
         "int4-g32": {
           "n": 427,
-          "passed": 328,
-          "accuracy": 0.7681498829039812,
+          "passed": 337,
+          "accuracy": 0.7892271662763466,
           "wilson_ci95": [
-            0.725838482864584,
-            0.8056795391633386
+            0.7480499807136852,
+            0.8252467504692705
           ],
-          "truncated": 2,
-          "timeouts": 0
+          "truncated": 8,
+          "timeouts": 1
         }
       },
       "paired": {
         "baseline": "bf16",
         "candidate": "int4-g32",
-        "both_right": 308,
-        "only_bf16_right": 27,
-        "only_4bit_right": 20,
-        "both_wrong": 72,
-        "diff_points": -1.6393442622950838,
+        "both_right": 313,
+        "only_bf16_right": 24,
+        "only_4bit_right": 24,
+        "both_wrong": 66,
+        "diff_points": 0.0,
         "diff_ci95_points": [
-          -4.683840749414521,
-          1.411007025761039
+          -3.278688524590164,
+          3.0444964871194378
         ],
-        "mcnemar_exact_p": 0.38169339766321286
+        "mcnemar_exact_p": 1.0
       }
     }
   }
