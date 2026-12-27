@@ -1,10 +1,12 @@
 import json
 import random
+import sys
 from pathlib import Path
 
 import pytest
 import torch
 
+import modal_lookup
 import report_copy
 import report_lookup
 from dflash import DFlashTarget
@@ -266,3 +268,52 @@ def test_report_lookup_hand_numbers(tmp_path):
     assert edits["n_differ"]["copy"] == 1
     assert edits["largest_gap"] == pytest.approx(0.25)
     assert Path(report_lookup.RESULTS).name == "results"
+
+
+def test_modal_lookup_rejects_bad_gpu_before_remote(monkeypatch):
+    def boom(*_args, **_kwargs):
+        raise AssertionError("remote call")
+
+    monkeypatch.setattr(modal_lookup.prepare_edits, "remote", boom)
+    monkeypatch.setattr(modal_lookup.prepare_prompts48, "remote", boom)
+    monkeypatch.setattr(modal_lookup.run_edits, "spawn", boom)
+    monkeypatch.setattr(modal_lookup.run_prompts48, "spawn", boom)
+    monkeypatch.setattr(modal_lookup.run_edits_h100, "spawn", boom)
+    monkeypatch.setattr(modal_lookup.run_prompts48_h100, "spawn", boom)
+    with pytest.raises(ValueError, match="gpu"):
+        modal_lookup.main(gpu="T4")
+    with pytest.raises(ValueError, match="gpu"):
+        modal_lookup.main(gpu="A100")
+    modal_lookup._validate_args("both", 50, "L4")
+    modal_lookup._validate_args("edits", 1, "H100")
+
+
+def test_report_lookup_out_and_gpu(tmp_path, monkeypatch, capsys):
+    folder = tmp_path / "lookup-out"
+    folder.mkdir()
+    stats = dict(seconds=0.2, prefill_seconds=0.1, rounds=1, drafted=1, accepted=1,
+                 copy_rounds=0, copy_drafted=0, copy_accepted=0)
+    run = lambda kind: dict(kind=kind, outputs=[[1, 2]], stats=[stats], accepted_per_round=None)
+    payload = dict(
+        set="edits", gpu_name="NVIDIA H100", precision="bf16", config=dict(k=7, gpu="H100"),
+        prompts=[dict(id="a", kind="edit", prompt_ids=[1])], peak_memory_bytes=1,
+        compare=dict(dspark=dict(n_differ=0, max_gap=None), copy=dict(n_differ=0, max_gap=None),
+                     dspark_runs_identical=True, copy_runs_identical=True),
+        runs=[run("dspark"), run("copy"), run("copy"), run("dspark"), run("plain")],
+    )
+    (folder / "edits.json").write_text(json.dumps(payload))
+    output = tmp_path / "results"
+    monkeypatch.setattr(report_lookup, "RESULTS", output)
+
+    monkeypatch.setattr(sys, "argv", ["report_lookup.py", str(folder)])
+    report_lookup.main()
+    assert (output / "lookup_summary.json").is_file()
+    assert "NVIDIA H100" in capsys.readouterr().out
+
+    monkeypatch.setattr(sys, "argv", ["report_lookup.py", str(folder), "--out", "lookup_h100.json"])
+    report_lookup.main()
+    assert (output / "lookup_h100.json").is_file()
+
+    monkeypatch.setattr(sys, "argv", ["report_lookup.py", str(folder), "--out", "nested/name.json"])
+    with pytest.raises(SystemExit):
+        report_lookup.main()

@@ -164,7 +164,7 @@ def summarize(folder):
 
 
 def _show_kind(label, summary):
-    print(label)
+    print(f"{label} {summary['gpu_name']}")
     for kind in KINDS:
         row = summary["kinds"][kind]
         decode_runs = " ".join(f"{value:.2f}" for value in row["decode_tok_s_runs"])
@@ -204,13 +204,17 @@ def _show(summary):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("folder", type=Path, help="Lookup result folder")
+    parser.add_argument("--out")
     args = parser.parse_args()
     try:
         summary = summarize(args.folder)
+        name = "lookup_summary.json" if args.out is None else args.out
+        if not name or "/" in name or "\\" in name or Path(name).name != name:
+            raise ValueError(f"out must be a file name, got {name!r}")
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, f"{error}\n")
     RESULTS.mkdir(exist_ok=True)
-    out_path = RESULTS / "lookup_summary.json"
+    out_path = RESULTS / name
     out_path.write_text(json.dumps(summary, indent=2) + "\n")
     _show(summary)
 
