@@ -125,3 +125,33 @@ def test_modal_copy_large_validates_before_remote(monkeypatch, tmp_path):
     assert [row["id"] for row in picked] == ids[:2]
     with pytest.raises(ValueError, match="n must be"):
         modal_copy_large._validate_args(folder, 51)
+
+
+def test_warm_lengths_uses_inference_mode(monkeypatch):
+    import torch
+    from lookup import COPY_BLOCK
+    import modal_fast
+
+    flags = []
+    warmed = set()
+
+    class Target:
+        device = "cpu"
+
+        def crop(self, _n):
+            return None
+
+        def prefill(self, _prefix):
+            flags.append(torch.is_inference_mode_enabled())
+
+        def forward(self, block):
+            flags.append(torch.is_inference_mode_enabled())
+            warmed.add(len(block))
+
+    monkeypatch.setattr(
+        modal_fast, "_graph_guards",
+        lambda _device: (lambda _name: None, lambda: None),
+    )
+    modal_copy_large._warm_lengths(Target(), list(range(COPY_BLOCK + 1)))
+    assert flags and all(flags)
+    assert 1 in warmed and COPY_BLOCK in warmed

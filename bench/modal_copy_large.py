@@ -89,21 +89,22 @@ def _warm_lengths(target, prompt_ids):
     from lookup import COPY_BLOCK
     from modal_fast import _graph_guards
 
-    ids = list(prompt_ids)
-    need = COPY_BLOCK + 1
-    if len(ids) < need:
-        ids = (ids * ((need // max(len(ids), 1)) + 1))[:need]
-    probe = torch.tensor(ids, device=target.device)
-    require_replay, check_graphs = _graph_guards(target.device)
-    for length in (1, COPY_BLOCK):
-        prefix, block = probe[:-length], probe[-length:]
-        target.crop(0)
-        target.prefill(prefix)
-        for _ in range(WARMUP):
-            target.crop(len(prefix))
-            target.forward(block)
-        require_replay(f"target, length {length}")
-    return check_graphs
+    with torch.inference_mode():
+        ids = list(prompt_ids)
+        need = COPY_BLOCK + 1
+        if len(ids) < need:
+            ids = (ids * ((need // max(len(ids), 1)) + 1))[:need]
+        probe = torch.tensor(ids, device=target.device)
+        require_replay, check_graphs = _graph_guards(target.device)
+        for length in (1, COPY_BLOCK):
+            prefix, block = probe[:-length], probe[-length:]
+            target.crop(0)
+            target.prefill(prefix)
+            for _ in range(WARMUP):
+                target.crop(len(prefix))
+                target.forward(block)
+            require_replay(f"target, length {length}")
+        return check_graphs
 
 
 @app.function(image=cpu, volumes=gpu_options["volumes"], timeout=3600, memory=32768)
@@ -160,7 +161,8 @@ def run(run_id: str, problems: list):
     )
     net.eval()
     eos = set(end_token_ids(net.generation_config, tokenizer))
-    target = StaticHFModel(net, MAX_LEN, (1, COPY_BLOCK))
+    with torch.inference_mode():
+        target = StaticHFModel(net, MAX_LEN, (1, COPY_BLOCK))
     gen = torch.Generator(device=target.device)
     check_graphs = _warm_lengths(target, rows[0]["prompt_ids"])
     compile_cache.commit()
