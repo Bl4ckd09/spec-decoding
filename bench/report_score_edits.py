@@ -23,8 +23,9 @@ def summarize(folder: Path) -> dict:
     if not problems:
         raise ValueError(f"No problems in {path}")
     folders = scores.get("folders") or []
-    if not folders:
-        raise ValueError(f"No folders in {path}")
+    models = scores.get("models") or []
+    if not folders and not models:
+        raise ValueError(f"No folders or models in {path}")
 
     ids = [str(row["id"]) for row in problems]
     ref_ok = {str(row["id"]): not row.get("reference_failed") and _passed(row["reference"]["status"])
@@ -69,13 +70,15 @@ def summarize(folder: Path) -> dict:
         n_reference=n_ref,
         folders=out_folders,
     )
-    models = scores.get("models") or []
     if models:
-        first = folders[0]
-        plain = {
-            str(row["id"]): _passed(row["runs"][first]["plain"]["status"])
-            for row in problems
-        }
+        # Without a lookup folder, compare with the plain answers among the models.
+        first = folders[0] if folders else "plain"
+        base = None
+        if folders:
+            base = {str(row["id"]): row["runs"][first]["plain"] for row in problems}
+        elif "plain" in models:
+            base = {str(row["id"]): row["models"]["plain"] for row in problems}
+        plain = {pid: _passed(cell["status"]) for pid, cell in (base or {}).items()}
         out_models = {}
         for name in models:
             passed_ids = []
@@ -92,23 +95,31 @@ def summarize(folder: Path) -> dict:
                     passed_ids.append(pid)
                 if cell.get("truncated"):
                     truncated += 1
-            only_model = [pid for pid in ids if by_id[pid] and not plain[pid]]
-            only_plain = [pid for pid in ids if plain[pid] and not by_id[pid]]
             passed = len(passed_ids)
             out_models[name] = dict(
                 passed=passed,
                 n=len(ids),
                 wilson_ci95=wilson_ci(passed, len(ids)),
                 truncated=truncated,
-                vs_plain=dict(
-                    folder=first,
-                    only_model=only_model,
-                    only_plain=only_plain,
-                    n_only_model=len(only_model),
-                    n_only_plain=len(only_plain),
-                    mcnemar_exact_p=mcnemar_exact_pvalue(len(only_model), len(only_plain)),
-                ),
             )
+            if base is None or (not folders and name == "plain"):
+                continue
+            only_model = [pid for pid in ids if by_id[pid] and not plain[pid]]
+            only_plain = [pid for pid in ids if plain[pid] and not by_id[pid]]
+            vs_plain = dict(
+                folder=first,
+                only_model=only_model,
+                only_plain=only_plain,
+                n_only_model=len(only_model),
+                n_only_plain=len(only_plain),
+                mcnemar_exact_p=mcnemar_exact_pvalue(len(only_model), len(only_plain)),
+            )
+            if not folders:
+                vs_plain["same_code"] = sum(
+                    row["models"][name]["code_hash"] == base[str(row["id"])]["code_hash"]
+                    for row in problems
+                )
+            out_models[name]["vs_plain"] = vs_plain
         summary["models"] = out_models
     return summary
 
@@ -132,12 +143,14 @@ def _show(summary: dict) -> None:
             )
     for name, stats in (summary.get("models") or {}).items():
         lo, hi = stats["wilson_ci95"]
-        vs = stats["vs_plain"]
         print()
         print(
             f"{name}: {stats['passed']}/{stats['n']}  "
             f"wilson [{lo:.3f}, {hi:.3f}]  truncated {stats['truncated']}"
         )
+        vs = stats.get("vs_plain")
+        if not vs:
+            continue
         print(
             f"  vs plain {vs['folder']}: only_model={vs['n_only_model']} {vs['only_model']}  "
             f"only_plain={vs['n_only_plain']} {vs['only_plain']}  "

@@ -127,6 +127,16 @@ def load_model_answers(folder, expected_ids):
     return loaded
 
 
+def answer_ids(folder):
+    path = next(iter(sorted(Path(folder).glob("*.json"))), None)
+    if path is None:
+        raise ValueError(f"No model answers in {folder}")
+    ids = [str(row["id"]) for row in json.loads(path.read_text())["problems"]]
+    if not ids or len(ids) != len(set(ids)):
+        raise ValueError(f"Missing or duplicate problem ids in {path}")
+    return ids
+
+
 def collect_jobs(folders, decode, answers_folder=None):
     before, tests = load_problems()
     loaded = []
@@ -138,6 +148,8 @@ def collect_jobs(folders, decode, answers_folder=None):
         else:
             require_ids(folder_ids, ids, folder)
         loaded.append((str(folder), prompts, runs))
+    if ids is None:
+        ids = answer_ids(answers_folder)
     missing = [pid for pid in ids if pid not in before or pid not in tests]
     if missing:
         raise ValueError(f"Problem ids missing from edits data: {missing}")
@@ -231,13 +243,13 @@ def run_tests(programs):
 
 
 @app.local_entrypoint()
-def main(folders: str, answers: str = ""):
+def main(folders: str = "", answers: str = ""):
     from transformers import AutoTokenizer
 
     folder_list = [item.strip() for item in folders.split(",") if item.strip()]
-    if not folder_list:
-        raise ValueError("folders must be a comma separated list of results/lookup-* folders")
     answers_folder = answers.strip() or None
+    if not folder_list and not answers_folder:
+        raise ValueError("give folders (comma separated results/lookup-* folders), answers or both")
 
     tokenizer = AutoTokenizer.from_pretrained(f"Qwen/{TARGET}", revision=HF_REVISIONS[TARGET])
 

@@ -155,3 +155,24 @@ def test_warm_lengths_uses_inference_mode(monkeypatch):
     modal_copy_large._warm_lengths(Target(), list(range(COPY_BLOCK + 1)))
     assert flags and all(flags)
     assert 1 in warmed and COPY_BLOCK in warmed
+
+
+def test_unseen_problems_are_the_rest(tmp_path):
+    problems = json.loads(Path(modal_copy_large.ROOT / "bench" / "edits.json").read_text())["problems"]
+    every = [str(row["id"]) for row in problems]
+    used = every[::2][:50]
+    (tmp_path / "edits.json").write_text(json.dumps(dict(prompts=[dict(id=pid) for pid in used])))
+    unseen = [row["id"] for row in modal_copy_large.unseen_problems(tmp_path)]
+    assert not set(unseen) & set(used)
+    assert unseen == [pid for pid in every if pid not in used]
+    assert len(unseen) + len(used) == len(every)
+
+
+def test_split_long():
+    rows = [dict(id="a", prompt_ids=[1] * 3), dict(id="b", prompt_ids=[1] * 4)]
+    assert modal_copy_large.split_long(rows, 4, False) == (rows, [])
+    assert modal_copy_large.split_long(rows, 3, True) == (rows[:1], ["b"])
+    with pytest.raises(ValueError, match="exceed"):
+        modal_copy_large.split_long(rows, 3, False)
+    with pytest.raises(ValueError, match="No prompt fits"):
+        modal_copy_large.split_long(rows, 2, True)
