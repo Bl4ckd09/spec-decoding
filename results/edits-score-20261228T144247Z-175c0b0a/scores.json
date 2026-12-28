@@ -1,0 +1,2410 @@
+{
+  "folders": [],
+  "problems": [
+    {
+      "id": "11",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpzozvrtk9/program.py\", line 27, in <module>\n    next_3 = list(iterator.next_n_fibs(3))\n                  ^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'Fib' object has no attribute 'next_n_fibs'"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c88a6ceb8627a06b863311f47de09722a34310940e661513b9c135e32cc0ec61",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c88a6ceb8627a06b863311f47de09722a34310940e661513b9c135e32cc0ec61",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c88a6ceb8627a06b863311f47de09722a34310940e661513b9c135e32cc0ec61",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c88a6ceb8627a06b863311f47de09722a34310940e661513b9c135e32cc0ec61",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c88a6ceb8627a06b863311f47de09722a34310940e661513b9c135e32cc0ec61",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c88a6ceb8627a06b863311f47de09722a34310940e661513b9c135e32cc0ec61",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "13",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpsfwz5hyq/program.py\", line 84, in <module>\n    assert exp == 14\n           ^^^^^^^^^\nAssertionError"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "6f60e02c024b5085d962ff2397b64ea27353a734ecfb9d5b4414a47295cdd24f",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "6f60e02c024b5085d962ff2397b64ea27353a734ecfb9d5b4414a47295cdd24f",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "6f60e02c024b5085d962ff2397b64ea27353a734ecfb9d5b4414a47295cdd24f",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "6f60e02c024b5085d962ff2397b64ea27353a734ecfb9d5b4414a47295cdd24f",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "6f60e02c024b5085d962ff2397b64ea27353a734ecfb9d5b4414a47295cdd24f",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "1090ce84fde31d588bfa25d7671a1323cfea7536d7963c6230094d8dfab9bd8d",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "15",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmp4pa8sshi/program.py\", line 31, in <module>\n    top_3_scorers = dm.top_scorers(3)\n                    ^^^^^^^^^^^^^^\nAttributeError: 'GradeManipulator' object has no attribute 'top_scorers'"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "fa093fcecbfc766d6ea78903c53d39afc3b6c033ec7616277a91f84f60dd7243",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "fa093fcecbfc766d6ea78903c53d39afc3b6c033ec7616277a91f84f60dd7243",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "fa093fcecbfc766d6ea78903c53d39afc3b6c033ec7616277a91f84f60dd7243",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "fa093fcecbfc766d6ea78903c53d39afc3b6c033ec7616277a91f84f60dd7243",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "fa093fcecbfc766d6ea78903c53d39afc3b6c033ec7616277a91f84f60dd7243",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "fa093fcecbfc766d6ea78903c53d39afc3b6c033ec7616277a91f84f60dd7243",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "17",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpzuurn02d/program.py\", line 41, in <module>\n    assert quiz.skipped == 0\n           ^^^^^^^^^^^^\nAttributeError: 'Quiz' object has no attribute 'skipped'"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "43be49471361ea77a48c5030dbcc5c69a7f8ea4026be95998337e321ac179b74",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "43be49471361ea77a48c5030dbcc5c69a7f8ea4026be95998337e321ac179b74",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "43be49471361ea77a48c5030dbcc5c69a7f8ea4026be95998337e321ac179b74",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "43be49471361ea77a48c5030dbcc5c69a7f8ea4026be95998337e321ac179b74",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "43be49471361ea77a48c5030dbcc5c69a7f8ea4026be95998337e321ac179b74",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "43be49471361ea77a48c5030dbcc5c69a7f8ea4026be95998337e321ac179b74",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "18",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpcu4tdxak/program.py\", line 71, in <module>\n    drawn_card = deck.draw()\n                 ^^^^^^^^^\nAttributeError: 'Deck' object has no attribute 'draw'"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a3e22350791fae92046886359f7c5203e6be899f36a5023d2e5fcf7a16d84810",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a3e22350791fae92046886359f7c5203e6be899f36a5023d2e5fcf7a16d84810",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a3e22350791fae92046886359f7c5203e6be899f36a5023d2e5fcf7a16d84810",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a3e22350791fae92046886359f7c5203e6be899f36a5023d2e5fcf7a16d84810",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a3e22350791fae92046886359f7c5203e6be899f36a5023d2e5fcf7a16d84810",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a3e22350791fae92046886359f7c5203e6be899f36a5023d2e5fcf7a16d84810",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "19",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5wa66ue9/program.py\", line 142, in <module>\n    assert visitor.traffic_data['Chicago']['traffic_volume'] == 1000000 * \\\n           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^\nKeyError: 'Chicago'"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "d1f24080c4d54c8d0cb8fd200b8b1bbdfb238c894b4596b49cec2680616289cd",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "3d23973df85150af7c5ab0ab42f2ed85fa86825b8148a22c4a66eb62520e9ad0",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "1f9799c533acdf2ebe7289fcd297e1efede2855e98502716797e092a962939c0",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "1f9799c533acdf2ebe7289fcd297e1efede2855e98502716797e092a962939c0",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "1f9799c533acdf2ebe7289fcd297e1efede2855e98502716797e092a962939c0",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "3d23973df85150af7c5ab0ab42f2ed85fa86825b8148a22c4a66eb62520e9ad0",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "20",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmp9yqel2np/program.py\", line 109, in <module>\n    assert \"\\n\".join(str(elem) for elem in elements) == ex5\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5u75whyo/program.py\", line 78, in <module>\n    assert \"\\n\".join(str(elem) for elem in elements) == content\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "7ceb055f80d957b6f0b3dfde85f5a9b399ad07c4ed9ddfe2090ea5cd7d8bff27",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5u75whyo/program.py\", line 78, in <module>\n    assert \"\\n\".join(str(elem) for elem in elements) == content\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "7ceb055f80d957b6f0b3dfde85f5a9b399ad07c4ed9ddfe2090ea5cd7d8bff27",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5u75whyo/program.py\", line 78, in <module>\n    assert \"\\n\".join(str(elem) for elem in elements) == content\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "7ceb055f80d957b6f0b3dfde85f5a9b399ad07c4ed9ddfe2090ea5cd7d8bff27",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5u75whyo/program.py\", line 78, in <module>\n    assert \"\\n\".join(str(elem) for elem in elements) == content\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "7ceb055f80d957b6f0b3dfde85f5a9b399ad07c4ed9ddfe2090ea5cd7d8bff27",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5u75whyo/program.py\", line 78, in <module>\n    assert \"\\n\".join(str(elem) for elem in elements) == content\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "7ceb055f80d957b6f0b3dfde85f5a9b399ad07c4ed9ddfe2090ea5cd7d8bff27",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5u75whyo/program.py\", line 78, in <module>\n    assert \"\\n\".join(str(elem) for elem in elements) == content\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "7ceb055f80d957b6f0b3dfde85f5a9b399ad07c4ed9ddfe2090ea5cd7d8bff27",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "21",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "timeout",
+        "error": ""
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "5d878eaa36769e7ca17959d650277a18d7737c953b62f4301d985ba3f123585c",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "e4215853cf4bc85fc6b7c6b0913d10d38bf1d4872ce5ec83a0504c2265fd192b",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "e4215853cf4bc85fc6b7c6b0913d10d38bf1d4872ce5ec83a0504c2265fd192b",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "e4215853cf4bc85fc6b7c6b0913d10d38bf1d4872ce5ec83a0504c2265fd192b",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "e4215853cf4bc85fc6b7c6b0913d10d38bf1d4872ce5ec83a0504c2265fd192b",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "e4215853cf4bc85fc6b7c6b0913d10d38bf1d4872ce5ec83a0504c2265fd192b",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "24",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpr33bnvn7/program.py\", line 79, in <module>\n    assert Leaf(3).tree_map(add_ten).value == Leaf(13).value\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'value'"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "89994cb396b2c45066a5440790813843e98535bad8a11b6ef1dd23a483aa5584",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "89994cb396b2c45066a5440790813843e98535bad8a11b6ef1dd23a483aa5584",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "89994cb396b2c45066a5440790813843e98535bad8a11b6ef1dd23a483aa5584",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "89994cb396b2c45066a5440790813843e98535bad8a11b6ef1dd23a483aa5584",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "89994cb396b2c45066a5440790813843e98535bad8a11b6ef1dd23a483aa5584",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "89994cb396b2c45066a5440790813843e98535bad8a11b6ef1dd23a483aa5584",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "25",
+      "reference_failed": true,
+      "reference": {
+        "status": "failed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpym70wdwi/program.py\", line 108, in <module>\n    assert __eval_secret_check_valid(solved)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "",
+          "code_hash": "09a86729474653250e6d9702a6591a53b162568a363970c61d5a50eef69cdb80",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "",
+          "code_hash": "09a86729474653250e6d9702a6591a53b162568a363970c61d5a50eef69cdb80",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "failed",
+          "error": "",
+          "code_hash": "09a86729474653250e6d9702a6591a53b162568a363970c61d5a50eef69cdb80",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "failed",
+          "error": "",
+          "code_hash": "09a86729474653250e6d9702a6591a53b162568a363970c61d5a50eef69cdb80",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "failed",
+          "error": "",
+          "code_hash": "09a86729474653250e6d9702a6591a53b162568a363970c61d5a50eef69cdb80",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "failed",
+          "error": "",
+          "code_hash": "09a86729474653250e6d9702a6591a53b162568a363970c61d5a50eef69cdb80",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "26",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpsg8tq1_8/program.py\", line 32, in <module>\n    assert kl_div(q=Q5, p=P5, num_samples=10) < kl_div(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: kl_div() got an unexpected keyword argument 'num_samples'"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c1b6028c679bafa7e169cd3ac0e086497cfef242ce5aafdf65ac0fe04a43a6d0",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c1b6028c679bafa7e169cd3ac0e086497cfef242ce5aafdf65ac0fe04a43a6d0",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c1b6028c679bafa7e169cd3ac0e086497cfef242ce5aafdf65ac0fe04a43a6d0",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c1b6028c679bafa7e169cd3ac0e086497cfef242ce5aafdf65ac0fe04a43a6d0",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c1b6028c679bafa7e169cd3ac0e086497cfef242ce5aafdf65ac0fe04a43a6d0",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c1b6028c679bafa7e169cd3ac0e086497cfef242ce5aafdf65ac0fe04a43a6d0",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "28",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpha1tmkcr/program.py\", line 9, in <module>\n    assert containsSpecialChar('1243i4u@') == True\n           ^^^^^^^^^^^^^^^^^^^\nNameError: name 'containsSpecialChar' is not defined"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "d7ea8a08adad706c9f6901474b298332c40ea64a8f1224bc2a2f763843b258ab",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "d7ea8a08adad706c9f6901474b298332c40ea64a8f1224bc2a2f763843b258ab",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "d7ea8a08adad706c9f6901474b298332c40ea64a8f1224bc2a2f763843b258ab",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "d7ea8a08adad706c9f6901474b298332c40ea64a8f1224bc2a2f763843b258ab",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "d7ea8a08adad706c9f6901474b298332c40ea64a8f1224bc2a2f763843b258ab",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "d7ea8a08adad706c9f6901474b298332c40ea64a8f1224bc2a2f763843b258ab",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "31",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpdo2715xu/program.py\", line 150, in <module>\n    s.buy_yarn(stock)\nTypeError: Store.buy_yarn() missing 1 required positional argument: 'price'"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ddf65b0b490a985b0f849a3ff16642848a6d3ff317e0b220dedfc8aff159a293",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ddf65b0b490a985b0f849a3ff16642848a6d3ff317e0b220dedfc8aff159a293",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ddf65b0b490a985b0f849a3ff16642848a6d3ff317e0b220dedfc8aff159a293",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ddf65b0b490a985b0f849a3ff16642848a6d3ff317e0b220dedfc8aff159a293",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ddf65b0b490a985b0f849a3ff16642848a6d3ff317e0b220dedfc8aff159a293",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ddf65b0b490a985b0f849a3ff16642848a6d3ff317e0b220dedfc8aff159a293",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "32",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmp1l65clei/program.py\", line 52, in <module>\n    assert chain.translate_from_list(l1) == [[0.0, 0.5, 0.0, 0.333, 0.0], \n           ^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'MarkovChain' object has no attribute 'translate_from_list'"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpboa1zblx/program.py\", line 68, in <module>\n    assert chain.translate_from_list(l1) == [[0.0, 0.5, 0.0, 0.333, 0.0], \n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "365ea376f8ba7aba2f8652029cd4951c80328ce233902d5941031dcee3b7b98d",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpboa1zblx/program.py\", line 68, in <module>\n    assert chain.translate_from_list(l1) == [[0.0, 0.5, 0.0, 0.333, 0.0], \n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "365ea376f8ba7aba2f8652029cd4951c80328ce233902d5941031dcee3b7b98d",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpboa1zblx/program.py\", line 68, in <module>\n    assert chain.translate_from_list(l1) == [[0.0, 0.5, 0.0, 0.333, 0.0], \n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "365ea376f8ba7aba2f8652029cd4951c80328ce233902d5941031dcee3b7b98d",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpboa1zblx/program.py\", line 68, in <module>\n    assert chain.translate_from_list(l1) == [[0.0, 0.5, 0.0, 0.333, 0.0], \n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "365ea376f8ba7aba2f8652029cd4951c80328ce233902d5941031dcee3b7b98d",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpboa1zblx/program.py\", line 68, in <module>\n    assert chain.translate_from_list(l1) == [[0.0, 0.5, 0.0, 0.333, 0.0], \n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "365ea376f8ba7aba2f8652029cd4951c80328ce233902d5941031dcee3b7b98d",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpboa1zblx/program.py\", line 68, in <module>\n    assert chain.translate_from_list(l1) == [[0.0, 0.5, 0.0, 0.333, 0.0], \n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "365ea376f8ba7aba2f8652029cd4951c80328ce233902d5941031dcee3b7b98d",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "33",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpri1rmrak/program.py\", line 124, in <module>\n    assert diff != mutation_test\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "b1483d549195989b2a2ea3b16117e866e141b9f334c60000814381f8b31d9460",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "b1483d549195989b2a2ea3b16117e866e141b9f334c60000814381f8b31d9460",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "b1483d549195989b2a2ea3b16117e866e141b9f334c60000814381f8b31d9460",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "b1483d549195989b2a2ea3b16117e866e141b9f334c60000814381f8b31d9460",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "b1483d549195989b2a2ea3b16117e866e141b9f334c60000814381f8b31d9460",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "b1483d549195989b2a2ea3b16117e866e141b9f334c60000814381f8b31d9460",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "34",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpwfzn5fb0/program.py\", line 10, in <module>\n    assert ImageMessage(\"image\").process(\n           ^^^^^^^^^^^^\nNameError: name 'ImageMessage' is not defined"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "92900e0d3f8df406fd13c02d804e90e66fd560e6124f3efd99d9c68a96634dd9",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "92900e0d3f8df406fd13c02d804e90e66fd560e6124f3efd99d9c68a96634dd9",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "92900e0d3f8df406fd13c02d804e90e66fd560e6124f3efd99d9c68a96634dd9",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "92900e0d3f8df406fd13c02d804e90e66fd560e6124f3efd99d9c68a96634dd9",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "92900e0d3f8df406fd13c02d804e90e66fd560e6124f3efd99d9c68a96634dd9",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "92900e0d3f8df406fd13c02d804e90e66fd560e6124f3efd99d9c68a96634dd9",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "35",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpn4gsol0f/program.py\", line 77, in <module>\n    assert sorted_dag[0] == n6\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpey3pvc2a/program.py\", line 98, in <module>\n    assert sorted_dag[1] == n1\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "dfd4421ce4773377582e2e4226f361c0c0ebc2d1c6184863ae0ed1bb9378e33d",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpey3pvc2a/program.py\", line 98, in <module>\n    assert sorted_dag[1] == n1\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "dfd4421ce4773377582e2e4226f361c0c0ebc2d1c6184863ae0ed1bb9378e33d",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpey3pvc2a/program.py\", line 98, in <module>\n    assert sorted_dag[1] == n1\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "dfd4421ce4773377582e2e4226f361c0c0ebc2d1c6184863ae0ed1bb9378e33d",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpey3pvc2a/program.py\", line 98, in <module>\n    assert sorted_dag[1] == n1\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "dfd4421ce4773377582e2e4226f361c0c0ebc2d1c6184863ae0ed1bb9378e33d",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpey3pvc2a/program.py\", line 98, in <module>\n    assert sorted_dag[1] == n1\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "dfd4421ce4773377582e2e4226f361c0c0ebc2d1c6184863ae0ed1bb9378e33d",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpey3pvc2a/program.py\", line 98, in <module>\n    assert sorted_dag[1] == n1\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "dfd4421ce4773377582e2e4226f361c0c0ebc2d1c6184863ae0ed1bb9378e33d",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "36",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpszjseqvq/program.py\", line 79, in <module>\n    scc = g.strongly_connected_components()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'Graph' object has no attribute 'strongly_connected_components'"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "48defd1f3986bf9433c2ef26b46fe92685bb46ab3135b569a8ca0d149ea1643c",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ad5ec304faa9268e21d82d97dc4e957eb2dab3081afa3df85298261bfffe0a23",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ad5ec304faa9268e21d82d97dc4e957eb2dab3081afa3df85298261bfffe0a23",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ad5ec304faa9268e21d82d97dc4e957eb2dab3081afa3df85298261bfffe0a23",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ad5ec304faa9268e21d82d97dc4e957eb2dab3081afa3df85298261bfffe0a23",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ad5ec304faa9268e21d82d97dc4e957eb2dab3081afa3df85298261bfffe0a23",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "3",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpj2n7rnu9/program.py\", line 5, in <module>\n    assert hello_world(\"The cow\") == 'THE COW says, \"Hello World!\"'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "9c53bb2e8313be770e4ef6b8ba51e6ed27c8c4b02d2e5cea3ea246c9e952b10a",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "9c53bb2e8313be770e4ef6b8ba51e6ed27c8c4b02d2e5cea3ea246c9e952b10a",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "9c53bb2e8313be770e4ef6b8ba51e6ed27c8c4b02d2e5cea3ea246c9e952b10a",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "9c53bb2e8313be770e4ef6b8ba51e6ed27c8c4b02d2e5cea3ea246c9e952b10a",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "9c53bb2e8313be770e4ef6b8ba51e6ed27c8c4b02d2e5cea3ea246c9e952b10a",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "9c53bb2e8313be770e4ef6b8ba51e6ed27c8c4b02d2e5cea3ea246c9e952b10a",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "40",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmp16tglefk/program.py\", line 79, in <module>\n    adjacencies = g.adjacency_list()\n                  ^^^^^^^^^^^^^^^^\nAttributeError: 'Graph' object has no attribute 'adjacency_list'"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c0c4de77ce1a7e9032f7625dd764b7af9fe0b363f5bd0641234f2ce55f6884b8",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c0c4de77ce1a7e9032f7625dd764b7af9fe0b363f5bd0641234f2ce55f6884b8",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c0c4de77ce1a7e9032f7625dd764b7af9fe0b363f5bd0641234f2ce55f6884b8",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c0c4de77ce1a7e9032f7625dd764b7af9fe0b363f5bd0641234f2ce55f6884b8",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c0c4de77ce1a7e9032f7625dd764b7af9fe0b363f5bd0641234f2ce55f6884b8",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c0c4de77ce1a7e9032f7625dd764b7af9fe0b363f5bd0641234f2ce55f6884b8",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "41",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpy723hay_/program.py\", line 40, in <module>\n    group = C8() \n            ^^\nNameError: name 'C8' is not defined. Did you mean: 'C4'?"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c9b5ef13233a0c725f054d2866c216d5d0698b6834bf051273c32e7182483d8a",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c9b5ef13233a0c725f054d2866c216d5d0698b6834bf051273c32e7182483d8a",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c9b5ef13233a0c725f054d2866c216d5d0698b6834bf051273c32e7182483d8a",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c9b5ef13233a0c725f054d2866c216d5d0698b6834bf051273c32e7182483d8a",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c9b5ef13233a0c725f054d2866c216d5d0698b6834bf051273c32e7182483d8a",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c9b5ef13233a0c725f054d2866c216d5d0698b6834bf051273c32e7182483d8a",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "44",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpkuqz2bc6/program.py\", line 333, in <module>\n    assert translate_html_to_markdown(parse(ex_2)) == exp_2\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp85cgxvmx/program.py\", line 344, in <module>\n    assert translate_html_to_markdown(parse(ex_2)) == exp_2\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "5dd2eed3f6c8ba22cfb6f2dded3454539c82b96b52f5dbfab0a43b2d81ea9c7b",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp85cgxvmx/program.py\", line 344, in <module>\n    assert translate_html_to_markdown(parse(ex_2)) == exp_2\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "5dd2eed3f6c8ba22cfb6f2dded3454539c82b96b52f5dbfab0a43b2d81ea9c7b",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpxql4y2fo/program.py\", line 344, in <module>\n    assert translate_html_to_markdown(parse(ex_2)) == exp_2\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "dab0b69cf498bbbf02da95c04376554b2be7e3277be3005583ce151ae0f47195",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpxql4y2fo/program.py\", line 344, in <module>\n    assert translate_html_to_markdown(parse(ex_2)) == exp_2\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "dab0b69cf498bbbf02da95c04376554b2be7e3277be3005583ce151ae0f47195",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpxql4y2fo/program.py\", line 344, in <module>\n    assert translate_html_to_markdown(parse(ex_2)) == exp_2\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "dab0b69cf498bbbf02da95c04376554b2be7e3277be3005583ce151ae0f47195",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp85cgxvmx/program.py\", line 344, in <module>\n    assert translate_html_to_markdown(parse(ex_2)) == exp_2\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "5dd2eed3f6c8ba22cfb6f2dded3454539c82b96b52f5dbfab0a43b2d81ea9c7b",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "47",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpea2mu1fk/program.py\", line 32, in <module>\n    assert merge_sort([]) == []\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpt2d5ivtb/program.py\", line 39, in <module>\n    assert merge_sort([]) == []\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "6fdf08bf8c17958b832c50983cd051337f5a223425f34f5bfc99a85260a8cc76",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpt2d5ivtb/program.py\", line 39, in <module>\n    assert merge_sort([]) == []\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "6fdf08bf8c17958b832c50983cd051337f5a223425f34f5bfc99a85260a8cc76",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpt2d5ivtb/program.py\", line 39, in <module>\n    assert merge_sort([]) == []\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "6fdf08bf8c17958b832c50983cd051337f5a223425f34f5bfc99a85260a8cc76",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpt2d5ivtb/program.py\", line 39, in <module>\n    assert merge_sort([]) == []\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "6fdf08bf8c17958b832c50983cd051337f5a223425f34f5bfc99a85260a8cc76",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpt2d5ivtb/program.py\", line 39, in <module>\n    assert merge_sort([]) == []\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "6fdf08bf8c17958b832c50983cd051337f5a223425f34f5bfc99a85260a8cc76",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpt2d5ivtb/program.py\", line 39, in <module>\n    assert merge_sort([]) == []\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "6fdf08bf8c17958b832c50983cd051337f5a223425f34f5bfc99a85260a8cc76",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "4",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "  File \"/tmp/tmpx5mwwei_/program.py\", line 92, in <module>\n    assert t1.flatten() == [9, 0, 6, 13, 0, 17, 0, 4, 11, 19, 5, 12, 0, 3, 0, 0, 18, 7, 0, 14, 23, 0, 21, 24, 0]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "8be98241766ab03758097ced78f3efa007862e1dd3b5b8d0c10524758d16f3f5",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "8be98241766ab03758097ced78f3efa007862e1dd3b5b8d0c10524758d16f3f5",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "8be98241766ab03758097ced78f3efa007862e1dd3b5b8d0c10524758d16f3f5",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "8be98241766ab03758097ced78f3efa007862e1dd3b5b8d0c10524758d16f3f5",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "8be98241766ab03758097ced78f3efa007862e1dd3b5b8d0c10524758d16f3f5",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "8be98241766ab03758097ced78f3efa007862e1dd3b5b8d0c10524758d16f3f5",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "55",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpq6ha0a4d/program.py\", line 103, in <module>\n    assert speedup > 100\n           ^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a35a47af97cd398a6428934bfad2719a76673b616fd6442d09ad5d765daf0461",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a35a47af97cd398a6428934bfad2719a76673b616fd6442d09ad5d765daf0461",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a35a47af97cd398a6428934bfad2719a76673b616fd6442d09ad5d765daf0461",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a35a47af97cd398a6428934bfad2719a76673b616fd6442d09ad5d765daf0461",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a35a47af97cd398a6428934bfad2719a76673b616fd6442d09ad5d765daf0461",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a35a47af97cd398a6428934bfad2719a76673b616fd6442d09ad5d765daf0461",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "58",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpfxgq2ean/program.py\", line 238, in <module>\n    assert False\n           ^^^^^\nAssertionError"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c92de5a53f4ccca7a31859cf3f90a0417a87e00748384e4101c57251a0844c30",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c92de5a53f4ccca7a31859cf3f90a0417a87e00748384e4101c57251a0844c30",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c92de5a53f4ccca7a31859cf3f90a0417a87e00748384e4101c57251a0844c30",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c92de5a53f4ccca7a31859cf3f90a0417a87e00748384e4101c57251a0844c30",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c92de5a53f4ccca7a31859cf3f90a0417a87e00748384e4101c57251a0844c30",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "8140074f6affe0ba33a6ebeb207692ad86afc1e886c646407730d2af9830c076",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "60",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpkp2x6ei5/program.py\", line 38, in <module>\n    assert t_fast < t_slow - \\\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError: t_fast=2.389596661999999, t_slow=2.2613489880000017, prop=0.22613489880000018"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "6dc22901b9a5271066cee3a484e47a32efc03cf826aff6f1f109dede1e81e477",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "6dc22901b9a5271066cee3a484e47a32efc03cf826aff6f1f109dede1e81e477",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "6dc22901b9a5271066cee3a484e47a32efc03cf826aff6f1f109dede1e81e477",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "6dc22901b9a5271066cee3a484e47a32efc03cf826aff6f1f109dede1e81e477",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "6dc22901b9a5271066cee3a484e47a32efc03cf826aff6f1f109dede1e81e477",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "6dc22901b9a5271066cee3a484e47a32efc03cf826aff6f1f109dede1e81e477",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "8",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpvgpajj21/program.py\", line 16, in <module>\n    m = MyVector(0, 0, 0)\n        ^^^^^^^^\nNameError: name 'MyVector' is not defined. Did you mean: 'Vector'?"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp56skpigd/program.py\", line 59, in <module>\n    assert abs(v3.cosine_similarity(v4)) < 0.01\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "ba245dec49333e36771d2d2e56ab4b13c650c0d621abb1adc47a71b7c9c568ce",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp56skpigd/program.py\", line 59, in <module>\n    assert abs(v3.cosine_similarity(v4)) < 0.01\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "ba245dec49333e36771d2d2e56ab4b13c650c0d621abb1adc47a71b7c9c568ce",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp56skpigd/program.py\", line 59, in <module>\n    assert abs(v3.cosine_similarity(v4)) < 0.01\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "ba245dec49333e36771d2d2e56ab4b13c650c0d621abb1adc47a71b7c9c568ce",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp56skpigd/program.py\", line 59, in <module>\n    assert abs(v3.cosine_similarity(v4)) < 0.01\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "ba245dec49333e36771d2d2e56ab4b13c650c0d621abb1adc47a71b7c9c568ce",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp56skpigd/program.py\", line 59, in <module>\n    assert abs(v3.cosine_similarity(v4)) < 0.01\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "ba245dec49333e36771d2d2e56ab4b13c650c0d621abb1adc47a71b7c9c568ce",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp56skpigd/program.py\", line 59, in <module>\n    assert abs(v3.cosine_similarity(v4)) < 0.01\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "ba245dec49333e36771d2d2e56ab4b13c650c0d621abb1adc47a71b7c9c568ce",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "9",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpl93h_x91/program.py\", line 42, in <module>\n    assert one_three_two[1] == 2\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "27c65fee7b177188a8d41dc00fe10ff9b1d0ab7fc6c650fe6b53b923ba2d256d",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "27c65fee7b177188a8d41dc00fe10ff9b1d0ab7fc6c650fe6b53b923ba2d256d",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "27c65fee7b177188a8d41dc00fe10ff9b1d0ab7fc6c650fe6b53b923ba2d256d",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "27c65fee7b177188a8d41dc00fe10ff9b1d0ab7fc6c650fe6b53b923ba2d256d",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "27c65fee7b177188a8d41dc00fe10ff9b1d0ab7fc6c650fe6b53b923ba2d256d",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "27c65fee7b177188a8d41dc00fe10ff9b1d0ab7fc6c650fe6b53b923ba2d256d",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "63",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmp3wfasno9/program.py\", line 73, in <module>\n    assert j.count_leaves() == 6\n           ^^^^^^^^^^^^^^\nAttributeError: 'Node' object has no attribute 'count_leaves'"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ddc97880cb29f31238084815e4de95d0603bf0282373071c2887a1d29965cb7e",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ddc97880cb29f31238084815e4de95d0603bf0282373071c2887a1d29965cb7e",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ddc97880cb29f31238084815e4de95d0603bf0282373071c2887a1d29965cb7e",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ddc97880cb29f31238084815e4de95d0603bf0282373071c2887a1d29965cb7e",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ddc97880cb29f31238084815e4de95d0603bf0282373071c2887a1d29965cb7e",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ddc97880cb29f31238084815e4de95d0603bf0282373071c2887a1d29965cb7e",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "68",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpqn0go8o9/program.py\", line 37, in <module>\n    assert sum_of_prime_products_in_range(10, 20) == 12900\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name 'sum_of_prime_products_in_range' is not defined. Did you mean: 'sum_of_prime_products'?"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "576fd294eb30b55bb60969fd11d5ced468839f003d2b702f9b8b568e7cf6d45e",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "576fd294eb30b55bb60969fd11d5ced468839f003d2b702f9b8b568e7cf6d45e",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "576fd294eb30b55bb60969fd11d5ced468839f003d2b702f9b8b568e7cf6d45e",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "06297911e1e9757d56e034fb89edd27c56c0a055b6f53b3fcef806150363c8f9",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "576fd294eb30b55bb60969fd11d5ced468839f003d2b702f9b8b568e7cf6d45e",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "576fd294eb30b55bb60969fd11d5ced468839f003d2b702f9b8b568e7cf6d45e",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "72",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "cles([5, 4, 7, 3, 1, 2, 8, 6]), [[1, 5], [2, 4, 3, 7, 8, 6]])\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpig9ojhdc/program.py\", line 15, in find_cycles\n    current = permutation[current]\n              ~~~~~~~~~~~^^^^^^^^^\nIndexError: list index out of range"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "4087c8714344e64276672e27a04cb09d6d05d8d988a1adf9e5d877c812e28d2a",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "4087c8714344e64276672e27a04cb09d6d05d8d988a1adf9e5d877c812e28d2a",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "4087c8714344e64276672e27a04cb09d6d05d8d988a1adf9e5d877c812e28d2a",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "4087c8714344e64276672e27a04cb09d6d05d8d988a1adf9e5d877c812e28d2a",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "4087c8714344e64276672e27a04cb09d6d05d8d988a1adf9e5d877c812e28d2a",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "4087c8714344e64276672e27a04cb09d6d05d8d988a1adf9e5d877c812e28d2a",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "78",
+      "reference_failed": true,
+      "reference": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmprglyvpqn/program.py\", line 1, in <module>\n    from flask import Flask, request, jsonify\nModuleNotFoundError: No module named 'flask'"
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmp35_8lwy5/program.py\", line 1, in <module>\n    from flask import Flask, request, jsonify\nModuleNotFoundError: No module named 'flask'"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpznj7o83d/program.py\", line 1, in <module>\n    from flask import Flask, request, jsonify\nModuleNotFoundError: No module named 'flask'",
+          "code_hash": "b65aa0dcaba04387c8812ecd37079219d175e3b74a6d87562f54e9adfb3d4b24",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpznj7o83d/program.py\", line 1, in <module>\n    from flask import Flask, request, jsonify\nModuleNotFoundError: No module named 'flask'",
+          "code_hash": "b65aa0dcaba04387c8812ecd37079219d175e3b74a6d87562f54e9adfb3d4b24",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpznj7o83d/program.py\", line 1, in <module>\n    from flask import Flask, request, jsonify\nModuleNotFoundError: No module named 'flask'",
+          "code_hash": "b65aa0dcaba04387c8812ecd37079219d175e3b74a6d87562f54e9adfb3d4b24",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpznj7o83d/program.py\", line 1, in <module>\n    from flask import Flask, request, jsonify\nModuleNotFoundError: No module named 'flask'",
+          "code_hash": "b65aa0dcaba04387c8812ecd37079219d175e3b74a6d87562f54e9adfb3d4b24",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpznj7o83d/program.py\", line 1, in <module>\n    from flask import Flask, request, jsonify\nModuleNotFoundError: No module named 'flask'",
+          "code_hash": "b65aa0dcaba04387c8812ecd37079219d175e3b74a6d87562f54e9adfb3d4b24",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpznj7o83d/program.py\", line 1, in <module>\n    from flask import Flask, request, jsonify\nModuleNotFoundError: No module named 'flask'",
+          "code_hash": "b65aa0dcaba04387c8812ecd37079219d175e3b74a6d87562f54e9adfb3d4b24",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "81",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "ram.py\", line 82, in run_tests\n    test_find_existing_element()\n  File \"/tmp/tmpi3gm93vm/program.py\", line 50, in test_find_existing_element\n    assert node is not None and node.value == 2, \"Should find element 2\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Should find element 2"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "e6cf5f649b10b592df3e310e7da5043bc1ade3b47d4cb39c9e65f180881ce1b4",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "e6cf5f649b10b592df3e310e7da5043bc1ade3b47d4cb39c9e65f180881ce1b4",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "e6cf5f649b10b592df3e310e7da5043bc1ade3b47d4cb39c9e65f180881ce1b4",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "e6cf5f649b10b592df3e310e7da5043bc1ade3b47d4cb39c9e65f180881ce1b4",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "e6cf5f649b10b592df3e310e7da5043bc1ade3b47d4cb39c9e65f180881ce1b4",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "e6cf5f649b10b592df3e310e7da5043bc1ade3b47d4cb39c9e65f180881ce1b4",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "89",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpup1bay9k/program.py\", line 16, in <module>\n    assert isPalindrome(\"computer\") == False\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "d719c81e83d778d671261624659a7e41559d3489fb29023ddfbe244c9d75be8d",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "d719c81e83d778d671261624659a7e41559d3489fb29023ddfbe244c9d75be8d",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "d719c81e83d778d671261624659a7e41559d3489fb29023ddfbe244c9d75be8d",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "d719c81e83d778d671261624659a7e41559d3489fb29023ddfbe244c9d75be8d",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "d719c81e83d778d671261624659a7e41559d3489fb29023ddfbe244c9d75be8d",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "d719c81e83d778d671261624659a7e41559d3489fb29023ddfbe244c9d75be8d",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "92",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpewqa1cni/program.py\", line 8, in <module>\n    assert abs(heronArea(3, 4.5, 6) - 6.53) < .01\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "085687548b2a905849fb5edbf642d9e9da19824747892185c352572003655bdf",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "085687548b2a905849fb5edbf642d9e9da19824747892185c352572003655bdf",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "085687548b2a905849fb5edbf642d9e9da19824747892185c352572003655bdf",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "085687548b2a905849fb5edbf642d9e9da19824747892185c352572003655bdf",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "085687548b2a905849fb5edbf642d9e9da19824747892185c352572003655bdf",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "085687548b2a905849fb5edbf642d9e9da19824747892185c352572003655bdf",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "96",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/scipy/stats/_multivariate.py\", line 174, in __init__\n    raise np.linalg.LinAlgError(msg)\nnumpy.linalg.LinAlgError: When `allow_singular is False`, the input matrix must be symmetric positive definite."
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "68ff5af3d837d7120c0bf808ba866513c935e988cd64083bf8c2ee74ab93ad94",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "68ff5af3d837d7120c0bf808ba866513c935e988cd64083bf8c2ee74ab93ad94",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "68ff5af3d837d7120c0bf808ba866513c935e988cd64083bf8c2ee74ab93ad94",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "68ff5af3d837d7120c0bf808ba866513c935e988cd64083bf8c2ee74ab93ad94",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "68ff5af3d837d7120c0bf808ba866513c935e988cd64083bf8c2ee74ab93ad94",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "68ff5af3d837d7120c0bf808ba866513c935e988cd64083bf8c2ee74ab93ad94",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "101",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpscjmiikn/program.py\", line 60, in <module>\n    assert a.estimate_location([b, c, d, e, f, g]) == (3.0, 3.0)\n           ^^^^^^^^^^^^^^^^^^^\nAttributeError: 'House' object has no attribute 'estimate_location'"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a0050355373b9176dc244be5e0e9511b6da50cacda19b68591e52ba73f8aa47d",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a0050355373b9176dc244be5e0e9511b6da50cacda19b68591e52ba73f8aa47d",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a0050355373b9176dc244be5e0e9511b6da50cacda19b68591e52ba73f8aa47d",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "d028581d22da36af6ca2f02bc7f7aa8b7faf00e62a9ade66bf0face808452e73",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a0050355373b9176dc244be5e0e9511b6da50cacda19b68591e52ba73f8aa47d",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a0050355373b9176dc244be5e0e9511b6da50cacda19b68591e52ba73f8aa47d",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "102",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpfln5yafi/program.py\", line 25, in <module>\n    def acceptsString(dfa: DFA, word: List[Input]) -> bool:\n                           ^^^\nNameError: name 'DFA' is not defined. Did you mean: 'NFA'?"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpkwtby68q/program.py\", line 27, in <module>\n    def acceptsString(dfa: DFA, word: List[Input]) -> bool:\n                                      ^^^^\nNameError: name 'List' is not defined. Did you mean: 'list'?",
+          "code_hash": "07e714ca961304e8df930e46025b68af51177d71c83d2c7a7a6918037e13a6e0",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpkwtby68q/program.py\", line 27, in <module>\n    def acceptsString(dfa: DFA, word: List[Input]) -> bool:\n                                      ^^^^\nNameError: name 'List' is not defined. Did you mean: 'list'?",
+          "code_hash": "07e714ca961304e8df930e46025b68af51177d71c83d2c7a7a6918037e13a6e0",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpkwtby68q/program.py\", line 27, in <module>\n    def acceptsString(dfa: DFA, word: List[Input]) -> bool:\n                                      ^^^^\nNameError: name 'List' is not defined. Did you mean: 'list'?",
+          "code_hash": "07e714ca961304e8df930e46025b68af51177d71c83d2c7a7a6918037e13a6e0",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpkwtby68q/program.py\", line 27, in <module>\n    def acceptsString(dfa: DFA, word: List[Input]) -> bool:\n                                      ^^^^\nNameError: name 'List' is not defined. Did you mean: 'list'?",
+          "code_hash": "07e714ca961304e8df930e46025b68af51177d71c83d2c7a7a6918037e13a6e0",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpkwtby68q/program.py\", line 27, in <module>\n    def acceptsString(dfa: DFA, word: List[Input]) -> bool:\n                                      ^^^^\nNameError: name 'List' is not defined. Did you mean: 'list'?",
+          "code_hash": "07e714ca961304e8df930e46025b68af51177d71c83d2c7a7a6918037e13a6e0",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpkwtby68q/program.py\", line 27, in <module>\n    def acceptsString(dfa: DFA, word: List[Input]) -> bool:\n                                      ^^^^\nNameError: name 'List' is not defined. Did you mean: 'list'?",
+          "code_hash": "07e714ca961304e8df930e46025b68af51177d71c83d2c7a7a6918037e13a6e0",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "99",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "ph7yu7mvr/program.py\", line 94, in <module>\n    test_cache_statistics()\n  File \"/tmp/tmph7yu7mvr/program.py\", line 32, in test_cache_statistics\n    assert cache.get_hits() == 0, \"Hits initialization failed\"\n           ^^^^^^^^^^^^^^\nAttributeError: 'KeyValueCache' object has no attribute 'get_hits'"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "f5985e56c70c01334674cd329eaa0f0b3a654fa8639d09f57bdbc67aa0aa7645",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "f5985e56c70c01334674cd329eaa0f0b3a654fa8639d09f57bdbc67aa0aa7645",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "f5985e56c70c01334674cd329eaa0f0b3a654fa8639d09f57bdbc67aa0aa7645",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "f5985e56c70c01334674cd329eaa0f0b3a654fa8639d09f57bdbc67aa0aa7645",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "f5985e56c70c01334674cd329eaa0f0b3a654fa8639d09f57bdbc67aa0aa7645",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "f5985e56c70c01334674cd329eaa0f0b3a654fa8639d09f57bdbc67aa0aa7645",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "103",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "^^^^^^\n  File \"/tmp/tmprbv185ar/program.py\", line 28, in parse\n    return parseHelp(inputs, [])\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmprbv185ar/program.py\", line 17, in parseHelp\n    stack.insert(0, stack.pop() + stack.pop())\n                    ^^^^^^^^^^^\nIndexError: pop from empty list"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "([1, 2, \"+\"]) == 3\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmps6p8p1ld/program.py\", line 38, in parse\n    return parseHelp(inputs, [])\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmps6p8p1ld/program.py\", line 20, in parseHelp\n    raise Exception(\"Malformed input\")\nException: Malformed input",
+          "code_hash": "6535403d83aab7cd2622e8e131951c194080a632a7aea1890ddfe6b1c3a7aeb2",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "([1, 2, \"+\"]) == 3\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmps6p8p1ld/program.py\", line 38, in parse\n    return parseHelp(inputs, [])\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmps6p8p1ld/program.py\", line 20, in parseHelp\n    raise Exception(\"Malformed input\")\nException: Malformed input",
+          "code_hash": "6535403d83aab7cd2622e8e131951c194080a632a7aea1890ddfe6b1c3a7aeb2",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "failed",
+          "error": "([1, 2, \"+\"]) == 3\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmps6p8p1ld/program.py\", line 38, in parse\n    return parseHelp(inputs, [])\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmps6p8p1ld/program.py\", line 20, in parseHelp\n    raise Exception(\"Malformed input\")\nException: Malformed input",
+          "code_hash": "6535403d83aab7cd2622e8e131951c194080a632a7aea1890ddfe6b1c3a7aeb2",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "failed",
+          "error": "([1, 2, \"+\"]) == 3\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmps6p8p1ld/program.py\", line 38, in parse\n    return parseHelp(inputs, [])\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmps6p8p1ld/program.py\", line 20, in parseHelp\n    raise Exception(\"Malformed input\")\nException: Malformed input",
+          "code_hash": "6535403d83aab7cd2622e8e131951c194080a632a7aea1890ddfe6b1c3a7aeb2",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "failed",
+          "error": "([1, 2, \"+\"]) == 3\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmps6p8p1ld/program.py\", line 38, in parse\n    return parseHelp(inputs, [])\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmps6p8p1ld/program.py\", line 20, in parseHelp\n    raise Exception(\"Malformed input\")\nException: Malformed input",
+          "code_hash": "6535403d83aab7cd2622e8e131951c194080a632a7aea1890ddfe6b1c3a7aeb2",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "failed",
+          "error": "([1, 2, \"+\"]) == 3\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmps6p8p1ld/program.py\", line 38, in parse\n    return parseHelp(inputs, [])\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmps6p8p1ld/program.py\", line 20, in parseHelp\n    raise Exception(\"Malformed input\")\nException: Malformed input",
+          "code_hash": "6535403d83aab7cd2622e8e131951c194080a632a7aea1890ddfe6b1c3a7aeb2",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "106",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "e_neighbors = self.compute_alive_nearby_cells(i, j)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmph7vlg_ap/program.py\", line 44, in compute_alive_nearby_cells\n    count += 1 if self.grid[x][y] else 0\n                  ~~~~~~~~~~~~^^^\nIndexError: list index out of range"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "65f399fe53e7de2bb5d8cf62274e6678d49d0e7762971b28fd3de116f485a02b",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "65f399fe53e7de2bb5d8cf62274e6678d49d0e7762971b28fd3de116f485a02b",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "65f399fe53e7de2bb5d8cf62274e6678d49d0e7762971b28fd3de116f485a02b",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "65f399fe53e7de2bb5d8cf62274e6678d49d0e7762971b28fd3de116f485a02b",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "65f399fe53e7de2bb5d8cf62274e6678d49d0e7762971b28fd3de116f485a02b",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "65f399fe53e7de2bb5d8cf62274e6678d49d0e7762971b28fd3de116f485a02b",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "107",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "t):\n  File \"/tmp/tmp3co15uxq/program.py\", line 56, in <module>\n    assert Comparators.sort_with_tiebreaker(makeup, Comparators.by_word_count, Comparators.by_num_vowels) == [\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: type object 'Comparators' has no attribute 'sort_with_tiebreaker'"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "1b77ced4f7ef83eca977248455fe8780820ce08cb7214818084869db499ab395",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "1b77ced4f7ef83eca977248455fe8780820ce08cb7214818084869db499ab395",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "1b77ced4f7ef83eca977248455fe8780820ce08cb7214818084869db499ab395",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "1b77ced4f7ef83eca977248455fe8780820ce08cb7214818084869db499ab395",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "1b77ced4f7ef83eca977248455fe8780820ce08cb7214818084869db499ab395",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "1b77ced4f7ef83eca977248455fe8780820ce08cb7214818084869db499ab395",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "111",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpw8crqm5v/program.py\", line 46, in <module>\n    assert (gcd(i,j) == 1) == check_coprime_euler(i,j)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "aa0f3274bd7648bb65c1fcc733f7687793efa1131c966aa25a34ee5db4f97602",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "620b7e3d86ecbe97ff2b6f9e2da70085ab35b5ff11455773c8968481eaa73803",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "620b7e3d86ecbe97ff2b6f9e2da70085ab35b5ff11455773c8968481eaa73803",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "620b7e3d86ecbe97ff2b6f9e2da70085ab35b5ff11455773c8968481eaa73803",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "620b7e3d86ecbe97ff2b6f9e2da70085ab35b5ff11455773c8968481eaa73803",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "620b7e3d86ecbe97ff2b6f9e2da70085ab35b5ff11455773c8968481eaa73803",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "115",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpc8r6851b/program.py\", line 31, in <module>\n    assert combination_unlimited_rep(7, 5) == 330\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ca12fdeaf864d3f7acd049d126b98999a830f4442aa53bfc71ee56768d4269b5",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ca12fdeaf864d3f7acd049d126b98999a830f4442aa53bfc71ee56768d4269b5",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ca12fdeaf864d3f7acd049d126b98999a830f4442aa53bfc71ee56768d4269b5",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ca12fdeaf864d3f7acd049d126b98999a830f4442aa53bfc71ee56768d4269b5",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ca12fdeaf864d3f7acd049d126b98999a830f4442aa53bfc71ee56768d4269b5",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ca12fdeaf864d3f7acd049d126b98999a830f4442aa53bfc71ee56768d4269b5",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "116",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "au14/program.py\", line 47, in match\n    raise Parser.Malformed\n  File \"/tmp/tmpzkaqau14/program.py\", line 104, in <module>\n    p.parse([\"other\", \";\"])\n  File \"/tmp/tmpzkaqau14/program.py\", line 39, in parse\n    raise Parser.Malformed\nValueError: input is not in the language accepted by this grammar"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpytqv6c4j/program.py\", line 104, in <module>\n    assert p.parse([\"expr\", \";\"]) == ParseTree([\"expr\", \";\"], \"stmt\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "fe6b2223f2ae4baec382d8e6007899ac4aaa6297ee58e0f9c6eba74ed6e4ef97",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpytqv6c4j/program.py\", line 104, in <module>\n    assert p.parse([\"expr\", \";\"]) == ParseTree([\"expr\", \";\"], \"stmt\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "fe6b2223f2ae4baec382d8e6007899ac4aaa6297ee58e0f9c6eba74ed6e4ef97",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpytqv6c4j/program.py\", line 104, in <module>\n    assert p.parse([\"expr\", \";\"]) == ParseTree([\"expr\", \";\"], \"stmt\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "fe6b2223f2ae4baec382d8e6007899ac4aaa6297ee58e0f9c6eba74ed6e4ef97",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpytqv6c4j/program.py\", line 104, in <module>\n    assert p.parse([\"expr\", \";\"]) == ParseTree([\"expr\", \";\"], \"stmt\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "fe6b2223f2ae4baec382d8e6007899ac4aaa6297ee58e0f9c6eba74ed6e4ef97",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpytqv6c4j/program.py\", line 104, in <module>\n    assert p.parse([\"expr\", \";\"]) == ParseTree([\"expr\", \";\"], \"stmt\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "fe6b2223f2ae4baec382d8e6007899ac4aaa6297ee58e0f9c6eba74ed6e4ef97",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpytqv6c4j/program.py\", line 104, in <module>\n    assert p.parse([\"expr\", \";\"]) == ParseTree([\"expr\", \";\"], \"stmt\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "fe6b2223f2ae4baec382d8e6007899ac4aaa6297ee58e0f9c6eba74ed6e4ef97",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "120",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmp_q7uhs6b/program.py\", line 81, in <module>\n    assert quartile([1, 2]) == [[1], [], [2]]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {},
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "1442, 661, 1570, 1600]) == [[400, 600, 600], [661, 800, 1000, 1100, 1200, 1300], [1400, 1442, 1570, 1600]]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "4a7814bd8155bc215089ce87af4851fa03feb7799f5f1d803433fa39ba86f477",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "1442, 661, 1570, 1600]) == [[400, 600, 600], [661, 800, 1000, 1100, 1200, 1300], [1400, 1442, 1570, 1600]]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "4a7814bd8155bc215089ce87af4851fa03feb7799f5f1d803433fa39ba86f477",
+          "truncated": false
+        },
+        "vllm-ngram": {
+          "status": "failed",
+          "error": "1442, 661, 1570, 1600]) == [[400, 600, 600], [661, 800, 1000, 1100, 1200, 1300], [1400, 1442, 1570, 1600]]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "4a7814bd8155bc215089ce87af4851fa03feb7799f5f1d803433fa39ba86f477",
+          "truncated": false
+        },
+        "vllm-plain": {
+          "status": "failed",
+          "error": "1442, 661, 1570, 1600]) == [[400, 600, 600], [661, 800, 1000, 1100, 1200, 1300], [1400, 1442, 1570, 1600]]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "4a7814bd8155bc215089ce87af4851fa03feb7799f5f1d803433fa39ba86f477",
+          "truncated": false
+        },
+        "vllm-suffix32": {
+          "status": "failed",
+          "error": "1442, 661, 1570, 1600]) == [[400, 600, 600], [661, 800, 1000, 1100, 1200, 1300], [1400, 1442, 1570, 1600]]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "4a7814bd8155bc215089ce87af4851fa03feb7799f5f1d803433fa39ba86f477",
+          "truncated": false
+        },
+        "vllm-suffix8": {
+          "status": "failed",
+          "error": "1442, 661, 1570, 1600]) == [[400, 600, 600], [661, 800, 1000, 1100, 1200, 1300], [1400, 1442, 1570, 1600]]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "4a7814bd8155bc215089ce87af4851fa03feb7799f5f1d803433fa39ba86f477",
+          "truncated": false
+        }
+      }
+    }
+  ],
+  "models": [
+    "copy1",
+    "plain",
+    "vllm-ngram",
+    "vllm-plain",
+    "vllm-suffix32",
+    "vllm-suffix8"
+  ]
+}
