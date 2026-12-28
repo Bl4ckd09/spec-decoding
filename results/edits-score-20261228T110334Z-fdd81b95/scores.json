@@ -1,0 +1,2562 @@
+{
+  "folders": [
+    "results/lookup-20261227T140230Z-7db7dee9"
+  ],
+  "problems": [
+    {
+      "id": "1",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmplqmaiuik/program.py\", line 62, in <module>\n    cipher.caesar_cipher(0)\n    ^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'Cipher' object has no attribute 'caesar_cipher'"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5lnvfexw/program.py\", line 79, in <module>\n    assert caesar30['a'] == 'e'\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "8ac0264e790d77cb310231a5852bc4efd940477375f733b7d01e78084bfe5e7f"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5lnvfexw/program.py\", line 79, in <module>\n    assert caesar30['a'] == 'e'\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "8ac0264e790d77cb310231a5852bc4efd940477375f733b7d01e78084bfe5e7f"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5lnvfexw/program.py\", line 79, in <module>\n    assert caesar30['a'] == 'e'\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "8ac0264e790d77cb310231a5852bc4efd940477375f733b7d01e78084bfe5e7f"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpsb_rgyya/program.py\", line 94, in <module>\n    assert cipher.ciphers[\"test\"]['a'] == 'b'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "56c7a8ec5c584bf80540c530f278860d09e4dbe9ba842612a7fcd186f07b0794",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpsb_rgyya/program.py\", line 94, in <module>\n    assert cipher.ciphers[\"test\"]['a'] == 'b'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "56c7a8ec5c584bf80540c530f278860d09e4dbe9ba842612a7fcd186f07b0794",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpsb_rgyya/program.py\", line 94, in <module>\n    assert cipher.ciphers[\"test\"]['a'] == 'b'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "56c7a8ec5c584bf80540c530f278860d09e4dbe9ba842612a7fcd186f07b0794",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "2",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpknbhq3a6/program.py\", line 35, in <module>\n    assert round(Probability().covariance(4, 7, 3)) == 18\n                 ^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'Probability' object has no attribute 'covariance'. Did you mean: 'variance'?"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "6b87aa55d2d90ac4ee3065d4cf7208a7bd08497f2eb61b5720cf1a3524d9f42f"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "6b87aa55d2d90ac4ee3065d4cf7208a7bd08497f2eb61b5720cf1a3524d9f42f"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "6b87aa55d2d90ac4ee3065d4cf7208a7bd08497f2eb61b5720cf1a3524d9f42f"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "87b8ff45c03d20f0d6a3ea86f227e63528a786e0792c15cfad41927b5a1ffb0d",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "87b8ff45c03d20f0d6a3ea86f227e63528a786e0792c15cfad41927b5a1ffb0d",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "87b8ff45c03d20f0d6a3ea86f227e63528a786e0792c15cfad41927b5a1ffb0d",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "6",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmp88y_2gwz/program.py\", line 29, in <module>\n    assert box.peek() == \"test data\", \"Failed to initialize MyBox with data.\"\n           ^^^^^^^^\nAttributeError: 'MyBox' object has no attribute 'peek'"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "7c4db177ad6b0315e03717edb75be9db372a8afdfb1710144bf66a5f3e390eef"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "7c4db177ad6b0315e03717edb75be9db372a8afdfb1710144bf66a5f3e390eef"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "7c4db177ad6b0315e03717edb75be9db372a8afdfb1710144bf66a5f3e390eef"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c0e87525c08acb405a8c3a56f3f8c98f992fd0e3299941814ed9e66cb95f2759",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c0e87525c08acb405a8c3a56f3f8c98f992fd0e3299941814ed9e66cb95f2759",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c0e87525c08acb405a8c3a56f3f8c98f992fd0e3299941814ed9e66cb95f2759",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "7",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmp48we4vn1/program.py\", line 5, in <module>\n    assert celsius_to_fahrenheit(0) == 32\n           ^^^^^^^^^^^^^^^^^^^^^\nNameError: name 'celsius_to_fahrenheit' is not defined"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "bc46709a5c1ec80c8b066a8174b9c737ec3b832f9423a32034a9c992d48d63d0"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "bc46709a5c1ec80c8b066a8174b9c737ec3b832f9423a32034a9c992d48d63d0"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "bc46709a5c1ec80c8b066a8174b9c737ec3b832f9423a32034a9c992d48d63d0"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "bc46709a5c1ec80c8b066a8174b9c737ec3b832f9423a32034a9c992d48d63d0",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "bc46709a5c1ec80c8b066a8174b9c737ec3b832f9423a32034a9c992d48d63d0",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "bc46709a5c1ec80c8b066a8174b9c737ec3b832f9423a32034a9c992d48d63d0",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "10",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpte06nrx6/program.py\", line 27, in <module>\n    assert parser.header() == [\"bim\", \"boom\", \"bam\", \"bap\"]\n           ^^^^^^^^^^^^^\nAttributeError: 'CSVParser' object has no attribute 'header'"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "9a95ec060572c5baf9b4b6dde982b39be45d1691a710a08fc4ac93f5bb28c1cd"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "9a95ec060572c5baf9b4b6dde982b39be45d1691a710a08fc4ac93f5bb28c1cd"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "9a95ec060572c5baf9b4b6dde982b39be45d1691a710a08fc4ac93f5bb28c1cd"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "4977e1d2c8ff96e06406c0a92d82d5b04481b4ab3f17ebf2bca35798c191574d",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "4977e1d2c8ff96e06406c0a92d82d5b04481b4ab3f17ebf2bca35798c191574d",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "4977e1d2c8ff96e06406c0a92d82d5b04481b4ab3f17ebf2bca35798c191574d",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "12",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmph0__j7x8/program.py\", line 42, in <module>\n    assert e == e.remove(1)\n           ^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "772db453a5cc90d139e4652b09fbc0fa2be43ef20e5f89831cd3a15ae568e769"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "772db453a5cc90d139e4652b09fbc0fa2be43ef20e5f89831cd3a15ae568e769"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "772db453a5cc90d139e4652b09fbc0fa2be43ef20e5f89831cd3a15ae568e769"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "d76168cca81bde849bf5873b4b78e2a115c4eff9086f2fdd2258422a8d282f89",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "d76168cca81bde849bf5873b4b78e2a115c4eff9086f2fdd2258422a8d282f89",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "d76168cca81bde849bf5873b4b78e2a115c4eff9086f2fdd2258422a8d282f89",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "14",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmptofr4fg6/program.py\", line 59, in <module>\n    assert False\n           ^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "8d74f68aed22ef36049035eb14475e649af00a5e6a75dbf7cb0f8ce28b5da27e"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "8d74f68aed22ef36049035eb14475e649af00a5e6a75dbf7cb0f8ce28b5da27e"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "88aff07dffd6023082e9631f2700446c857f042cdbc9bafe9720cdeb0f4fd8b6"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ae783640ef93073b581063a56f2650406feec9b4b70073b01ba312e49608fce5",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ae783640ef93073b581063a56f2650406feec9b4b70073b01ba312e49608fce5",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "ae783640ef93073b581063a56f2650406feec9b4b70073b01ba312e49608fce5",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "16",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "mp/tmp_z44z0ev/program.py\", line 65, in <module>\n    assert BinOp(Number(1), \"*\", Number(2)).eval({}) == 2\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmp_z44z0ev/program.py\", line 29, in eval\n    raise ValueError(f\"Unknown operator: {self.op}\")\nValueError: Unknown operator: *"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "2c413366345ee275371efdc4ca30cf66232db7888bbae8ba2add7f74305ae59b"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "2c413366345ee275371efdc4ca30cf66232db7888bbae8ba2add7f74305ae59b"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "2c413366345ee275371efdc4ca30cf66232db7888bbae8ba2add7f74305ae59b"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "2c413366345ee275371efdc4ca30cf66232db7888bbae8ba2add7f74305ae59b",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "2c413366345ee275371efdc4ca30cf66232db7888bbae8ba2add7f74305ae59b",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "2c413366345ee275371efdc4ca30cf66232db7888bbae8ba2add7f74305ae59b",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "23",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": ">\n    trainer0 = BPETokenizerTrainer(training_set=training_set, max_num_merges=250, max_num_tokens=100)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: BPETokenizerTrainer.__init__() got an unexpected keyword argument 'max_num_tokens'"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp2nq704q5/program.py\", line 94, in <module>\n    assert set(trainer2.get_lookup_table().keys()) == set([c for c in training_set[:10]])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "7622da6cee14d21cc613f8713c6b0cd39bd5791aced03b34e0680bf74d3acdea"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp2nq704q5/program.py\", line 94, in <module>\n    assert set(trainer2.get_lookup_table().keys()) == set([c for c in training_set[:10]])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "7622da6cee14d21cc613f8713c6b0cd39bd5791aced03b34e0680bf74d3acdea"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp2nq704q5/program.py\", line 94, in <module>\n    assert set(trainer2.get_lookup_table().keys()) == set([c for c in training_set[:10]])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "7622da6cee14d21cc613f8713c6b0cd39bd5791aced03b34e0680bf74d3acdea"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp2nq704q5/program.py\", line 94, in <module>\n    assert set(trainer2.get_lookup_table().keys()) == set([c for c in training_set[:10]])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "7622da6cee14d21cc613f8713c6b0cd39bd5791aced03b34e0680bf74d3acdea",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp2nq704q5/program.py\", line 94, in <module>\n    assert set(trainer2.get_lookup_table().keys()) == set([c for c in training_set[:10]])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "7622da6cee14d21cc613f8713c6b0cd39bd5791aced03b34e0680bf74d3acdea",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp2nq704q5/program.py\", line 94, in <module>\n    assert set(trainer2.get_lookup_table().keys()) == set([c for c in training_set[:10]])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "7622da6cee14d21cc613f8713c6b0cd39bd5791aced03b34e0680bf74d3acdea",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "29",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpwuit3s6z/program.py\", line 127, in <module>\n    assert set(individual) == city_set\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "3ebb0d778d94e1ec4e3da9825ef5046e79bc6a2dd1be02d9c4fe14433dbb48c7"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "3ebb0d778d94e1ec4e3da9825ef5046e79bc6a2dd1be02d9c4fe14433dbb48c7"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "3ebb0d778d94e1ec4e3da9825ef5046e79bc6a2dd1be02d9c4fe14433dbb48c7"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "03031e570a5b144451dad1a5576fc729c0b5693706a838f5f6747d837ebfd352",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "03031e570a5b144451dad1a5576fc729c0b5693706a838f5f6747d837ebfd352",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "03031e570a5b144451dad1a5576fc729c0b5693706a838f5f6747d837ebfd352",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "30",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmp0ykblumv/program.py\", line 40, in <module>\n    actual = torch.tensor(cross_correlation(image, kernel, pad))\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: cross_correlation() takes 2 positional arguments but 3 were given"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": " recent call last):\n  File \"/tmp/tmppu0ze3ug/program.py\", line 48, in <module>\n    assert torch.all(torch.abs(expected - actual) < 0.001) == True\n                               ~~~~~~~~~^~~~~~~~\nRuntimeError: The size of tensor a (13) must match the size of tensor b (9) at non-singleton dimension 3",
+            "code_hash": "a0ba1856163ae7de128c381043dee9aaacbbd21b8ca70655d04957c58524ac6a"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": " recent call last):\n  File \"/tmp/tmppu0ze3ug/program.py\", line 48, in <module>\n    assert torch.all(torch.abs(expected - actual) < 0.001) == True\n                               ~~~~~~~~~^~~~~~~~\nRuntimeError: The size of tensor a (13) must match the size of tensor b (9) at non-singleton dimension 3",
+            "code_hash": "a0ba1856163ae7de128c381043dee9aaacbbd21b8ca70655d04957c58524ac6a"
+          },
+          "copy": {
+            "status": "failed",
+            "error": " recent call last):\n  File \"/tmp/tmppu0ze3ug/program.py\", line 48, in <module>\n    assert torch.all(torch.abs(expected - actual) < 0.001) == True\n                               ~~~~~~~~~^~~~~~~~\nRuntimeError: The size of tensor a (13) must match the size of tensor b (9) at non-singleton dimension 3",
+            "code_hash": "a0ba1856163ae7de128c381043dee9aaacbbd21b8ca70655d04957c58524ac6a"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "b02a3977f998a8442e0d69cf6a3bb8b0c02a608d1f26a727c8eabaf98dcdeea8",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "b02a3977f998a8442e0d69cf6a3bb8b0c02a608d1f26a727c8eabaf98dcdeea8",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "b02a3977f998a8442e0d69cf6a3bb8b0c02a608d1f26a727c8eabaf98dcdeea8",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "37",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpphih57_p/program.py\", line 67, in <module>\n    g.add_edge(Edge(n1, n2, 0))\n               ^^^^^^^^^^^^^^^\n  File \"/tmp/tmpphih57_p/program.py\", line 24, in __init__\n    assert weight > 0\n           ^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpy45g1pt2/program.py\", line 90, in <module>\n    g.add_edge(Edge(n1, n2, 0))\n               ^^^^^^^^^^^^^^^\n  File \"/tmp/tmpy45g1pt2/program.py\", line 24, in __init__\n    assert weight > 0\n           ^^^^^^^^^^\nAssertionError",
+            "code_hash": "07b1f3fb2a1290c56be8678f5b0abf37164b8ff57a8367442c05f8450c33a21d"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpy45g1pt2/program.py\", line 90, in <module>\n    g.add_edge(Edge(n1, n2, 0))\n               ^^^^^^^^^^^^^^^\n  File \"/tmp/tmpy45g1pt2/program.py\", line 24, in __init__\n    assert weight > 0\n           ^^^^^^^^^^\nAssertionError",
+            "code_hash": "07b1f3fb2a1290c56be8678f5b0abf37164b8ff57a8367442c05f8450c33a21d"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpy45g1pt2/program.py\", line 90, in <module>\n    g.add_edge(Edge(n1, n2, 0))\n               ^^^^^^^^^^^^^^^\n  File \"/tmp/tmpy45g1pt2/program.py\", line 24, in __init__\n    assert weight > 0\n           ^^^^^^^^^^\nAssertionError",
+            "code_hash": "07b1f3fb2a1290c56be8678f5b0abf37164b8ff57a8367442c05f8450c33a21d"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5ccyn_3d/program.py\", line 89, in <module>\n    g.add_edge(Edge(n1, n2, 0))\n               ^^^^^^^^^^^^^^^\n  File \"/tmp/tmp5ccyn_3d/program.py\", line 24, in __init__\n    assert weight > 0\n           ^^^^^^^^^^\nAssertionError",
+          "code_hash": "e828c415297c18df29b9779f4221d279d5950cdf8bbc0bc01df03a94dacafa21",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5ccyn_3d/program.py\", line 89, in <module>\n    g.add_edge(Edge(n1, n2, 0))\n               ^^^^^^^^^^^^^^^\n  File \"/tmp/tmp5ccyn_3d/program.py\", line 24, in __init__\n    assert weight > 0\n           ^^^^^^^^^^\nAssertionError",
+          "code_hash": "e828c415297c18df29b9779f4221d279d5950cdf8bbc0bc01df03a94dacafa21",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5ccyn_3d/program.py\", line 89, in <module>\n    g.add_edge(Edge(n1, n2, 0))\n               ^^^^^^^^^^^^^^^\n  File \"/tmp/tmp5ccyn_3d/program.py\", line 24, in __init__\n    assert weight > 0\n           ^^^^^^^^^^\nAssertionError",
+          "code_hash": "e828c415297c18df29b9779f4221d279d5950cdf8bbc0bc01df03a94dacafa21",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "38",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": " 54, in <module>\n    assert empty.average_gpa() == None\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmptpoy1j9b/program.py\", line 21, in average_gpa\n    return total / len(self.students)\n           ^^^^^\nUnboundLocalError: cannot access local variable 'total' where it is not associated with a value"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "ck (most recent call last):\n  File \"/tmp/tmpzor4bwk9/program.py\", line 59, in <module>\n    assert \"for\" not in after_source and \"while\" not in after_source and \"map\" not in after_source\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "f0102b9942998c1f0069d6a5338d268124d25f0fe67e24e3e7af8d348b421392"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "ck (most recent call last):\n  File \"/tmp/tmpzor4bwk9/program.py\", line 59, in <module>\n    assert \"for\" not in after_source and \"while\" not in after_source and \"map\" not in after_source\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "f0102b9942998c1f0069d6a5338d268124d25f0fe67e24e3e7af8d348b421392"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "ck (most recent call last):\n  File \"/tmp/tmpzor4bwk9/program.py\", line 59, in <module>\n    assert \"for\" not in after_source and \"while\" not in after_source and \"map\" not in after_source\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "f0102b9942998c1f0069d6a5338d268124d25f0fe67e24e3e7af8d348b421392"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "ck (most recent call last):\n  File \"/tmp/tmp8ecg_m5k/program.py\", line 54, in <module>\n    assert \"for\" not in after_source and \"while\" not in after_source and \"map\" not in after_source\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "e6d2252925e26cd2da68fe1ea79bf948581222e8dda2a6e0ea7a83247ee9a01e",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "failed",
+          "error": "ck (most recent call last):\n  File \"/tmp/tmp8ecg_m5k/program.py\", line 54, in <module>\n    assert \"for\" not in after_source and \"while\" not in after_source and \"map\" not in after_source\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "e6d2252925e26cd2da68fe1ea79bf948581222e8dda2a6e0ea7a83247ee9a01e",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "ck (most recent call last):\n  File \"/tmp/tmp8ecg_m5k/program.py\", line 54, in <module>\n    assert \"for\" not in after_source and \"while\" not in after_source and \"map\" not in after_source\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "e6d2252925e26cd2da68fe1ea79bf948581222e8dda2a6e0ea7a83247ee9a01e",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "39",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpnxiqhh1e/program.py\", line 18, in <module>\n    assert vowel_count('adspirate meis primaque ab origine mundi') == 15\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp6kred9qw/program.py\", line 28, in <module>\n    assert vowel_count('adspirate meis primaque ab origine mundi') == 15\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "008b654848cb1dcb2eac0ab23211dfb750783ddae6f10261dcdd06e0b4a0c88d"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp6kred9qw/program.py\", line 28, in <module>\n    assert vowel_count('adspirate meis primaque ab origine mundi') == 15\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "008b654848cb1dcb2eac0ab23211dfb750783ddae6f10261dcdd06e0b4a0c88d"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp6kred9qw/program.py\", line 28, in <module>\n    assert vowel_count('adspirate meis primaque ab origine mundi') == 15\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "008b654848cb1dcb2eac0ab23211dfb750783ddae6f10261dcdd06e0b4a0c88d"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp8teipiaf/program.py\", line 30, in <module>\n    assert vowel_count('In nova fert animus mut@tas dicere 7formas;') == 14\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "726cf66fe1e52fc69afe8dec20c441d1f3cb16f66d973bfc0ccc962152ed97ba",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp8teipiaf/program.py\", line 30, in <module>\n    assert vowel_count('In nova fert animus mut@tas dicere 7formas;') == 14\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "726cf66fe1e52fc69afe8dec20c441d1f3cb16f66d973bfc0ccc962152ed97ba",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp8teipiaf/program.py\", line 30, in <module>\n    assert vowel_count('In nova fert animus mut@tas dicere 7formas;') == 14\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "726cf66fe1e52fc69afe8dec20c441d1f3cb16f66d973bfc0ccc962152ed97ba",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "45",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmp406lass3/program.py\", line 34, in <module>\n    assert double_consonant('th') == False\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "7ac83f8f38def517dcc2034530b74b2fe0bef7d9999843b076f7ac0caa35f44e"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "7ac83f8f38def517dcc2034530b74b2fe0bef7d9999843b076f7ac0caa35f44e"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "7ac83f8f38def517dcc2034530b74b2fe0bef7d9999843b076f7ac0caa35f44e"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a8c85b89d58f73b9fd411212b1144d2ff75c51a868db2c18520f3fb8aa98247e",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a8c85b89d58f73b9fd411212b1144d2ff75c51a868db2c18520f3fb8aa98247e",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a8c85b89d58f73b9fd411212b1144d2ff75c51a868db2c18520f3fb8aa98247e",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "46",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmp2vo3j1jg/program.py\", line 34, in <module>\n    assert consonant_within('quem dixere chaos: rudis indigestaque moles') == 4\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp_sjcg35x/program.py\", line 37, in <module>\n    assert consonant_within('quem dixere chaos: rudis indigestaque moles') == 4\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "af28ba3622155237ce0156526c3883ed67a4921c67f3f9766e34000840132f81"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp_sjcg35x/program.py\", line 37, in <module>\n    assert consonant_within('quem dixere chaos: rudis indigestaque moles') == 4\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "af28ba3622155237ce0156526c3883ed67a4921c67f3f9766e34000840132f81"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp_sjcg35x/program.py\", line 37, in <module>\n    assert consonant_within('quem dixere chaos: rudis indigestaque moles') == 4\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "af28ba3622155237ce0156526c3883ed67a4921c67f3f9766e34000840132f81"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp6_gnj9jz/program.py\", line 37, in <module>\n    assert consonant_within('quem dixere chaos: rudis indigestaque moles') == 4\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "5add88cb45affb4d31dcf49b12efccc0d5651bb0017aa203afbac143a6dce707",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp6_gnj9jz/program.py\", line 37, in <module>\n    assert consonant_within('quem dixere chaos: rudis indigestaque moles') == 4\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "5add88cb45affb4d31dcf49b12efccc0d5651bb0017aa203afbac143a6dce707",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmp6_gnj9jz/program.py\", line 37, in <module>\n    assert consonant_within('quem dixere chaos: rudis indigestaque moles') == 4\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "5add88cb45affb4d31dcf49b12efccc0d5651bb0017aa203afbac143a6dce707",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "48",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmp7hei7ljd/program.py\", line 12, in <module>\n    assert max_sublstay_sum([-2, -3, 4, -1, -2, 1, 5, -3]) == (7, 2, 6)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5j_fby11/program.py\", line 23, in <module>\n    assert max_sublstay_sum([-2, -3, 4, -1, -2, 1, 5, -3]) == (7, 2, 6)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "ac7339e12eb54f622074d1f1df860ee8dc91e3b1945f92da431a49e3b2b8c927"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5j_fby11/program.py\", line 23, in <module>\n    assert max_sublstay_sum([-2, -3, 4, -1, -2, 1, 5, -3]) == (7, 2, 6)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "ac7339e12eb54f622074d1f1df860ee8dc91e3b1945f92da431a49e3b2b8c927"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp5j_fby11/program.py\", line 23, in <module>\n    assert max_sublstay_sum([-2, -3, 4, -1, -2, 1, 5, -3]) == (7, 2, 6)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "ac7339e12eb54f622074d1f1df860ee8dc91e3b1945f92da431a49e3b2b8c927"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "3593ca887c54b2ab635b30d9dccb9ce002ca3ab8e3e8ed2c11d9f322a92afdd1",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "3593ca887c54b2ab635b30d9dccb9ce002ca3ab8e3e8ed2c11d9f322a92afdd1",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "3593ca887c54b2ab635b30d9dccb9ce002ca3ab8e3e8ed2c11d9f322a92afdd1",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "49",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpx1q60oe0/program.py\", line 25, in <module>\n    assert binary_search([0, 1, 3, 3, 4, 5, 6], 3) == 2\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "c18274abb2b99e597d320076b79c795579da6846a94102858d5b83dfa51a813a"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "c18274abb2b99e597d320076b79c795579da6846a94102858d5b83dfa51a813a"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "c18274abb2b99e597d320076b79c795579da6846a94102858d5b83dfa51a813a"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "9c49a8fdb0ff781609d075246bdb25b56c1a6c5585f9eeabf2b2f5749ed136c0",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "9c49a8fdb0ff781609d075246bdb25b56c1a6c5585f9eeabf2b2f5749ed136c0",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "9c49a8fdb0ff781609d075246bdb25b56c1a6c5585f9eeabf2b2f5749ed136c0",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "50",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmp1t1bdu4u/program.py\", line 29, in <module>\n    assert syllable_count('ante mare et terras et quod tegit omnia caelum') == 17\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpjy7jk34d/program.py\", line 44, in <module>\n    assert syllable_count('ante mare et terras et quod tegit omnia caelum') == 17\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "3c48ab7e310b81be78281ce8e8120e3ddac9e14fdc9798b2d10416b839e81973"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp64pawez2/program.py\", line 44, in <module>\n    assert syllable_count('ante mare et terras et quod tegit omnia caelum') == 17\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "31478602e28fbf74335f068f7a78992109f89b6c9f6da34f12cb30cc881e2fb9"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp64pawez2/program.py\", line 44, in <module>\n    assert syllable_count('ante mare et terras et quod tegit omnia caelum') == 17\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "31478602e28fbf74335f068f7a78992109f89b6c9f6da34f12cb30cc881e2fb9"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpzls_e2ys/program.py\", line 46, in <module>\n    assert syllable_count('mollia cum duris sine pondere habentia pondus') == 16\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "0d7f3cd9eebe80bcb5650e9846a04800c563b86178b7909f304563af9e02522b",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpzls_e2ys/program.py\", line 46, in <module>\n    assert syllable_count('mollia cum duris sine pondere habentia pondus') == 16\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "0d7f3cd9eebe80bcb5650e9846a04800c563b86178b7909f304563af9e02522b",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpzls_e2ys/program.py\", line 46, in <module>\n    assert syllable_count('mollia cum duris sine pondere habentia pondus') == 16\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "0d7f3cd9eebe80bcb5650e9846a04800c563b86178b7909f304563af9e02522b",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "51",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmptsw92qu8/program.py\", line 71, in <module>\n    alice_mm2 = ceo.find_manager_n(\"Alice\", 2)\n                ^^^^^^^^^^^^^^^^^^\nAttributeError: 'Manager' object has no attribute 'find_manager_n'"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpxy3noa_a/program.py\", line 88, in <module>\n    assert alice_mm3 == sorted(\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError: Test 1 Failed: ['Manager2', 'Manager3']",
+            "code_hash": "e3af9e1e150b3d441f9dd6d4c60640445d7f880259f4dfe53f511d83a6cbf520"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "e64556e7acd9af275836fb4d8121194574bd0197298d62bbf8a3fdcdfdc0fdf5"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "e64556e7acd9af275836fb4d8121194574bd0197298d62bbf8a3fdcdfdc0fdf5"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "9fe3bab2d9e5e9cd9fe6f9f1ccb2f02914af75620244f2e31847269464bdb3e8",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "9fe3bab2d9e5e9cd9fe6f9f1ccb2f02914af75620244f2e31847269464bdb3e8",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "9fe3bab2d9e5e9cd9fe6f9f1ccb2f02914af75620244f2e31847269464bdb3e8",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "52",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpkudjxadz/program.py\", line 39, in <module>\n    soln = magic_square(order)\n           ^^^^^^^^^^^^^^^^^^^\nTypeError: magic_square() takes 0 positional arguments but 1 was given"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "98c029bd9d8600a5586ab6dc2a6e7e6eb4e88cb06c312a5cf9c7c6e0a95956cd"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "98c029bd9d8600a5586ab6dc2a6e7e6eb4e88cb06c312a5cf9c7c6e0a95956cd"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "98c029bd9d8600a5586ab6dc2a6e7e6eb4e88cb06c312a5cf9c7c6e0a95956cd"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "58f56740e812c6ee8a26d0c7786b5a6d00e6b3e95e693f12ee210efe15d5eed4",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "b46170129e4a665c42f01c0dab264774e1e911a32fb29c2a9f33deebc8069a35",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "58f56740e812c6ee8a26d0c7786b5a6d00e6b3e95e693f12ee210efe15d5eed4",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "54",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmptchw6fiw/program.py\", line 124, in <module>\n    gs = GoodStrategy()\n         ^^^^^^^^^^^^\nNameError: name 'GoodStrategy' is not defined"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "    assert g.player1Won()\n           ^^^^^^^^^^^^^^\n  File \"/tmp/tmpsdxgllm8/program.py\", line 50, in player1Won\n    move = strat.returnMove(self.board)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpsdxgllm8/program.py\", line 23, in returnMove\n    raise Exception\nException",
+            "code_hash": "03356ae1451388bc979c429d4a5998f7d1e832b426a861a2826bfe249eff5ab6"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "    assert g.player1Won()\n           ^^^^^^^^^^^^^^\n  File \"/tmp/tmpsdxgllm8/program.py\", line 50, in player1Won\n    move = strat.returnMove(self.board)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpsdxgllm8/program.py\", line 23, in returnMove\n    raise Exception\nException",
+            "code_hash": "03356ae1451388bc979c429d4a5998f7d1e832b426a861a2826bfe249eff5ab6"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "    assert g.player1Won()\n           ^^^^^^^^^^^^^^\n  File \"/tmp/tmpsdxgllm8/program.py\", line 50, in player1Won\n    move = strat.returnMove(self.board)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpsdxgllm8/program.py\", line 23, in returnMove\n    raise Exception\nException",
+            "code_hash": "03356ae1451388bc979c429d4a5998f7d1e832b426a861a2826bfe249eff5ab6"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "    assert g.player1Won()\n           ^^^^^^^^^^^^^^\n  File \"/tmp/tmpdg0rfxkl/program.py\", line 56, in player1Won\n    move = strat.returnMove(self.board)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpdg0rfxkl/program.py\", line 23, in returnMove\n    raise Exception\nException",
+          "code_hash": "9f8586d7401e562f158c3e99341972b184a63a9c238a9b5c5f5e6cd13c7f6686",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "failed",
+          "error": "    assert g.player1Won()\n           ^^^^^^^^^^^^^^\n  File \"/tmp/tmpdg0rfxkl/program.py\", line 56, in player1Won\n    move = strat.returnMove(self.board)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpdg0rfxkl/program.py\", line 23, in returnMove\n    raise Exception\nException",
+          "code_hash": "9f8586d7401e562f158c3e99341972b184a63a9c238a9b5c5f5e6cd13c7f6686",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "    assert g.player1Won()\n           ^^^^^^^^^^^^^^\n  File \"/tmp/tmpdg0rfxkl/program.py\", line 56, in player1Won\n    move = strat.returnMove(self.board)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpdg0rfxkl/program.py\", line 23, in returnMove\n    raise Exception\nException",
+          "code_hash": "9f8586d7401e562f158c3e99341972b184a63a9c238a9b5c5f5e6cd13c7f6686",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "57",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmp0n6cv141/program.py\", line 6, in <module>\n    assert concatenate_nums(\"the cat  chased  the mouse\") == \"the mouse  chased  the cat\"\n           ^^^^^^^^^^^^^^^^\nNameError: name 'concatenate_nums' is not defined"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpjyvants8/program.py\", line 11, in <module>\n    assert concatenate_nums(\"the cat  chased  the mouse\") == \"the mouse  chased  the cat\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "7d13280fb7d6192e306b37847d4370ef5e333fb4443d2662c06d400e69175785"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpjyvants8/program.py\", line 11, in <module>\n    assert concatenate_nums(\"the cat  chased  the mouse\") == \"the mouse  chased  the cat\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "7d13280fb7d6192e306b37847d4370ef5e333fb4443d2662c06d400e69175785"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpjyvants8/program.py\", line 11, in <module>\n    assert concatenate_nums(\"the cat  chased  the mouse\") == \"the mouse  chased  the cat\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "7d13280fb7d6192e306b37847d4370ef5e333fb4443d2662c06d400e69175785"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpy1yjhmqo/program.py\", line 11, in <module>\n    assert concatenate_nums(\"the cat  chased  the mouse\") == \"the mouse  chased  the cat\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "45e6131a00065e239c96a46d2d91a97b5e18ae10ca5bd353da11c8100b1812f3",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpy1yjhmqo/program.py\", line 11, in <module>\n    assert concatenate_nums(\"the cat  chased  the mouse\") == \"the mouse  chased  the cat\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "45e6131a00065e239c96a46d2d91a97b5e18ae10ca5bd353da11c8100b1812f3",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpy1yjhmqo/program.py\", line 11, in <module>\n    assert concatenate_nums(\"the cat  chased  the mouse\") == \"the mouse  chased  the cat\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "45e6131a00065e239c96a46d2d91a97b5e18ae10ca5bd353da11c8100b1812f3",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "59",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": "Warning: \nA value is trying to be set on a copy of a slice from a DataFrame.\nTry using .loc[row_indexer,col_indexer] = value instead\n\nSee the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy\n  negative_data[label] = 0"
+      },
+      "before": {
+        "status": "failed",
+        "error": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "d2ff370ebbb488cf94c4f0335aad95df5d967e7da69edfcd4ae70c6ad09513aa"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "d2ff370ebbb488cf94c4f0335aad95df5d967e7da69edfcd4ae70c6ad09513aa"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "d2ff370ebbb488cf94c4f0335aad95df5d967e7da69edfcd4ae70c6ad09513aa"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "Warning: \nA value is trying to be set on a copy of a slice from a DataFrame.\nTry using .loc[row_indexer,col_indexer] = value instead\n\nSee the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy\n  negative_data[label] = 0",
+          "code_hash": "fee41631821cb688ab202bee1be571770adc8f3c886389e54b329fd3aa94da7e",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "Warning: \nA value is trying to be set on a copy of a slice from a DataFrame.\nTry using .loc[row_indexer,col_indexer] = value instead\n\nSee the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy\n  negative_data[label] = 0",
+          "code_hash": "fee41631821cb688ab202bee1be571770adc8f3c886389e54b329fd3aa94da7e",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "Warning: \nA value is trying to be set on a copy of a slice from a DataFrame.\nTry using .loc[row_indexer,col_indexer] = value instead\n\nSee the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy\n  negative_data[label] = 0",
+          "code_hash": "fee41631821cb688ab202bee1be571770adc8f3c886389e54b329fd3aa94da7e",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "61",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmp17msod3c/program.py\", line 42, in <module>\n    assert np.allclose(\n           ^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpot6k_l04/program.py\", line 48, in <module>\n    assert np.isclose(model1.alpha_, 2.00)\n                      ^^^^^^^^^^^^^\nAttributeError: 'Ridge' object has no attribute 'alpha_'. Did you mean: 'alpha'?",
+            "code_hash": "aa5da3f081cbc1d06ced5dc64d0d3844c0fb6108f3b83bb3ce5f3a97880271b4"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpot6k_l04/program.py\", line 48, in <module>\n    assert np.isclose(model1.alpha_, 2.00)\n                      ^^^^^^^^^^^^^\nAttributeError: 'Ridge' object has no attribute 'alpha_'. Did you mean: 'alpha'?",
+            "code_hash": "aa5da3f081cbc1d06ced5dc64d0d3844c0fb6108f3b83bb3ce5f3a97880271b4"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpot6k_l04/program.py\", line 48, in <module>\n    assert np.isclose(model1.alpha_, 2.00)\n                      ^^^^^^^^^^^^^\nAttributeError: 'Ridge' object has no attribute 'alpha_'. Did you mean: 'alpha'?",
+            "code_hash": "aa5da3f081cbc1d06ced5dc64d0d3844c0fb6108f3b83bb3ce5f3a97880271b4"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "on3.12/site-packages/numpy/ma/core.py:2820: RuntimeWarning: invalid value encountered in cast\n  _data = np.array(data, dtype=dtype, copy=copy,\nTraceback (most recent call last):\n  File \"/tmp/tmphdy9r801/program.py\", line 46, in <module>\n    assert np.allclose(\n           ^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "7eeeda20664ccf150b6f2d6cd21a2d2fdf58b3641ff6f3cee9eca284a88a75ff",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "failed",
+          "error": "on3.12/site-packages/numpy/ma/core.py:2820: RuntimeWarning: invalid value encountered in cast\n  _data = np.array(data, dtype=dtype, copy=copy,\nTraceback (most recent call last):\n  File \"/tmp/tmphdy9r801/program.py\", line 46, in <module>\n    assert np.allclose(\n           ^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "7eeeda20664ccf150b6f2d6cd21a2d2fdf58b3641ff6f3cee9eca284a88a75ff",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "on3.12/site-packages/numpy/ma/core.py:2820: RuntimeWarning: invalid value encountered in cast\n  _data = np.array(data, dtype=dtype, copy=copy,\nTraceback (most recent call last):\n  File \"/tmp/tmphdy9r801/program.py\", line 46, in <module>\n    assert np.allclose(\n           ^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "7eeeda20664ccf150b6f2d6cd21a2d2fdf58b3641ff6f3cee9eca284a88a75ff",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "65",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpex5mxrfw/program.py\", line 94, in <module>\n    assert p_higher_rating.against(p_lower_rating) == p_higher_rating\n           ^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'Player' object has no attribute 'against'"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "in <module>\n    root.play()\n  File \"/tmp/tmpv0pxolha/program.py\", line 48, in play\n    self.left.play()\n  File \"/tmp/tmpv0pxolha/program.py\", line 49, in play\n    self.left = self.left.who_won()\n                ^^^^^^^^^^^^^^^^^\nAttributeError: 'TournamentTreeNode' object has no attribute 'who_won'",
+            "code_hash": "feeb911c819a3ff9ca2c0b7c28220a065f43e51abbd5a630d5431fcd75ba83b5"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "in <module>\n    root.play()\n  File \"/tmp/tmpv0pxolha/program.py\", line 48, in play\n    self.left.play()\n  File \"/tmp/tmpv0pxolha/program.py\", line 49, in play\n    self.left = self.left.who_won()\n                ^^^^^^^^^^^^^^^^^\nAttributeError: 'TournamentTreeNode' object has no attribute 'who_won'",
+            "code_hash": "feeb911c819a3ff9ca2c0b7c28220a065f43e51abbd5a630d5431fcd75ba83b5"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "in <module>\n    root.play()\n  File \"/tmp/tmpv0pxolha/program.py\", line 48, in play\n    self.left.play()\n  File \"/tmp/tmpv0pxolha/program.py\", line 49, in play\n    self.left = self.left.who_won()\n                ^^^^^^^^^^^^^^^^^\nAttributeError: 'TournamentTreeNode' object has no attribute 'who_won'",
+            "code_hash": "feeb911c819a3ff9ca2c0b7c28220a065f43e51abbd5a630d5431fcd75ba83b5"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "1d668edd68159971b1c8c21495b6b6a0b6180dea7e28ba1b05fbd8f49a14e850",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "1d668edd68159971b1c8c21495b6b6a0b6180dea7e28ba1b05fbd8f49a14e850",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "1d668edd68159971b1c8c21495b6b6a0b6180dea7e28ba1b05fbd8f49a14e850",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "66",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpu_ts52aa/program.py\", line 24, in <module>\n    assert run_analysis() == 34\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "tml#returning-a-view-versus-a-copy\n  female_df['price_diff'] = female_df['unit_price'].apply(lambda x: abs(x - average_price))\nTraceback (most recent call last):\n  File \"/tmp/tmpqkh0bynv/program.py\", line 25, in <module>\n    assert run_analysis() == 34\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "88810ddd9340d041befbff72eebd113509f9b6679dc337438606e3ee392dd6f3"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "le/user_guide/indexing.html#returning-a-view-versus-a-copy\n  female_df['diff'] = female_df['unit_price'].abs() - average_price\nTraceback (most recent call last):\n  File \"/tmp/tmpqhfyiibx/program.py\", line 25, in <module>\n    assert run_analysis() == 34\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "5a352743bdf1a704d40eb916f830f54272cb5dde6d05e440e184ce72a7ec5557"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "tml#returning-a-view-versus-a-copy\n  female_df['price_diff'] = female_df['unit_price'].apply(lambda x: abs(x - average_price))\nTraceback (most recent call last):\n  File \"/tmp/tmpqkh0bynv/program.py\", line 25, in <module>\n    assert run_analysis() == 34\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "88810ddd9340d041befbff72eebd113509f9b6679dc337438606e3ee392dd6f3"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpyq9q5klx/program.py\", line 24, in <module>\n    assert run_analysis() == 34\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "0605a2f6eda11e6991e4e69d825f35deb050c339d520d5b0661fa061d4061b96",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpyq9q5klx/program.py\", line 24, in <module>\n    assert run_analysis() == 34\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "0605a2f6eda11e6991e4e69d825f35deb050c339d520d5b0661fa061d4061b96",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpyq9q5klx/program.py\", line 24, in <module>\n    assert run_analysis() == 34\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "0605a2f6eda11e6991e4e69d825f35deb050c339d520d5b0661fa061d4061b96",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "67",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpwj0p0zvu/program.py\", line 75, in <module>\n    assert_raises(AssertionError, test_worker_invariants,\n                                  ^^^^^^^^^^^^^^^^^^^^^^\nNameError: name 'test_worker_invariants' is not defined"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpve027gop/program.py\", line 54, in <module>\n    def test_public_worker_invariants(w: PublicWorker):\n                                         ^^^^^^^^^^^^\nNameError: name 'PublicWorker' is not defined",
+            "code_hash": "4cfbb146a6d3b1514f746770d536e3835b1ae7e68cf24a6025d7802064330b77"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpve027gop/program.py\", line 54, in <module>\n    def test_public_worker_invariants(w: PublicWorker):\n                                         ^^^^^^^^^^^^\nNameError: name 'PublicWorker' is not defined",
+            "code_hash": "4cfbb146a6d3b1514f746770d536e3835b1ae7e68cf24a6025d7802064330b77"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp62iphy2f/program.py\", line 55, in <module>\n    def test_public_worker_invariants(w: PublicWorker):\n                                         ^^^^^^^^^^^^\nNameError: name 'PublicWorker' is not defined",
+            "code_hash": "f4805b587170b3bc25fdad2663e57494236dc3c5ed23e8fafc5bbf94fc5457be"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "t recent call last):\n  File \"/tmp/tmp9mr9f729/program.py\", line 131, in <module>\n    assert_raises(AssertionError, test_worker_invariants, w)\n  File \"/tmp/tmp9mr9f729/program.py\", line 83, in assert_raises\n    raise AssertionError(\nAssertionError: test_worker_invariants did not raise AssertionError",
+          "code_hash": "1360a597ef7c17b58df23c7748dfbd6593fe389424db5d2efb2bc15b94669683",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "failed",
+          "error": "t recent call last):\n  File \"/tmp/tmp9mr9f729/program.py\", line 131, in <module>\n    assert_raises(AssertionError, test_worker_invariants, w)\n  File \"/tmp/tmp9mr9f729/program.py\", line 83, in assert_raises\n    raise AssertionError(\nAssertionError: test_worker_invariants did not raise AssertionError",
+          "code_hash": "1360a597ef7c17b58df23c7748dfbd6593fe389424db5d2efb2bc15b94669683",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "t recent call last):\n  File \"/tmp/tmp9mr9f729/program.py\", line 131, in <module>\n    assert_raises(AssertionError, test_worker_invariants, w)\n  File \"/tmp/tmp9mr9f729/program.py\", line 83, in assert_raises\n    raise AssertionError(\nAssertionError: test_worker_invariants did not raise AssertionError",
+          "code_hash": "1360a597ef7c17b58df23c7748dfbd6593fe389424db5d2efb2bc15b94669683",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "70",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpcm5ntzjx/program.py\", line 19, in <module>\n    assert find_primes(2) == [2]\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "8c06c7e2ffbc36268fd53d682768cac9f086fdb2f4130afbc02228fbd5f195e3"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "8c06c7e2ffbc36268fd53d682768cac9f086fdb2f4130afbc02228fbd5f195e3"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "8c06c7e2ffbc36268fd53d682768cac9f086fdb2f4130afbc02228fbd5f195e3"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "15eefe04fa7fcc5332fa164e650f9b6bc49c8489182ffd94999b1ffee1973edb",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "15eefe04fa7fcc5332fa164e650f9b6bc49c8489182ffd94999b1ffee1973edb",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "15eefe04fa7fcc5332fa164e650f9b6bc49c8489182ffd94999b1ffee1973edb",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "71",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": " if b == 0 else gcd(a % b, b)\n                            ^^^^^^^^^^^^^\n  File \"/tmp/tmpepq4d4ls/program.py\", line 2, in gcd\n    return a if b == 0 else gcd(a % b, b)\n                            ^^^^^^^^^^^^^\n  [Previous line repeated 996 more times]\nRecursionError: maximum recursion depth exceeded"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "4dde2e34ab71818f7abfff7293cf15dfdcf4f993d72990eed807e1a04bd0fcc2"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "4dde2e34ab71818f7abfff7293cf15dfdcf4f993d72990eed807e1a04bd0fcc2"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "4dde2e34ab71818f7abfff7293cf15dfdcf4f993d72990eed807e1a04bd0fcc2"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "4dde2e34ab71818f7abfff7293cf15dfdcf4f993d72990eed807e1a04bd0fcc2",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "4dde2e34ab71818f7abfff7293cf15dfdcf4f993d72990eed807e1a04bd0fcc2",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "4dde2e34ab71818f7abfff7293cf15dfdcf4f993d72990eed807e1a04bd0fcc2",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "73",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpcuyxoq_t/program.py\", line 37, in <module>\n    assert not permutation_equality([[1], [2], [4], [5]], [[1], [1], [1], [1]])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpwx4f8t83/program.py\", line 38, in <module>\n    assert not permutation_equality([[1], [2], [4], [5]], [[1], [1], [1], [1]])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "406e4ca1931abb3b94c80ce55687493206fcd2e5b5bffadaf8f094f8f1b19626"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpwx4f8t83/program.py\", line 38, in <module>\n    assert not permutation_equality([[1], [2], [4], [5]], [[1], [1], [1], [1]])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "406e4ca1931abb3b94c80ce55687493206fcd2e5b5bffadaf8f094f8f1b19626"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpwx4f8t83/program.py\", line 38, in <module>\n    assert not permutation_equality([[1], [2], [4], [5]], [[1], [1], [1], [1]])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "406e4ca1931abb3b94c80ce55687493206fcd2e5b5bffadaf8f094f8f1b19626"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "0fcbd6ac40923ab0c87d8129ef788650de6da04ec8c95729bdd30585e56c553d",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "0fcbd6ac40923ab0c87d8129ef788650de6da04ec8c95729bdd30585e56c553d",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "0fcbd6ac40923ab0c87d8129ef788650de6da04ec8c95729bdd30585e56c553d",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "76",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpilys1rmz/program.py\", line 59, in <module>\n    assert a3.buffer == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp1j5j7kg8/program.py\", line 61, in <module>\n    assert a3.buffer == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "0bec38a42a7fcb3a3d179da7ceb89c9be4c4db230484ba6e8c4d17631c0afbd5"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp1j5j7kg8/program.py\", line 61, in <module>\n    assert a3.buffer == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "0bec38a42a7fcb3a3d179da7ceb89c9be4c4db230484ba6e8c4d17631c0afbd5"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp1j5j7kg8/program.py\", line 61, in <module>\n    assert a3.buffer == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "0bec38a42a7fcb3a3d179da7ceb89c9be4c4db230484ba6e8c4d17631c0afbd5"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpwtdkm70e/program.py\", line 60, in <module>\n    assert a3.buffer == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "e100037c32d46b41800f6603d59f562c27794aa5152bcd03b44666b8cf640cb5",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpwtdkm70e/program.py\", line 60, in <module>\n    assert a3.buffer == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "e100037c32d46b41800f6603d59f562c27794aa5152bcd03b44666b8cf640cb5",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpwtdkm70e/program.py\", line 60, in <module>\n    assert a3.buffer == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "code_hash": "e100037c32d46b41800f6603d59f562c27794aa5152bcd03b44666b8cf640cb5",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "77",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpz_iomxa7/program.py\", line 37, in <module>\n    assert tracker.get_summary() == \"Total steps: 3750, Total distance: 3 km\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "555da90d265a62926e51c3bff1258f6bfaaee9a309af5c4b5c4c49c36b62e9e3"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "555da90d265a62926e51c3bff1258f6bfaaee9a309af5c4b5c4c49c36b62e9e3"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "555da90d265a62926e51c3bff1258f6bfaaee9a309af5c4b5c4c49c36b62e9e3"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "555da90d265a62926e51c3bff1258f6bfaaee9a309af5c4b5c4c49c36b62e9e3",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "555da90d265a62926e51c3bff1258f6bfaaee9a309af5c4b5c4c49c36b62e9e3",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "555da90d265a62926e51c3bff1258f6bfaaee9a309af5c4b5c4c49c36b62e9e3",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "79",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpvv93bgz9/program.py\", line 70, in <module>\n    assert encoder2.encode(n5) == \"H97O\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "a7bcc3398e5da886f3ddf6b7725a46b90632ef49884eb5746563d8bb441d2314"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "a7bcc3398e5da886f3ddf6b7725a46b90632ef49884eb5746563d8bb441d2314"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "a7bcc3398e5da886f3ddf6b7725a46b90632ef49884eb5746563d8bb441d2314"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a7bcc3398e5da886f3ddf6b7725a46b90632ef49884eb5746563d8bb441d2314",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a7bcc3398e5da886f3ddf6b7725a46b90632ef49884eb5746563d8bb441d2314",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "a7bcc3398e5da886f3ddf6b7725a46b90632ef49884eb5746563d8bb441d2314",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "80",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpelr2pbxo/program.py\", line 45, in <module>\n    assert cq.is_full() == True, \"is_full() should return True when the queue is full\"\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError: is_full() should return True when the queue is full"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpuglelx1l/program.py\", line 51, in <module>\n    assert cq.dequeue() == 2, \"dequeue() should return 2 as the first element after overwrite\"\n           ^^^^^^^^^^^^^^^^^\nAssertionError: dequeue() should return 2 as the first element after overwrite",
+            "code_hash": "24d385114c0b172e088bd6212db1a482d6aec30cd4934e1032efcc78454a16d7"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpuglelx1l/program.py\", line 51, in <module>\n    assert cq.dequeue() == 2, \"dequeue() should return 2 as the first element after overwrite\"\n           ^^^^^^^^^^^^^^^^^\nAssertionError: dequeue() should return 2 as the first element after overwrite",
+            "code_hash": "24d385114c0b172e088bd6212db1a482d6aec30cd4934e1032efcc78454a16d7"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpuglelx1l/program.py\", line 51, in <module>\n    assert cq.dequeue() == 2, \"dequeue() should return 2 as the first element after overwrite\"\n           ^^^^^^^^^^^^^^^^^\nAssertionError: dequeue() should return 2 as the first element after overwrite",
+            "code_hash": "24d385114c0b172e088bd6212db1a482d6aec30cd4934e1032efcc78454a16d7"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "7a32a7c64d26d47f01cfa1e03fa4e0f53151d7d7839feb872819625e1d63e35d",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "7a32a7c64d26d47f01cfa1e03fa4e0f53151d7d7839feb872819625e1d63e35d",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "7a32a7c64d26d47f01cfa1e03fa4e0f53151d7d7839feb872819625e1d63e35d",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "86",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpcaxmltij/program.py\", line 57, in <module>\n    assert uc.usages == {'a': 2, 'b': 1, 'y': 1,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpdbxz_gzn/program.py\", line 63, in <module>\n    assert uc.usages == {'a': 2, 'b': 1, 'y': 1,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "dcaf13fb4473380de2dd2b5ce2e381c04d030d7997f144507e4552755b3a2879"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpsu1zcjp5/program.py\", line 63, in <module>\n    assert uc.usages == {'a': 2, 'b': 1, 'y': 1,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "d0173061ad597dbb93fcb3ae4428ea8d20733584ad3134429c582885080f6c1c"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpm2l433rk/program.py\", line 63, in <module>\n    assert uc.usages == {'a': 2, 'b': 1, 'y': 1,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "43b5240637f056b155a55f0ca829d05825bfbf348984b27497102d9815e0a37a"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c603ae1ee109bcdb9bcb0a1e6f05b082984e72008d51b52f0e1257c764e4a74d",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c603ae1ee109bcdb9bcb0a1e6f05b082984e72008d51b52f0e1257c764e4a74d",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "c603ae1ee109bcdb9bcb0a1e6f05b082984e72008d51b52f0e1257c764e4a74d",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "87",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "sult[0] == exp[0], f\"Function signature does not match expected. Got {result[0]}, expected {exp[0]}\"\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError: Function signature does not match expected. Got test_function_with_args(arg1: None, arg2: None): str, expected test_function_with_args(arg1, arg2): str"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "gnature does not match expected. Got {result[0]}, expected {exp[0]}\"\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError: Function signature does not match expected. Got add_typed(a: <ast.Name object at 0x2af4d5d9ee90>, b: <ast.Name object at 0x2af4d5d9ed90>): int, expected add_typed(a: int, b: int): int",
+            "code_hash": "0dd9c92783b20b51d204bcc15af0137e903db7a19dcb161fa7cf593f9d2fec51"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "gnature does not match expected. Got {result[0]}, expected {exp[0]}\"\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError: Function signature does not match expected. Got add_typed(a: <ast.Name object at 0x2af4d5d9ee90>, b: <ast.Name object at 0x2af4d5d9ed90>): int, expected add_typed(a: int, b: int): int",
+            "code_hash": "0dd9c92783b20b51d204bcc15af0137e903db7a19dcb161fa7cf593f9d2fec51"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "gnature does not match expected. Got {result[0]}, expected {exp[0]}\"\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError: Function signature does not match expected. Got add_typed(a: <ast.Name object at 0x2af4d5d9ee90>, b: <ast.Name object at 0x2af4d5d9ed90>): int, expected add_typed(a: int, b: int): int",
+            "code_hash": "0dd9c92783b20b51d204bcc15af0137e903db7a19dcb161fa7cf593f9d2fec51"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "fa64be3aa69b8ef904a231adc58c0a53b99018bfba9396698bd7a4e30572c691",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "fa64be3aa69b8ef904a231adc58c0a53b99018bfba9396698bd7a4e30572c691",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "fa64be3aa69b8ef904a231adc58c0a53b99018bfba9396698bd7a4e30572c691",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "88",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "py/spatial/distance.py\", line 2326, in squareform\n    is_valid_dm(X, throw=True, name='X')\n  File \"/usr/local/lib/python3.12/site-packages/scipy/spatial/distance.py\", line 2432, in is_valid_dm\n    raise ValueError(('Distance matrix \\'%s\\' must be '\nValueError: Distance matrix 'X' must be symmetric."
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "py/spatial/distance.py\", line 2326, in squareform\n    is_valid_dm(X, throw=True, name='X')\n  File \"/usr/local/lib/python3.12/site-packages/scipy/spatial/distance.py\", line 2432, in is_valid_dm\n    raise ValueError(('Distance matrix \\'%s\\' must be '\nValueError: Distance matrix 'X' must be symmetric.",
+            "code_hash": "87dbecba4a8e5e4e41efcffe8a4674f47daf9dec50c0f5cf41f1894c1f480796"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "py/spatial/distance.py\", line 2326, in squareform\n    is_valid_dm(X, throw=True, name='X')\n  File \"/usr/local/lib/python3.12/site-packages/scipy/spatial/distance.py\", line 2432, in is_valid_dm\n    raise ValueError(('Distance matrix \\'%s\\' must be '\nValueError: Distance matrix 'X' must be symmetric.",
+            "code_hash": "87dbecba4a8e5e4e41efcffe8a4674f47daf9dec50c0f5cf41f1894c1f480796"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "py/spatial/distance.py\", line 2326, in squareform\n    is_valid_dm(X, throw=True, name='X')\n  File \"/usr/local/lib/python3.12/site-packages/scipy/spatial/distance.py\", line 2432, in is_valid_dm\n    raise ValueError(('Distance matrix \\'%s\\' must be '\nValueError: Distance matrix 'X' must be symmetric.",
+            "code_hash": "87dbecba4a8e5e4e41efcffe8a4674f47daf9dec50c0f5cf41f1894c1f480796"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "py/spatial/distance.py\", line 2326, in squareform\n    is_valid_dm(X, throw=True, name='X')\n  File \"/usr/local/lib/python3.12/site-packages/scipy/spatial/distance.py\", line 2432, in is_valid_dm\n    raise ValueError(('Distance matrix \\'%s\\' must be '\nValueError: Distance matrix 'X' must be symmetric.",
+          "code_hash": "92dcc3f902ec012fafa3ec3c78c626b6a7182ef559fc0e7310413e3a16375576",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "failed",
+          "error": "py/spatial/distance.py\", line 2326, in squareform\n    is_valid_dm(X, throw=True, name='X')\n  File \"/usr/local/lib/python3.12/site-packages/scipy/spatial/distance.py\", line 2432, in is_valid_dm\n    raise ValueError(('Distance matrix \\'%s\\' must be '\nValueError: Distance matrix 'X' must be symmetric.",
+          "code_hash": "92dcc3f902ec012fafa3ec3c78c626b6a7182ef559fc0e7310413e3a16375576",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "py/spatial/distance.py\", line 2326, in squareform\n    is_valid_dm(X, throw=True, name='X')\n  File \"/usr/local/lib/python3.12/site-packages/scipy/spatial/distance.py\", line 2432, in is_valid_dm\n    raise ValueError(('Distance matrix \\'%s\\' must be '\nValueError: Distance matrix 'X' must be symmetric.",
+          "code_hash": "92dcc3f902ec012fafa3ec3c78c626b6a7182ef559fc0e7310413e3a16375576",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "90",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpef7hu5if/program.py\", line 17, in <module>\n    assert transcribe(\"TACTAGA\") == \"AUGAUCU\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "11cc864247a473b2f4f922d05a372827aa521e6c3e276d1b0910e90d1991c6f9"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "11cc864247a473b2f4f922d05a372827aa521e6c3e276d1b0910e90d1991c6f9"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "11cc864247a473b2f4f922d05a372827aa521e6c3e276d1b0910e90d1991c6f9"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "11cc864247a473b2f4f922d05a372827aa521e6c3e276d1b0910e90d1991c6f9",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "11cc864247a473b2f4f922d05a372827aa521e6c3e276d1b0910e90d1991c6f9",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "11cc864247a473b2f4f922d05a372827aa521e6c3e276d1b0910e90d1991c6f9",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "91",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpaic_h73m/program.py\", line 7, in <module>\n    assert abs(compoundInterest(10000, .08, 4, 5) - 14859.47) < .01\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "f965d3b6399bb9ccf7ab6ed37961538dac78f88bee1147078be133642863b7be"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "f965d3b6399bb9ccf7ab6ed37961538dac78f88bee1147078be133642863b7be"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "f965d3b6399bb9ccf7ab6ed37961538dac78f88bee1147078be133642863b7be"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "f965d3b6399bb9ccf7ab6ed37961538dac78f88bee1147078be133642863b7be",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "f965d3b6399bb9ccf7ab6ed37961538dac78f88bee1147078be133642863b7be",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "f965d3b6399bb9ccf7ab6ed37961538dac78f88bee1147078be133642863b7be",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "94",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpfh771q1b/program.py\", line 51, in <module>\n    assert Label(\"one\") != Label(\"two\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "in.knn([one_one, two_two, two_two_neg, three_three, three_three_2], 1).name\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmplt9pb06f/program.py\", line 33, in knn\n    distances.sort()\nTypeError: '<' not supported between instances of 'Label' and 'Label'",
+            "code_hash": "43986538add1676c921245af68730c825d09e7f6cff499b143f1c5ef1d823dbd"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "in.knn([one_one, two_two, two_two_neg, three_three, three_three_2], 1).name\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmplt9pb06f/program.py\", line 33, in knn\n    distances.sort()\nTypeError: '<' not supported between instances of 'Label' and 'Label'",
+            "code_hash": "43986538add1676c921245af68730c825d09e7f6cff499b143f1c5ef1d823dbd"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "in.knn([one_one, two_two, two_two_neg, three_three, three_three_2], 1).name\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmplt9pb06f/program.py\", line 33, in knn\n    distances.sort()\nTypeError: '<' not supported between instances of 'Label' and 'Label'",
+            "code_hash": "43986538add1676c921245af68730c825d09e7f6cff499b143f1c5ef1d823dbd"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "tmp/tmp4b5wzisg/program.py\", line 51, in <module>\n    assert Label(\"one\") != \"bla\"\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmp4b5wzisg/program.py\", line 14, in __eq__\n    return self.name == __value.name\n                        ^^^^^^^^^^^^\nAttributeError: 'str' object has no attribute 'name'",
+          "code_hash": "ad9e772e32d619470997def111827d94815d7ad997e05939c04a750b18d03102",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "failed",
+          "error": "tmp/tmp4b5wzisg/program.py\", line 51, in <module>\n    assert Label(\"one\") != \"bla\"\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmp4b5wzisg/program.py\", line 14, in __eq__\n    return self.name == __value.name\n                        ^^^^^^^^^^^^\nAttributeError: 'str' object has no attribute 'name'",
+          "code_hash": "ad9e772e32d619470997def111827d94815d7ad997e05939c04a750b18d03102",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "tmp/tmp4b5wzisg/program.py\", line 51, in <module>\n    assert Label(\"one\") != \"bla\"\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmp4b5wzisg/program.py\", line 14, in __eq__\n    return self.name == __value.name\n                        ^^^^^^^^^^^^\nAttributeError: 'str' object has no attribute 'name'",
+          "code_hash": "ad9e772e32d619470997def111827d94815d7ad997e05939c04a750b18d03102",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "95",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "timeout",
+        "error": ""
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "cc84185f38c5dd40a2bc7931dfb71b45e10121429974d7d4230b4c67efd4bf27"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "cc84185f38c5dd40a2bc7931dfb71b45e10121429974d7d4230b4c67efd4bf27"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "cc84185f38c5dd40a2bc7931dfb71b45e10121429974d7d4230b4c67efd4bf27"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "cc84185f38c5dd40a2bc7931dfb71b45e10121429974d7d4230b4c67efd4bf27",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "cc84185f38c5dd40a2bc7931dfb71b45e10121429974d7d4230b4c67efd4bf27",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "cc84185f38c5dd40a2bc7931dfb71b45e10121429974d7d4230b4c67efd4bf27",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "98",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "ecent call last):\n  File \"/tmp/tmpxcssnb30/program.py\", line 111, in <module>\n    test_encoder_decoder_dataset = EncoderDecoderDatasetImpl(\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name 'EncoderDecoderDatasetImpl' is not defined. Did you mean: 'EncoderDecoderDataset'?"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp05w0kxmj/program.py\", line 103, in <module>\n    test_decoder_dataset = DecoderDatasetImpl(data, mock_tokenizer)\n                           ^^^^^^^^^^^^^^^^^^\nNameError: name 'DecoderDatasetImpl' is not defined. Did you mean: 'DecoderDataset'?",
+            "code_hash": "1fcbf43c28fb09f5d883dd0caebcdd3201008aed8f3c58103759082e40d426ae"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp05w0kxmj/program.py\", line 103, in <module>\n    test_decoder_dataset = DecoderDatasetImpl(data, mock_tokenizer)\n                           ^^^^^^^^^^^^^^^^^^\nNameError: name 'DecoderDatasetImpl' is not defined. Did you mean: 'DecoderDataset'?",
+            "code_hash": "1fcbf43c28fb09f5d883dd0caebcdd3201008aed8f3c58103759082e40d426ae"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp05w0kxmj/program.py\", line 103, in <module>\n    test_decoder_dataset = DecoderDatasetImpl(data, mock_tokenizer)\n                           ^^^^^^^^^^^^^^^^^^\nNameError: name 'DecoderDatasetImpl' is not defined. Did you mean: 'DecoderDataset'?",
+            "code_hash": "1fcbf43c28fb09f5d883dd0caebcdd3201008aed8f3c58103759082e40d426ae"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "ent call last):\n  File \"/tmp/tmpcd0qqrw_/program.py\", line 138, in <module>\n    assert torch.equal(result_lhs, expected_output_lhs) and torch.equal(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: __getitem__ did not split and process input/output correctly.",
+          "code_hash": "adc552e713e973922617f86f855153d181cb88a1b625868786588186cb3aa865",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "failed",
+          "error": "ent call last):\n  File \"/tmp/tmpcd0qqrw_/program.py\", line 138, in <module>\n    assert torch.equal(result_lhs, expected_output_lhs) and torch.equal(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: __getitem__ did not split and process input/output correctly.",
+          "code_hash": "adc552e713e973922617f86f855153d181cb88a1b625868786588186cb3aa865",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "ent call last):\n  File \"/tmp/tmpcd0qqrw_/program.py\", line 138, in <module>\n    assert torch.equal(result_lhs, expected_output_lhs) and torch.equal(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: __getitem__ did not split and process input/output correctly.",
+          "code_hash": "adc552e713e973922617f86f855153d181cb88a1b625868786588186cb3aa865",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "100",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "as the is this', 'this epandlcorbm']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: calculate_all_properties() takes 1 positional argument but 2 were given"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "64e807bd85721ec3ff5f13da469457156e155450d44d8b6ec0d0ebe42b6d372e"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "64e807bd85721ec3ff5f13da469457156e155450d44d8b6ec0d0ebe42b6d372e"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "64e807bd85721ec3ff5f13da469457156e155450d44d8b6ec0d0ebe42b6d372e"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "f07241b3ad1a74d5899dd3ffff3a0953d467b313a6d386c79771a3451ef4094f",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "f07241b3ad1a74d5899dd3ffff3a0953d467b313a6d386c79771a3451ef4094f",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "f07241b3ad1a74d5899dd3ffff3a0953d467b313a6d386c79771a3451ef4094f",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "104",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "                                      ^^^^^^^^^^^^^^\n  File \"/tmp/tmpnsn8zy3d/program.py\", line 114, in <lambda>\n    assert d1.map_content(lambda content: content.upper()) == d1_exp\n                                          ^^^^^^^^^^^^^\nAttributeError: 'RegularFile' object has no attribute 'upper'"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "bc7cbbed7644ca361d4bb8c9ac7511b73ea025754b682cbd515efa43a451a15a"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "bc7cbbed7644ca361d4bb8c9ac7511b73ea025754b682cbd515efa43a451a15a"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "bc7cbbed7644ca361d4bb8c9ac7511b73ea025754b682cbd515efa43a451a15a"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "57e22eb240f2488865b0c0bb04888252a9db35c76ef5297b29605eebe4a6d940",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "57e22eb240f2488865b0c0bb04888252a9db35c76ef5297b29605eebe4a6d940",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "57e22eb240f2488865b0c0bb04888252a9db35c76ef5297b29605eebe4a6d940",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "110",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmp575lzvr_/program.py\", line 74, in <module>\n    assert abs(integrator_one.simpson(test_function) - 30/Math.log(2)) < 1\n               ^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'integrator' object has no attribute 'simpson'"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpejntix9a/program.py\", line 84, in <module>\n    assert abs(integrator_one.simpson(test_function) - 30/Math.log(2)) < 1\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "db29f16e4882ea4631e6c7c8d25dadf36ed240e4174c0292093976bbe386f19a"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "/program.py\", line 84, in <module>\n    num_steps = integrator_one.determine_num_steps_middle(test_function, 0.0001)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'integrator' object has no attribute 'determine_num_steps_middle'. Did you mean: 'determine_stepsize_middle'?",
+            "code_hash": "a1b9335c70ef518c778ec94ced689c4d0ea6114c8b29382daec646455597fa89"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpejntix9a/program.py\", line 84, in <module>\n    assert abs(integrator_one.simpson(test_function) - 30/Math.log(2)) < 1\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "code_hash": "db29f16e4882ea4631e6c7c8d25dadf36ed240e4174c0292093976bbe386f19a"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "/program.py\", line 83, in <module>\n    num_steps = integrator_one.determine_num_steps_middle(test_function, 0.0001)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'integrator' object has no attribute 'determine_num_steps_middle'. Did you mean: 'determine_stepsize_middle'?",
+          "code_hash": "c45fe2c080e0ab3cd82432c126f67a3212591c6c3cf0494e17c1276ffdafe83c",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "failed",
+          "error": "/program.py\", line 83, in <module>\n    num_steps = integrator_one.determine_num_steps_middle(test_function, 0.0001)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'integrator' object has no attribute 'determine_num_steps_middle'. Did you mean: 'determine_stepsize_middle'?",
+          "code_hash": "c45fe2c080e0ab3cd82432c126f67a3212591c6c3cf0494e17c1276ffdafe83c",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "/program.py\", line 83, in <module>\n    num_steps = integrator_one.determine_num_steps_middle(test_function, 0.0001)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'integrator' object has no attribute 'determine_num_steps_middle'. Did you mean: 'determine_stepsize_middle'?",
+          "code_hash": "c45fe2c080e0ab3cd82432c126f67a3212591c6c3cf0494e17c1276ffdafe83c",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "113",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpje_bma4o/program.py\", line 70, in <module>\n    assert hash_to_challenge(9,1,11) == 0\n           ^^^^^^^^^^^^^^^^^\nNameError: name 'hash_to_challenge' is not defined"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmplpt4myd_/program.py\", line 72, in <module>\n    assert verifier_challenge(c2) == 2\n           ^^^^^^^^^^^^^^^^^^\nNameError: name 'verifier_challenge' is not defined",
+            "code_hash": "8b44df6ac3ecef0528669c7b3e36041b471c33fc14c11d1922cb047b3bf2c478"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpw8kgg3nr/program.py\", line 72, in <module>\n    assert verifier_challenge(c2) == 2\n           ^^^^^^^^^^^^^^^^^^\nNameError: name 'verifier_challenge' is not defined",
+            "code_hash": "072417053adfc1f7f81fa72ec2eed14f7c32f7e1655128143f7df1ef50710dce"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmpw8kgg3nr/program.py\", line 72, in <module>\n    assert verifier_challenge(c2) == 2\n           ^^^^^^^^^^^^^^^^^^\nNameError: name 'verifier_challenge' is not defined",
+            "code_hash": "072417053adfc1f7f81fa72ec2eed14f7c32f7e1655128143f7df1ef50710dce"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpaf10a82r/program.py\", line 72, in <module>\n    assert verifier_challenge(c2) == 2\n           ^^^^^^^^^^^^^^^^^^\nNameError: name 'verifier_challenge' is not defined",
+          "code_hash": "5e822eb307ece05bae57b74a2d39aef90d006c81e5d363d2852b58827d3f852b",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpaf10a82r/program.py\", line 72, in <module>\n    assert verifier_challenge(c2) == 2\n           ^^^^^^^^^^^^^^^^^^\nNameError: name 'verifier_challenge' is not defined",
+          "code_hash": "5e822eb307ece05bae57b74a2d39aef90d006c81e5d363d2852b58827d3f852b",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmpaf10a82r/program.py\", line 72, in <module>\n    assert verifier_challenge(c2) == 2\n           ^^^^^^^^^^^^^^^^^^\nNameError: name 'verifier_challenge' is not defined",
+          "code_hash": "5e822eb307ece05bae57b74a2d39aef90d006c81e5d363d2852b58827d3f852b",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "117",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpwxcbaxgv/program.py\", line 84, in <module>\n    assert m.determinant() == 0\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "9b3625e1e79231d44bd152e39ede9a6d95c1a3248f87ddc94ecff32c29103dbe"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "9b3625e1e79231d44bd152e39ede9a6d95c1a3248f87ddc94ecff32c29103dbe"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "9b3625e1e79231d44bd152e39ede9a6d95c1a3248f87ddc94ecff32c29103dbe"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "9d00762567120e6c39b34c4dada1784178b991872d266915c21710ccb91a99ab",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "9d00762567120e6c39b34c4dada1784178b991872d266915c21710ccb91a99ab",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "9d00762567120e6c39b34c4dada1784178b991872d266915c21710ccb91a99ab",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "118",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpfawz3l4m/program.py\", line 22, in <module>\n    'feature1': np.random.rand(100),\n                ^^\nNameError: name 'np' is not defined"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp2rpn7ptk/program.py\", line 31, in <module>\n    'feature1': np.random.rand(100),\n                ^^\nNameError: name 'np' is not defined",
+            "code_hash": "18165a5d2c692168d95020250cea7831e0d508fded7f598cc2c52c4fcbeb9ed2"
+          },
+          "dspark": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp2rpn7ptk/program.py\", line 31, in <module>\n    'feature1': np.random.rand(100),\n                ^^\nNameError: name 'np' is not defined",
+            "code_hash": "18165a5d2c692168d95020250cea7831e0d508fded7f598cc2c52c4fcbeb9ed2"
+          },
+          "copy": {
+            "status": "failed",
+            "error": "Traceback (most recent call last):\n  File \"/tmp/tmp2rpn7ptk/program.py\", line 31, in <module>\n    'feature1': np.random.rand(100),\n                ^^\nNameError: name 'np' is not defined",
+            "code_hash": "18165a5d2c692168d95020250cea7831e0d508fded7f598cc2c52c4fcbeb9ed2"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmprphat7b9/program.py\", line 28, in <module>\n    'feature1': np.random.rand(100),\n                ^^\nNameError: name 'np' is not defined",
+          "code_hash": "61ad1beaaf424b1df1dab18a54c79f134780b735f99ff468a51079d2b5c693e6",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmprphat7b9/program.py\", line 28, in <module>\n    'feature1': np.random.rand(100),\n                ^^\nNameError: name 'np' is not defined",
+          "code_hash": "61ad1beaaf424b1df1dab18a54c79f134780b735f99ff468a51079d2b5c693e6",
+          "truncated": false
+        },
+        "plain": {
+          "status": "failed",
+          "error": "Traceback (most recent call last):\n  File \"/tmp/tmprphat7b9/program.py\", line 28, in <module>\n    'feature1': np.random.rand(100),\n                ^^\nNameError: name 'np' is not defined",
+          "code_hash": "61ad1beaaf424b1df1dab18a54c79f134780b735f99ff468a51079d2b5c693e6",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "119",
+      "reference_failed": false,
+      "reference": {
+        "status": "passed",
+        "error": ""
+      },
+      "before": {
+        "status": "failed",
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmps8ak5obl/program.py\", line 31, in <module>\n    assert n % factor == 0\n           ~~^~~~~~~~\nTypeError: unsupported operand type(s) for %: 'int' and 'NoneType'"
+      },
+      "runs": {
+        "results/lookup-20261227T140230Z-7db7dee9": {
+          "plain": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "1b8e458029debc2f029880cc2208e2fd86db6e6be4c32e6ce02e63101524da0e"
+          },
+          "dspark": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "1b8e458029debc2f029880cc2208e2fd86db6e6be4c32e6ce02e63101524da0e"
+          },
+          "copy": {
+            "status": "passed",
+            "error": "",
+            "code_hash": "1b8e458029debc2f029880cc2208e2fd86db6e6be4c32e6ce02e63101524da0e"
+          }
+        }
+      },
+      "models": {
+        "copy1": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "1b8e458029debc2f029880cc2208e2fd86db6e6be4c32e6ce02e63101524da0e",
+          "truncated": false
+        },
+        "copy4": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "1b8e458029debc2f029880cc2208e2fd86db6e6be4c32e6ce02e63101524da0e",
+          "truncated": false
+        },
+        "plain": {
+          "status": "passed",
+          "error": "",
+          "code_hash": "1b8e458029debc2f029880cc2208e2fd86db6e6be4c32e6ce02e63101524da0e",
+          "truncated": false
+        }
+      }
+    }
+  ],
+  "models": [
+    "copy1",
+    "copy4",
+    "plain"
+  ]
+}
