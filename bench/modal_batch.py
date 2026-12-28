@@ -103,7 +103,7 @@ def _fill_rows(batch_target, batch_draft, single_target, single_draft, prompts, 
 
 
 def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=None,
-                       warm_prefill=False):
+                       warm_prefill=False, sizes=()):
     os.environ["TORCHINDUCTOR_CACHE_DIR"] = CACHE
     os.environ["TORCHINDUCTOR_FX_GRAPH_CACHE"] = "1"
 
@@ -127,8 +127,9 @@ def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=No
         single_target = DFlashTarget(model, layer_ids, MAX_LEN, compile=False,
                                      block_size=VERIFY_BLOCK_SIZE)
         single_draft = DSparkDraft.from_pretrained(DRAFT_PATH, model, MAX_LEN, compile=False).eval()
-        batch_target = BatchTarget(model, layer_ids, batch, MAX_LEN, compile=True)
-        batch_draft = BatchDraft(single_draft, batch, compile=True)
+        batch_target = BatchTarget(model, layer_ids, batch, MAX_LEN, compile=True,
+                                   sizes=sizes)
+        batch_draft = BatchDraft(single_draft, batch, compile=True, sizes=sizes)
         require_replay, check_graphs = _graph_guards(model.device)
         if warm_prefill:
             for rows in PREFILL_ROWS:
@@ -154,17 +155,18 @@ def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=No
         verify_ids[:, 0] = seeds
         verify_pos = lengths[:, None] + offsets
 
-        def run_plain():
-            return batch_target.step(plain_ids, plain_pos)
+        def run_plain(rows=batch):
+            return batch_target.step(plain_ids[:rows], plain_pos[:rows])
 
-        def run_check():
-            return batch_target.step(verify_ids, verify_pos)
+        def run_check(rows=batch):
+            return batch_target.step(verify_ids[:rows], verify_pos[:rows])
 
-        def run_draft():
-            return batch_draft.propose(seeds, features, lengths, counts)
+        def run_draft(rows=batch):
+            return batch_draft.propose(seeds[:rows], features[:rows], lengths[:rows], counts[:rows])
 
-        for name, call in (("plain", run_plain), ("check", run_check), ("draft", run_draft)):
-            _warm(f"B={batch} {name}", call, require_replay)
+        for rows in sorted({*sizes, batch}, reverse=True):
+            for name, call in (("plain", run_plain), ("check", run_check), ("draft", run_draft)):
+                _warm(f"B={rows} {name}", lambda: call(rows), require_replay)
 
     return dict(
         torch=torch, model=model, sync=sync, eos=eos, limit=limit,

@@ -38,7 +38,9 @@ class RowCache:
 
     def update(self, key, value, layer_idx, cache_kwargs):
         positions = cache_kwargs["cache_position"]
-        keys, values = self.key_cache[layer_idx], self.value_cache[layer_idx]
+        # A smaller batch uses the first rows of the cache.
+        rows = key.shape[0]
+        keys, values = self.key_cache[layer_idx][:rows], self.value_cache[layer_idx][:rows]
         _write(keys, positions, key)
         _write(values, positions, value)
         return keys, values
@@ -70,7 +72,7 @@ class _PrefillCache:
 
 
 class BatchTarget:
-    def __init__(self, model, target_layer_ids, batch, max_len, compile=False):
+    def __init__(self, model, target_layer_ids, batch, max_len, compile=False, sizes=()):
         self.model = model.eval()
         self.device = model.device
         self.batch = batch
@@ -85,7 +87,8 @@ class BatchTarget:
         )
         self._slots = torch.arange(max_len, device=self.device)
         self._legacy_layers = not hasattr(model.model.layers[0], "attention_type")
-        self._compiled = _compile(self._with_features) if compile else None
+        self._compiled = ({size: _compile(self._with_features) for size in {*sizes, batch}}
+                          if compile else None)
         self._prefill_compiled = (
             {rows: _compile(self._prefill) for rows in PREFILL_ROWS} if compile else None
         )
@@ -101,6 +104,11 @@ class BatchTarget:
         ):
             keys[row, :, :length] = src_k[0, :, :length]
             values[row, :, :length] = src_v[0, :, :length]
+
+    def move_row(self, source, row):
+        for keys, values in zip(self.cache.key_cache, self.cache.value_cache):
+            keys[row] = keys[source]
+            values[row] = values[source]
 
     def _hidden(self, ids, positions, cache, visible):
         decoder = self.model.model
@@ -153,12 +161,12 @@ class BatchTarget:
         if self._compiled is None:
             return self._with_features(ids, positions)
         torch.compiler.cudagraph_mark_step_begin()
-        logits, features = self._compiled(ids, positions)
+        logits, features = self._compiled[ids.shape[0]](ids, positions)
         return logits.clone(), features.clone()
 
 
 class BatchDraft:
-    def __init__(self, draft, batch, compile=False):
+    def __init__(self, draft, batch, compile=False, sizes=()):
         self.draft = draft
         self.batch = batch
         self.device = draft.device
@@ -173,7 +181,8 @@ class BatchDraft:
             self.keys.append(keys)
             self.values.append(values)
         self._slots = draft._positions
-        self._compiled = _compile(self._propose) if compile else None
+        self._compiled = ({size: _compile(self._propose) for size in {*sizes, batch}}
+                          if compile else None)
         self._prefill_compiled = (
             {rows: _compile(self._prefill) for rows in PREFILL_ROWS} if compile else None
         )
@@ -182,6 +191,11 @@ class BatchDraft:
         for keys, values, layer in zip(self.keys, self.values, self.draft.layers):
             keys[row] = layer.self_attn.keys[0]
             values[row] = layer.self_attn.values[0]
+
+    def move_row(self, source, row):
+        for keys, values in zip(self.keys, self.values):
+            keys[row] = keys[source]
+            values[row] = values[source]
 
     def _rope(self, positions):
         draft = self.draft
@@ -202,29 +216,29 @@ class BatchDraft:
         keys = repeat_kv(torch.cat((keys, k), dim=2), attn.groups)
         values = repeat_kv(torch.cat((values, v), dim=2), attn.groups)
         attended = F.scaled_dot_product_attention(q, keys, values, attn_mask=visible)
-        return attn.o_proj(attended.transpose(1, 2).reshape(self.batch, x.shape[1], -1))
+        return attn.o_proj(attended.transpose(1, 2).reshape(x.shape[0], x.shape[1], -1))
 
     def _propose(self, seeds, features, lengths, counts):
         draft = self.draft
+        rows = seeds.shape[0]
         starts = lengths + counts
         context_positions = lengths[:, None] + draft._context_offsets
         block_positions = starts[:, None] + draft._offsets
-        ids = torch.cat((seeds[:, None], draft._masks.expand(self.batch, -1)), dim=1)
+        ids = torch.cat((seeds[:, None], draft._masks.expand(rows, -1)), dim=1)
         hidden = draft.embed_tokens(ids)
         context = draft.hidden_norm(draft.fc(features))
         context_rope = self._rope(context_positions)
         block_rope = self._rope(block_positions)
         visible = torch.cat((
             self._slots < starts[:, None],
-            draft._visible_block.expand(self.batch, BLOCK_SIZE),
+            draft._visible_block.expand(rows, BLOCK_SIZE),
         ), dim=1)[:, None, None]
         for i, layer in enumerate(draft.layers):
             attn = layer.self_attn
-            self._cache_context(attn, context, context_positions, context_rope,
-                                self.keys[i], self.values[i])
+            keys, values = self.keys[i][:rows], self.values[i][:rows]
+            self._cache_context(attn, context, context_positions, context_rope, keys, values)
             hidden = hidden + self._attend(
-                attn, layer.input_layernorm(hidden), block_rope, visible,
-                self.keys[i], self.values[i],
+                attn, layer.input_layernorm(hidden), block_rope, visible, keys, values,
             )
             hidden = hidden + layer.mlp(layer.post_attention_layernorm(hidden))
         base_logits = draft.lm_head(draft.norm(hidden))
@@ -241,7 +255,7 @@ class BatchDraft:
         if self._compiled is None:
             return self._propose(seeds, features, lengths, counts)
         torch.compiler.cudagraph_mark_step_begin()
-        tokens, logits = self._compiled(seeds, features, lengths, counts)
+        tokens, logits = self._compiled[seeds.shape[0]](seeds, features, lengths, counts)
         return tokens.clone(), logits.clone()
 
     def _prefill(self, features, rows):
@@ -298,7 +312,7 @@ def _check_arrivals(arrivals, n):
 
 @torch.inference_mode()
 def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None, single_draft=None,
-                   arrivals=None, batch_prefill=False):
+                   arrivals=None, batch_prefill=False, sizes=None):
     if (draft is None) != (single_draft is None):
         raise ValueError("draft and single_draft must both be given or both omitted")
     if max_new < 0:
@@ -312,8 +326,14 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
         if len(prompt) + max_new + VERIFY_BLOCK_SIZE > target.max_len:
             raise ValueError("prompt and generation exceed max_len")
     batch, device = target.batch, target.device
+    if sizes is not None:
+        sizes = sorted(set(sizes))
+        if not sizes or sizes[0] < 1 or sizes[-1] != batch:
+            raise ValueError(f"sizes must be positive and end with the batch of {batch}")
     stats = dict(total_seconds=0.0, prefill_seconds=0.0, decode_seconds=0.0,
                  rounds=0, row_rounds=0, drafted=0, accepted=0, prompts=[])
+    if sizes is not None:
+        stats.update(slot_rounds=0, moves=0)
     if batch_prefill:
         stats["prefill_groups"] = 0
     outputs = [None] * len(prompts)
@@ -457,6 +477,22 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
             if slots[row] is None:
                 refill(row)
 
+    def pack():
+        # Run the smallest size that holds every active request.
+        active = sum(slot is not None for slot in slots)
+        size = next(size for size in sizes if size >= active)
+        for source in range(size, batch):
+            if slots[source] is None:
+                continue
+            row = slots.index(None)
+            target.move_row(source, row)
+            if spec:
+                draft.move_row(source, row)
+            slots[row], slots[source] = slots[source], None
+            stats["moves"] += 1
+        stats["slot_rounds"] += size
+        return size
+
     wait_for_arrival() if track else None
     if batch_prefill:
         fill_groups()
@@ -469,15 +505,15 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
             wait_for_arrival()
             fill_free()
             continue
-        active = [slot is not None for slot in slots]
+        size = batch if sizes is None else pack()
         stats["rounds"] += 1
-        stats["row_rounds"] += sum(active)
-        ids = torch.zeros(batch, VERIFY_BLOCK_SIZE if spec else 1, device=device, dtype=torch.long)
+        stats["row_rounds"] += sum(slot is not None for slot in slots)
+        ids = torch.zeros(size, VERIFY_BLOCK_SIZE if spec else 1, device=device, dtype=torch.long)
         positions = torch.zeros_like(ids)
-        seeds = torch.zeros(batch, device=device, dtype=torch.long)
-        draft_lengths = torch.zeros(batch, device=device, dtype=torch.long)
-        counts = torch.zeros(batch, device=device, dtype=torch.long)
-        features = torch.zeros(batch, VERIFY_BLOCK_SIZE, feat_width, device=device,
+        seeds = torch.zeros(size, device=device, dtype=torch.long)
+        draft_lengths = torch.zeros(size, device=device, dtype=torch.long)
+        counts = torch.zeros(size, device=device, dtype=torch.long)
+        features = torch.zeros(size, VERIFY_BLOCK_SIZE, feat_width, device=device,
                                dtype=single_target.model.dtype)
         for row, slot in enumerate(slots):
             if slot is None:
