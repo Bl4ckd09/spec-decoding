@@ -536,3 +536,12 @@ def test_bad_sizes(models, sizes):
     single = DFlashTarget(model, config.target_layer_ids, 64, block_size=VERIFY_BLOCK_SIZE)
     with pytest.raises(ValueError, match="sizes"):
         generate_batch(target, single, [[1, 2, 3]], 4, (), sizes=sizes)
+
+
+def test_compile_limit_fits_every_size(models, monkeypatch):
+    # Wrappers of one method share PyTorch's limit of 8 graphs. Five sizes need 10.
+    model, config, _ = models
+    monkeypatch.setattr(torch._dynamo.config, "cache_size_limit", 8)
+    monkeypatch.setattr(batch, "_compile", lambda fn: fn)
+    BatchTarget(model, config.target_layer_ids, 16, 32, compile=True, sizes=(1, 2, 4, 8, 16))
+    assert torch._dynamo.config.cache_size_limit >= 10

@@ -167,6 +167,7 @@ def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=No
         for rows in sorted({*sizes, batch}, reverse=True):
             for name, call in (("plain", run_plain), ("check", run_check), ("draft", run_draft)):
                 _warm(f"B={rows} {name}", lambda: call(rows), require_replay)
+    cache_vol.commit()
 
     return dict(
         torch=torch, model=model, sync=sync, eos=eos, limit=limit,

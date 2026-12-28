@@ -87,6 +87,10 @@ class BatchTarget:
         )
         self._slots = torch.arange(max_len, device=self.device)
         self._legacy_layers = not hasattr(model.model.layers[0], "attention_type")
+        if compile:
+            # The wrappers share one PyTorch limit, and each size has a plain and a check graph.
+            config = torch._dynamo.config
+            config.cache_size_limit = max(config.cache_size_limit, 2 * len({*sizes, batch}) + 2)
         self._compiled = ({size: _compile(self._with_features) for size in {*sizes, batch}}
                           if compile else None)
         self._prefill_compiled = (
