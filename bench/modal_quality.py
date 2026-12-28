@@ -72,6 +72,42 @@ def _parse_precisions(precisions: str) -> list[str]:
     return items
 
 
+def _prepare_greedy(model, max_new_tokens):
+    gen_cfg = copy.deepcopy(model.generation_config)
+    gen_cfg.do_sample = False
+    gen_cfg.temperature = None
+    gen_cfg.top_p = None
+    gen_cfg.top_k = None
+    if hasattr(gen_cfg, "min_p"):
+        gen_cfg.min_p = None
+    gen_cfg.repetition_penalty = 1.0
+    gen_cfg.num_beams = 1
+    model.generation_config = gen_cfg
+    kwargs = dict(
+        generation_config=gen_cfg,
+        max_new_tokens=max_new_tokens,
+        use_cache=True,
+        use_model_defaults=False,
+    )
+    prep = dict(kwargs)
+    generation_config = prep.pop("generation_config")
+    use_model_defaults = prep.pop("use_model_defaults")
+    effective, _ = model._prepare_generation_config(
+        generation_config, use_model_defaults=use_model_defaults, **prep
+    )
+    if (
+        effective.do_sample is not False
+        or effective.num_beams != 1
+        or effective.repetition_penalty != 1.0
+    ):
+        raise RuntimeError(
+            "greedy generation config not applied: "
+            f"do_sample={effective.do_sample}, num_beams={effective.num_beams}, "
+            f"repetition_penalty={effective.repetition_penalty}"
+        )
+    return kwargs, effective
+
+
 def _eval_prompts(run_id, precision, prompts, dataset, extra_fields, passes=PASSES):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -115,16 +151,16 @@ def _eval_prompts(run_id, precision, prompts, dataset, extra_fields, passes=PASS
     torch.cuda.synchronize()
     print(f"[{precision}] Model ready ({perf_counter() - start:.1f}s)")
 
-    gen_cfg = copy.deepcopy(model.generation_config)
-    gen_cfg.do_sample = False
-    gen_cfg.temperature = None
-    gen_cfg.top_p = None
-    gen_cfg.top_k = None
-    if hasattr(gen_cfg, "min_p"):
-        gen_cfg.min_p = None
-
     eos = model.generation_config.eos_token_id
     eos_ids = {eos} if isinstance(eos, int) else set(eos or ())
+
+    gen_kwargs, effective = _prepare_greedy(model, passes[0][1])
+    print(
+        f"[{precision}] do_sample={effective.do_sample} num_beams={effective.num_beams} "
+        f"repetition_penalty={effective.repetition_penalty} temperature={effective.temperature} "
+        f"top_p={effective.top_p} top_k={effective.top_k}",
+        flush=True,
+    )
 
     rows, saved_batches = [], 0
     with torch.inference_mode():
@@ -139,8 +175,8 @@ def _eval_prompts(run_id, precision, prompts, dataset, extra_fields, passes=PASS
                 output = model.generate(
                     input_ids=torch.tensor(padded, device=model.device),
                     attention_mask=torch.tensor(mask, device=model.device),
-                    generation_config=gen_cfg, max_new_tokens=max_new_tokens,
-                    use_cache=True, pad_token_id=pad_id,
+                    pad_token_id=pad_id,
+                    **{**gen_kwargs, "max_new_tokens": max_new_tokens},
                 )
                 for idx, seq in zip(batch_indices, output[:, max_len:].tolist()):
                     end = next((p for p, token in enumerate(seq) if token in eos_ids), None)
@@ -153,6 +189,7 @@ def _eval_prompts(run_id, precision, prompts, dataset, extra_fields, passes=PASS
                         index=idx, **extra,
                         generated_tokens=len(seq) if end is None else end + 1,
                         truncated=end is None, generation_pass=pass_num, text=text, precision=precision,
+                        do_sample=effective.do_sample,
                     ))
                 saved_batches += 1
                 if rows and (saved_batches % SAVE_EVERY_BATCHES == 0 or offset + batch_size >= len(order)):
