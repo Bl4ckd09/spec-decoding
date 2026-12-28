@@ -121,6 +121,52 @@ def run_arrivals(prompts: list, rate: float, n: int, run_id: str, small_batches:
     return record
 
 
+@app.function(image=arrivals_bf16, **{**arrivals_gpu_options, "volumes": {str(DATA): volume}})
+def measure_gaps(run_id: str, prompts: list):
+    """Top-two logit gaps where small batches first change an answer."""
+    import torch
+    from dflash import DFlashTarget
+    from dspark import VERIFY_BLOCK_SIZE
+    from modal_batch import _compare_outputs
+    from modal_dflash import MAX_LEN
+    from probe_batch import load_target
+
+    volume.reload()
+    model, layer_ids, _ = load_target("bf16")
+    folder = DATA / "results" / run_id
+    found = {}
+    with torch.inference_mode():
+        single = DFlashTarget(model, layer_ids, MAX_LEN, compile=False, block_size=VERIFY_BLOCK_SIZE)
+        for path in sorted(folder.glob("r*.json")):
+            runs = {(run["seed"], run["kind"]): run for run in json.loads(path.read_text())["runs"]}
+            for kind in ("plain", "spec"):
+                # The same prompt and answers come back often, so each pair is measured once.
+                pairs = {(i, tuple(a), tuple(b)) for seed in (0, 1) for i, a, b in zip(
+                    runs[seed, kind]["prompt_indices"], runs[seed, kind]["outputs"],
+                    runs[seed, f"{kind}-small"]["outputs"]) if a != b}
+                pairs = sorted(pairs)
+                rows, _, largest = _compare_outputs(
+                    [list(a) for _, a, _ in pairs], [list(b) for _, _, b in pairs],
+                    [list(prompts[i][2]) for i, _, _ in pairs], single, model)
+                found[f"{path.stem} {kind}"] = dict(
+                    different_pairs=len(pairs), largest_gap=largest,
+                    gaps=sorted(row["gap"] for row in rows))
+    (folder / "gaps.json").write_text(json.dumps(found, indent=2) + "\n")
+    volume.commit()
+    return found
+
+
+@app.local_entrypoint()
+def gaps(folder: str):
+    path = ROOT / folder
+    if not list(path.glob("r*.json")):
+        raise ValueError(f"No arrivals results in {path}")
+    found = measure_gaps.remote(path.name, prepare_arrivals.remote())
+    (path / "gaps.json").write_text(json.dumps(found, indent=2) + "\n")
+    for name, row in found.items():
+        print(name, row["different_pairs"], row["largest_gap"])
+
+
 @app.local_entrypoint()
 def main(rates: str = "0.4,0.8,1.6", n: int = 96, small_batches: bool = False):
     selected = _validate(rates, n)
