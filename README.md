@@ -4,7 +4,7 @@ Speculative decoder (`specdec.py`, Algorithm 1 of arXiv 2211.17192), compared wi
 
 **Best result: 2.9x plain decoding speed on one L4 (43.5 against 15.1 tok/s), with a DSpark draft that proposes 7 tokens per round.** This comes from three runs on 48 prompts, with a 95% interval of 2.74x to 3.02x. Against plain decoding that is also compiled, the gain is 2.75x. Code prompts reach 3.4x and chat prompts 2.5x.
 
-**With a 4-bit target the same setup reaches 76.6 tok/s**, 2.70x compiled 4-bit plain decoding. The 4-bit model answers slightly worse. On 1,319 GSM8K maths questions it got 92.7% right, against 94.4% for bf16. On 591 Python problems it passed 78.5% against 80.7%, a gap that could be chance.
+**With a 4-bit target the same setup reaches 76.6 tok/s**, 2.70x compiled 4-bit plain decoding. With greedy decoding I found no clear loss in answer quality. On 1,319 GSM8K maths questions the 4-bit model got 93.9% right, against 93.4% for bf16. On 591 Python problems it passed 80.4% against 80.5%. It did pass fewer problems when asked for only the code. An earlier version of this page said the 4-bit model answers slightly worse, see the [correction](#answer-quality).
 
 Faster tokens did not mean faster answers. On 300 coding problems with normal prompts, the 4-bit target took about as long per answer as bf16, because it writes more. Asking for only the code cut the bf16 time by about half with no drop in problems passed. See [whole-answer time](#whole-answer-time).
 
@@ -186,33 +186,42 @@ The same test on one H100, still one request at a time:
 
 ### Answer quality
 
-Both targets answered the full GSM8K test set with greedy plain decoding, measured 2026-12-26.
+Both targets answered the full GSM8K test set with greedy plain decoding, measured 2026-12-27.
 
 | Target | Correct | Accuracy | 95% interval | Right where the other was wrong |
 |---|---|---|---|---|
-| bf16 | 1,245 of 1,319 | 94.4% | 93.0% to 95.5% | 42 |
-| 4-bit, groups of 32 | 1,222 of 1,319 | 92.7% | 91.1% to 93.9% | 19 |
+| bf16 | 1,232 of 1,319 | 93.4% | 91.9% to 94.6% | 25 |
+| 4-bit, groups of 32 | 1,238 of 1,319 | 93.9% | 92.4% to 95.0% | 31 |
 
-- The 4-bit target is 1.7 points lower, with a 95% interval of 0.6 to 2.9 points (exact McNemar p = 0.004).
-- In mistakes, that is 97 against 74.
+- The 4-bit target is 0.5 points higher, which could be chance (95% interval -0.7 to 1.6 points, exact McNemar p = 0.50).
 - I measured the targets without a draft, because speculative decoding is built to keep the target's output.
-- Answers ran in batches on an A10 with thinking mode off. One 4-bit answer was still cut off at 1,536 tokens and counts as wrong.
+- Answers ran in batches on an A10 with thinking mode off. Eight 4-bit answers and one bf16 answer were still cut off at 1,536 tokens.
 - GSM8K is school maths. Code is tested below. Chat quality is not tested.
 - `bench/modal_quality.py` runs this and `bench/report_quality.py` scores the saved answers.
 
+**Correction, 2026-12-28:** the first version of this test and of the code quality test sampled its answers at temperature 1, although this page called them greedy. Transformers 4.57.6 had put the model's own `do_sample=True` back on. I fixed the script and ran both tests again, and every saved answer now records that sampling was off. The old, sampled scores were:
+
+| Test | bf16 | 4-bit, groups of 32 | Difference in points |
+|---|---|---|---|
+| GSM8K, 1,319 | 94.4% | 92.7% | -1.7 (p = 0.004) |
+| Python, 591 | 80.7% | 78.5% | -2.2 (p = 0.14) |
+
+Sampling may hurt the 4-bit target more than bf16, but I have one sampled run per target and have not tested that. The speed tests, the whole-answer times and the copying test use this repo's own decoder and were not affected.
+
 ### Code quality
 
-Both targets wrote Python for HumanEval and sanitized MBPP with greedy plain decoding, measured 2026-12-27. A problem counts as passed when the code passes all of the dataset's tests.
+Both targets wrote Python for HumanEval and sanitized MBPP with greedy plain decoding, measured 2026-12-27. A problem counts as passed when the code passes all of the dataset's tests. The older sampled scores are in the correction above.
 
 | Problems | bf16 | 4-bit, groups of 32 | Difference in points (95% interval) |
 |---|---|---|---|
-| All 591 | 477 (80.7%) | 464 (78.5%) | -2.2 (-4.9 to 0.5) |
-| HumanEval, 164 | 142 (86.6%) | 136 (82.9%) | -3.7 (-8.5 to 1.2) |
-| MBPP, 427 | 335 (78.5%) | 328 (76.8%) | -1.6 (-4.7 to 1.4) |
+| All 591 | 476 (80.5%) | 475 (80.4%) | -0.2 (-2.9 to 2.5) |
+| HumanEval, 164 | 139 (84.8%) | 138 (84.1%) | -0.6 (-5.5 to 4.3) |
+| MBPP, 427 | 337 (78.9%) | 337 (78.9%) | 0.0 (-3.3 to 3.0) |
 
-- The drop is about as large as on GSM8K, but with 591 problems it could be chance (exact McNemar p = 0.14). bf16 alone passed 39 problems and 4-bit alone passed 26.
-- The 4-bit target wrote longer answers, 272 tokens on average against 162. Most of the extra is explanation on MBPP. The next section shows what that does to the time per answer. On GSM8K its answers were 2% longer.
-- All 591 reference solutions pass the same scorer. In a separate check I removed the test lines that the models added after their own functions, and the difference was -2.0 points.
+- The targets passed almost the same number of problems (exact McNemar p = 1.0), but not the same ones. bf16 alone passed 33 and 4-bit alone passed 32. A real loss of up to about 3 points is still possible.
+- The 4-bit target wrote longer answers, 276 tokens on average against 164. Most of the extra is on MBPP (293 against 148). The next section shows what that does to the time per answer. On GSM8K its answers were 4% longer.
+- Nine 4-bit answers and one bf16 answer were cut off at the token limit.
+- All 591 reference solutions pass the same scorer.
 - MBPP prompts include the tests, so the model sees them.
 - The generated code runs in Modal containers with no network access.
 - `bench/modal_code_quality.py` runs this and `bench/report_code_quality.py` makes the table.
@@ -349,7 +358,7 @@ The compiled version removes most of these launches.
 
 ## Limits
 
-Almost everything ran on an L4. Only the [faster GPUs](#faster-gpus) section and the second table under [copying from the prompt](#copying-from-the-prompt) use others. Everything outside [several requests at once](#several-requests-at-once) handles one request at a time, except the maths and code quality tests, which use plain batched generation. The batched decoder is greedy only. Copying is greedy only too. The arrival test covers bf16 with 16 slots and short prompts. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was measured on maths and Python problems, one run each. Whole-answer time is one run per target on short Python problems. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
+Almost everything ran on an L4. Only the [faster GPUs](#faster-gpus) section and the second table under [copying from the prompt](#copying-from-the-prompt) use others. Everything outside [several requests at once](#several-requests-at-once) handles one request at a time, except the maths and code quality tests, which use plain batched generation. The batched decoder is greedy only. Copying is greedy only too. The arrival test covers bf16 with 16 slots and short prompts. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was measured on maths and Python problems, one greedy run each. Whole-answer time is one run per target on short Python problems. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
 
 ## Files
 
