@@ -1,0 +1,107 @@
+{
+  "run": "edits-score-20261227T160741Z-6d2a16db",
+  "n": 50,
+  "n_reference": 50,
+  "folders": {
+    "results/lookup-20261227T140230Z-7db7dee9": {
+      "kinds": {
+        "plain": {
+          "passed": 22,
+          "n": 50,
+          "passed_reference": 22,
+          "n_reference": 50
+        },
+        "dspark": {
+          "passed": 23,
+          "n": 50,
+          "passed_reference": 23,
+          "n_reference": 50
+        },
+        "copy": {
+          "passed": 23,
+          "n": 50,
+          "passed_reference": 23,
+          "n_reference": 50
+        }
+      },
+      "pairs": {
+        "dspark_vs_plain": {
+          "only_left": [
+            "51"
+          ],
+          "only_right": [],
+          "n_only_left": 1,
+          "n_only_right": 0,
+          "same_code": 44
+        },
+        "copy_vs_plain": {
+          "only_left": [
+            "51"
+          ],
+          "only_right": [],
+          "n_only_left": 1,
+          "n_only_right": 0,
+          "same_code": 44
+        }
+      }
+    }
+  },
+  "models": {
+    "Qwen2.5-Coder-32B-Instruct": {
+      "passed": 31,
+      "n": 50,
+      "wilson_ci95": [
+        0.48150446930992974,
+        0.7413721068980641
+      ],
+      "truncated": 0,
+      "vs_plain": {
+        "folder": "results/lookup-20261227T140230Z-7db7dee9",
+        "only_model": [
+          "30",
+          "48",
+          "51",
+          "59",
+          "65",
+          "73",
+          "80",
+          "86",
+          "87"
+        ],
+        "only_plain": [],
+        "n_only_model": 9,
+        "n_only_plain": 0,
+        "mcnemar_exact_p": 0.00390625
+      }
+    },
+    "Qwen3-Coder-30B-A3B-Instruct": {
+      "passed": 30,
+      "n": 50,
+      "wilson_ci95": [
+        0.4618143774758936,
+        0.7239161026974346
+      ],
+      "truncated": 1,
+      "vs_plain": {
+        "folder": "results/lookup-20261227T140230Z-7db7dee9",
+        "only_model": [
+          "1",
+          "30",
+          "46",
+          "48",
+          "61",
+          "65",
+          "73",
+          "94",
+          "118"
+        ],
+        "only_plain": [
+          "10"
+        ],
+        "n_only_model": 9,
+        "n_only_plain": 1,
+        "mcnemar_exact_p": 0.021484375
+      }
+    }
+  }
+}

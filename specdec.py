@@ -71,7 +71,7 @@ class StaticHFModel:
                                  max_batch_size=1, device=self.device, dtype=model.dtype)
         if hasattr(self.cache, "early_initialization"):
             config = model.config.get_text_config(decoder=True)
-            head_dim = config.head_dim or config.hidden_size // config.num_attention_heads
+            head_dim = getattr(config, "head_dim", None) or config.hidden_size // config.num_attention_heads
             self.cache.early_initialization(
                 1, config.num_key_value_heads, head_dim, model.dtype, self.device,
             )

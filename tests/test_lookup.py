@@ -11,9 +11,9 @@ import report_copy
 import report_lookup
 from dflash import DFlashTarget
 from dspark import VERIFY_BLOCK_SIZE, DSparkDraft
-from lookup import COPY_BLOCK, MIN_MATCH, CopyIndex, generate_lookup
+from lookup import COPY_BLOCK, MIN_MATCH, CopyIndex, generate_copy, generate_lookup
+from specdec import HFModel, StaticHFModel, generate_plain
 from parity_dspark import tiny_models
-from specdec import HFModel, generate_plain
 
 
 def test_copy_index_matches_find_copy_step_by_step():
@@ -34,6 +34,93 @@ def test_copy_index_matches_find_copy_step_by_step():
         assert index.find(limit) == report_copy.find_copy(built, MIN_MATCH, limit)
         checked += 1
     assert checked > 3000
+
+
+@pytest.mark.parametrize("min_match", [1, 2])
+def test_copy_index_min_match_matches_brute_force(min_match):
+    rng = random.Random(min_match)
+    checked = 0
+    for _ in range(400):
+        tokens = []
+        index = CopyIndex([], min_match)
+        for _step in range(rng.randint(0, 28)):
+            tokens.append(rng.randrange(4))
+            index.extend(tokens[-1:])
+            for limit in (0, 1, 8, 32):
+                assert index.find(limit) == report_copy.find_copy(tokens, min_match, limit)
+                checked += 1
+    assert checked > 1000
+
+
+def _tiny_qwen3():
+    model, _config = tiny_models()
+    return model
+
+
+def _tiny_qwen2():
+    from transformers import Qwen2Config, Qwen2ForCausalLM
+
+    torch.manual_seed(44)
+    return Qwen2ForCausalLM(Qwen2Config(
+        vocab_size=32, hidden_size=32, intermediate_size=64, num_hidden_layers=2,
+        num_attention_heads=4, num_key_value_heads=2,
+    )).float().eval()
+
+
+def _wrap(model, kind, max_len):
+    if kind == "hf":
+        return HFModel(model)
+    return StaticHFModel(model, max_len)
+
+
+def _plain_ids(model, prompt, max_new, eos=()):
+    gen = torch.Generator().manual_seed(3)
+    return generate_plain(HFModel(model), prompt, max_new, 0, gen, eos)[0]
+
+
+@pytest.mark.parametrize("family", ["qwen3", "qwen2"])
+@pytest.mark.parametrize("kind", ["hf", "static"])
+@pytest.mark.parametrize("max_new", [0, 1, 2])
+def test_generate_copy_short_limits(family, kind, max_new):
+    model = _tiny_qwen3() if family == "qwen3" else _tiny_qwen2()
+    prompt = [1, 2, 3, 4, 5, 1, 2, 3, 4]
+    target = _wrap(model, kind, 128)
+    expected = _plain_ids(model, prompt, max_new)
+    actual, stats = generate_copy(target, prompt, max_new, ())
+    assert actual == expected
+    if max_new == 0:
+        assert stats["rounds"] == 0
+
+
+@pytest.mark.parametrize("family", ["qwen3", "qwen2"])
+@pytest.mark.parametrize("kind", ["hf", "static"])
+def test_generate_copy_early_eos_and_repeats(family, kind):
+    model = _tiny_qwen3() if family == "qwen3" else _tiny_qwen2()
+    prompt = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2, 3]
+    max_new = 24
+    full = _plain_ids(model, prompt, max_new)
+    eos = (full[min(3, len(full) - 1)],)
+    expected = _plain_ids(model, prompt, max_new, eos)
+    target = _wrap(model, kind, 128)
+    actual, stats = generate_copy(target, prompt, max_new, eos, min_match=1)
+    assert actual == expected
+    assert actual[-1] == eos[0]
+    copied, copy_stats = generate_copy(_wrap(model, kind, 128), prompt, max_new, (), min_match=1)
+    assert copied == full
+    assert copy_stats["copy_rounds"] > 0
+
+
+@pytest.mark.parametrize("family", ["qwen3", "qwen2"])
+def test_generate_copy_small_cache_matches_plain(family):
+    model = _tiny_qwen3() if family == "qwen3" else _tiny_qwen2()
+    prompt = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2]
+    max_new = 8
+    max_len = len(prompt) + max_new
+    assert max_len < len(prompt) + COPY_BLOCK
+    expected = _plain_ids(model, prompt, max_new)
+    actual, stats = generate_copy(StaticHFModel(model, max_len), prompt, max_new, (), min_match=1)
+    assert actual == expected
+    assert stats["copy_rounds"] == 0
 
 
 def _models(max_len):
