@@ -14,7 +14,7 @@ Faster tokens did not mean faster answers. On 300 coding problems with normal pr
 
 **On code edits, copying drafts from the prompt reaches 147 tok/s on one L4**, 10x plain decoding and 1.94x DSpark alone. One H100 reaches 979 tok/s. On the usual 48 prompts it changes nothing. See [copying from the prompt](#copying-from-the-prompt).
 
-**Copying also works without a draft model.** On the same code edits, Qwen2.5-Coder-32B goes from 32 to 192 tok/s on one H100, 6.0x compiled plain decoding, with the same answers. It solves 31 of the 50 edits, against 22 for Qwen3-8B. See [copying without a draft](#copying-without-a-draft).
+**Copying also works without a draft model.** On 47 code edits that played no part in choosing the settings, Qwen2.5-Coder-32B runs at 5.4x compiled plain decoding (213 against 39 tok/s on one H200) and solves the same 35. On the first 50 edits it was 6.0x (192 against 32 tok/s on one H100). See [copying without a draft](#copying-without-a-draft).
 
 **When requests arrive at random times, full answers come about 2.8x sooner than with plain decoding** (6.1 s against 17.0 s at 0.4 requests per second). See [requests that arrive over time](#requests-that-arrive-over-time).
 
@@ -180,7 +180,7 @@ I ran CanItEdit's tests on the 50 saved code edits, measured 2026-12-28. An edit
 
 ### Copying without a draft
 
-I have no trained draft for Qwen2.5-Coder-32B. `generate_copy` in `lookup.py` copies when it finds a match and otherwise decodes one token as usual. Same 50 code edits, one H100, bf16, one request at a time, temperature 0, measured 2026-12-28.
+I have no trained draft for Qwen2.5-Coder-32B. `generate_copy` in `lookup.py` copies when it finds a match and otherwise decodes one token as usual. The first test uses the same 50 code edits on one H100, bf16, one request at a time, temperature 0, measured 2026-12-28.
 
 | Decoding | Speed | Against plain (95% interval) | Median edit, with prompt reading | Solved |
 |---|---|---|---|---|
@@ -191,11 +191,25 @@ I have no trained draft for Qwen2.5-Coder-32B. `generate_copy` in `lookup.py` co
 - Checking 33 tokens takes 33 ms and making one token takes 31 ms, so a wrong guess costs little and it pays to copy on a weak match.
 - Every edit got faster. The 1-token rule ranges from 1.9x to 20.6x, and the 4-token rule from 1.3x to 15.5x.
 - With the 1-token rule all 50 answers equal plain decoding. With the 4-token rule one differs, and the top two logits were 0.125 apart there.
-- I picked the 1-token rule after replaying saved answers to these same 50 problems, so it may do a little worse on new code. The 4-token rule was fixed before that.
+- I picked the 1-token rule after replaying saved answers to these same 50 problems, so I tested it again on other edits, below. The 4-token rule was fixed before that.
 - Each copying rule ran twice with the same tokens and nearly the same speeds. Plain decoding ran once.
 - Peak GPU memory was 66 GB.
 - I only tested code edits here. Text that repeats less will gain less.
-- `bench/modal_copy_large.py` runs this and `bench/report_copy_large.py` makes the table.
+
+The second test uses the CanItEdit problems outside those 50, with both rules unchanged. I asked Modal for an H100 and got an H200, which is faster, so compare the speedups with the first table and not the speeds.
+
+| Decoding | Speed | Against plain (95% interval) | Median edit, with prompt reading | Solved |
+|---|---|---|---|---|
+| Plain, compiled | 39.2 tok/s | 1x | 8.0 s | 35 of 47 |
+| Copy after 4 matching tokens | 151 tok/s | 3.85x (3.24 to 4.62) | 1.9 s | 35 of 47 |
+| Copy after 1 matching token | **213 tok/s** | **5.42x** (4.55 to 6.49) | 1.5 s | 35 of 47 |
+
+- These edits had less to copy. The 1-token rule gave 5.6 tokens per step, against 6.3 in the first test.
+- Every edit got faster again, by at least 1.6x with the 1-token rule and 1.25x with the 4-token rule.
+- One answer differs from plain decoding with the 1-token rule, at an exact tie between the top two logits. Three differ with the 4-token rule, with gaps of at most 0.125.
+- 55 problems were left, and 8 of them are too long for the 2,048-token cache.
+- Two of the 47 cannot be solved in this setup, because their reference edits fail too. One needs Flask, which the test container does not have.
+- `bench/modal_copy_large.py` runs both tests (`--unseen` for the second) and `bench/report_copy_large.py` makes the tables.
 
 ## 4-bit target
 
@@ -449,6 +463,7 @@ Run these from the repo root.
     uv run python bench/report_lookup.py results/<lookup run folder>
     uv run modal run bench/modal_edit_models.py --folder results/<lookup run folder>
     uv run modal run bench/modal_copy_large.py --folder results/<lookup run folder>    # about 15 min on an H100
+    uv run modal run bench/modal_copy_large.py --folder results/<lookup run folder> --unseen
     uv run python bench/report_copy_large.py results/<copy-large run folder>
     uv run modal run bench/modal_score_edits.py --folders results/<lookup run folder> --answers results/<copy-large run folder>
     uv run python bench/report_score_edits.py results/<edits-score run folder>
