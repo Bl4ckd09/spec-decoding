@@ -46,6 +46,23 @@ def _validate_args(folder, n):
     return problems[:n]
 
 
+def unseen_problems(folder):
+    used = {row["id"] for row in load_lookup_problems(folder)}
+    problems = json.loads((ROOT / "bench" / "edits.json").read_text())["problems"]
+    return [dict(id=str(row["id"]), instruction=row["instruction"], before=row["before"])
+            for row in problems if str(row["id"]) not in used]
+
+
+def split_long(rows, room, skip_long):
+    kept = [row for row in rows if len(row["prompt_ids"]) <= room]
+    left_out = [row["id"] for row in rows if len(row["prompt_ids"]) > room]
+    if left_out and not skip_long:
+        raise ValueError(f"Prompts {left_out} exceed the {room} tokens that fit in the cache")
+    if not kept:
+        raise ValueError("No prompt fits in the cache")
+    return kept, left_out
+
+
 def _save(run_id, name, payload):
     folder = DATA / "results" / run_id
     folder.mkdir(parents=True, exist_ok=True)
@@ -127,7 +144,7 @@ def prepare():
 
 
 @app.function(image=image, **{**copy_gpu_options, "volumes": {str(DATA): volume, CACHE: compile_cache}})
-def run(run_id: str, problems: list):
+def run(run_id: str, problems: list, skip_long: bool = False):
     os.environ["TORCHINDUCTOR_CACHE_DIR"] = CACHE
     os.environ["TORCHINDUCTOR_FX_GRAPH_CACHE"] = "1"
 
@@ -148,12 +165,9 @@ def run(run_id: str, problems: list):
             tokenize=True,
             add_generation_prompt=True,
         )
-        prompt_ids = list(prompt_ids)
-        if len(prompt_ids) + MAX_NEW + COPY_BLOCK > MAX_LEN:
-            raise ValueError(
-                f"Prompt {problem['id']} + {MAX_NEW} + {COPY_BLOCK} exceeds max_len={MAX_LEN}"
-            )
-        rows.append(dict(id=str(problem["id"]), prompt_ids=prompt_ids))
+        rows.append(dict(id=str(problem["id"]), prompt_ids=list(prompt_ids)))
+    rows, left_out = split_long(rows, MAX_LEN - MAX_NEW - COPY_BLOCK, skip_long)
+    print(f"{len(rows)} prompts, left out {left_out}", flush=True)
 
     net = AutoModelForCausalLM.from_pretrained(
         path, local_files_only=True, dtype=torch.bfloat16,
@@ -169,7 +183,7 @@ def run(run_id: str, problems: list):
 
     gpu_name = torch.cuda.get_device_name()
     config = dict(max_new=MAX_NEW, max_len=MAX_LEN, temperature=0.0, copy_block=COPY_BLOCK,
-                  n=len(rows), gpu="H100")
+                  n=len(rows), gpu="H100", left_out=left_out)
     payloads = {}
     outputs = {name: [] for name in ("plain", "copy4", "copy1")}
 
@@ -248,15 +262,15 @@ def run(run_id: str, problems: list):
 
 
 @app.local_entrypoint()
-def main(folder: str, n: int = 50):
-    problems = _validate_args(folder, n)
+def main(folder: str, n: int = 50, unseen: bool = False):
+    problems = unseen_problems(folder) if unseen else _validate_args(folder, n)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    run_id = f"copy-large-{stamp}-{uuid4().hex[:8]}"
+    run_id = f"copy-large-{'unseen-' if unseen else ''}{stamp}-{uuid4().hex[:8]}"
     local = ROOT / "results" / run_id
     local.mkdir(parents=True)
     print(f"Results: {local}")
     prepare.remote()
     try:
-        run.remote(run_id, problems)
+        run.remote(run_id, problems, skip_long=unseen)
     finally:
         _download_results(run_id, local)

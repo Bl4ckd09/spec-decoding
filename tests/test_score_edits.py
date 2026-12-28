@@ -205,3 +205,43 @@ def test_report_model_numbers_by_hand(tmp_path):
     assert vs["only_plain"] == ["1", "4"]
     # b=1, c=2, n=3, k=1: 2 * (C(3,0)+C(3,1)) / 8 = 8/8 = 1.0
     assert vs["mcnemar_exact_p"] == pytest.approx(1.0)
+
+
+def _write_answers(folder, by_name):
+    folder.mkdir()
+    for name, rows in by_name.items():
+        (folder / f"{name}.json").write_text(json.dumps(dict(
+            problems=[dict(id=pid, text=text, truncated=False) for pid, text in rows])))
+    return folder
+
+
+def test_score_answers_without_folders(tmp_path):
+    ids = list(modal_score_edits.load_problems()[1])[:3]
+    plain = [(pid, f"x = {i}") for i, pid in enumerate(ids)]
+    copy1 = [*plain[:2], (ids[2], "x = 9")]
+    folder = _write_answers(tmp_path / "answers", dict(plain=plain, copy1=copy1))
+    got, jobs, answers, models = modal_score_edits.collect_jobs([], None, folder)
+    assert got == ids and answers == {}
+    assert {key[0] for key, _ in jobs} == {"reference", "before", "model"}
+    programs, mapping = modal_score_edits.share_programs(jobs)
+    results = {digest: ("passed", "") for digest, _ in programs}
+    results[mapping[("model", "copy1", ids[2])]] = ("failed", "")
+    scores = modal_score_edits.assemble_scores(got, [], answers, mapping, results, models)
+    (tmp_path / "scores.json").write_text(json.dumps(scores))
+    summary = report_score_edits.summarize(tmp_path)
+    assert summary["models"]["plain"]["passed"] == 3
+    assert "vs_plain" not in summary["models"]["plain"]
+    assert summary["models"]["copy1"]["passed"] == 2
+    vs = summary["models"]["copy1"]["vs_plain"]
+    assert (vs["only_model"], vs["only_plain"], vs["same_code"]) == ([], [ids[2]], 2)
+    assert vs["mcnemar_exact_p"] == 1.0
+    report_score_edits._show(summary)
+
+
+def test_score_answers_id_mismatch_and_no_input(tmp_path, monkeypatch):
+    ids = list(modal_score_edits.load_problems()[1])[:2]
+    folder = _write_answers(tmp_path / "answers", dict(a=[(ids[0], "x")], b=[(ids[1], "x")]))
+    with pytest.raises(ValueError, match="mismatch"):
+        modal_score_edits.collect_jobs([], None, folder)
+    with pytest.raises(ValueError, match="answers or both"):
+        modal_score_edits.main("", "")
