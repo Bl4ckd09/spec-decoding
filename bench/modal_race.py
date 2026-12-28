@@ -35,7 +35,7 @@ image = (
     .run_commands(
         "pip install uv",
         "uv venv /opt/vllm --python 3.12",
-        f"uv pip install --python /opt/vllm/bin/python vllm=={VLLM} --torch-backend=cu130",
+        f"uv pip install --python /opt/vllm/bin/python vllm=={VLLM}",
     )
     .add_local_python_source(
         "specdec", "modal_app", "modal_fast", "modal_dflash", "dflash", "dspark", "modal_dspark",
