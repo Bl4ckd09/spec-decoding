@@ -14,6 +14,8 @@ Faster tokens did not mean faster answers. On 300 coding problems with normal pr
 
 **On code edits, copying drafts from the prompt reaches 147 tok/s on one L4**, 10x plain decoding and 1.94x DSpark alone. One H100 reaches 979 tok/s. On the usual 48 prompts it changes nothing. See [copying from the prompt](#copying-from-the-prompt).
 
+**Copying also works without a draft model.** On the same code edits, Qwen2.5-Coder-32B goes from 32 to 192 tok/s on one H100, 6.0x compiled plain decoding, with the same answers. It solves 31 of the 50 edits, against 22 for Qwen3-8B. See [copying without a draft](#copying-without-a-draft).
+
 **When requests arrive at random times, full answers come about 2.8x sooner than with plain decoding** (6.1 s against 17.0 s at 0.4 requests per second). See [requests that arrive over time](#requests-that-arrive-over-time).
 
 This page used to lead with 3.1x, from one run on 16 prompts. Those 16 gave the same speed again, but 32 new prompts were slower (42.2 tok/s). Tables below use the first 16 unless they say 48. On the first 16, llama.cpp with the same draft weights is slightly faster than this decoder, at 48.5 against 46.5 tok/s.
@@ -133,7 +135,7 @@ In a code edit most of the answer repeats the input. `lookup.py` looks for an ea
 | 50 code edits | 14.7 tok/s | 75.8 tok/s | **147.3 tok/s** | **1.94x** (1.75 to 2.14) |
 | The 48 prompts above | 15.7 tok/s | 43.5 tok/s | 43.3 tok/s | 1.00x (0.98 to 1.01) |
 
-- The code edits are a random 50 of the 105 problems in [CanItEdit](https://huggingface.co/datasets/nuprl/CanItEdit), after leaving out 8 with long prompts. The model gets the code and an instruction, and returns the whole edited file. I did not score the edits.
+- The code edits are a random 50 of the 105 problems in [CanItEdit](https://huggingface.co/datasets/nuprl/CanItEdit), after leaving out 8 with long prompts. The model gets the code and an instruction, and returns the whole edited file. The edits are scored [below](#are-the-edits-right).
 - Speeds are decode only. With prompt reading, the median code edit takes 2.1 s, against 3.5 s with DSpark and 17.1 s with plain decoding.
 - Every code edit got faster, from 1.03x to 3.64x. On the 48 prompts, single prompts range from 0.89x to 1.11x.
 - On code edits 45% of rounds copy, and 21 copied tokens are accepted in each of them.
@@ -156,6 +158,44 @@ The same test on one H100, still one request at a time:
 - DSpark and copying each ran twice with the same tokens and speeds within 2%.
 - 4 of 50 code edits differ from plain decoding, and 3 with DSpark alone. In one of the DSpark ones the top two logits were 0.75 apart at the first difference. That is the largest gap I have seen in these tests, so rounding is a less certain explanation there.
 - `bench/modal_lookup.py` runs this (`--gpu H100` for the second table) and `bench/report_lookup.py` makes the tables.
+
+### Are the edits right?
+
+I ran CanItEdit's tests on the 50 saved code edits, measured 2026-12-28. An edit counts as solved when the code passes all of the problem's tests.
+
+| Model | Decoding | Solved |
+|---|---|---|
+| Qwen3-8B | Plain | 22 of 50 |
+| Qwen3-8B | DSpark | 23 of 50 |
+| Qwen3-8B | DSpark and copying | 23 of 50 |
+| Qwen2.5-Coder-32B | Plain | **31 of 50** |
+| Qwen3-Coder-30B-A3B | Plain | 30 of 50 |
+
+- The Qwen3-8B scores are the same on the L4 and the H100. One problem separates 22 from 23, where the two decoders wrote different code.
+- Qwen2.5-Coder-32B solves 9 problems that plain Qwen3-8B fails and loses none (exact McNemar p = 0.004). Qwen3-Coder-30B-A3B solves 9 and loses 1 (p = 0.02).
+- With 50 problems the scores are rough. The 95% interval for 31 of 50 is 48% to 74%.
+- All 50 reference edits pass the same tests, and none of the unedited programs do.
+- The generated code runs in Modal containers with no network access.
+- `bench/modal_edit_models.py` runs the two larger models, `bench/modal_score_edits.py` runs the tests and `bench/report_score_edits.py` makes the table.
+
+### Copying without a draft
+
+I have no trained draft for Qwen2.5-Coder-32B. `generate_copy` in `lookup.py` copies when it finds a match and otherwise decodes one token as usual. Same 50 code edits, one H100, bf16, one request at a time, temperature 0, measured 2026-12-28.
+
+| Decoding | Speed | Against plain (95% interval) | Median edit, with prompt reading | Solved |
+|---|---|---|---|---|
+| Plain, compiled | 32.0 tok/s | 1x | 7.6 s | 31 of 50 |
+| Copy after 4 matching tokens | 142 tok/s | 4.45x (3.79 to 5.24) | 2.1 s | 31 of 50 |
+| Copy after 1 matching token | **192 tok/s** | **6.01x** (5.10 to 7.12) | 1.4 s | 31 of 50 |
+
+- Checking 33 tokens takes 33 ms and making one token takes 31 ms, so a wrong guess costs little and it pays to copy on a weak match.
+- Every edit got faster. The 1-token rule ranges from 1.9x to 20.6x, and the 4-token rule from 1.3x to 15.5x.
+- With the 1-token rule all 50 answers equal plain decoding. With the 4-token rule one differs, and the top two logits were 0.125 apart there.
+- I picked the 1-token rule after replaying saved answers to these same 50 problems, so it may do a little worse on new code. The 4-token rule was fixed before that.
+- Each copying rule ran twice with the same tokens and nearly the same speeds. Plain decoding ran once.
+- Peak GPU memory was 66 GB.
+- I only tested code edits here. Text that repeats less will gain less.
+- `bench/modal_copy_large.py` runs this and `bench/report_copy_large.py` makes the table.
 
 ## 4-bit target
 
@@ -358,7 +398,7 @@ The compiled version removes most of these launches.
 
 ## Limits
 
-Almost everything ran on an L4. Only the [faster GPUs](#faster-gpus) section and the second table under [copying from the prompt](#copying-from-the-prompt) use others. Everything outside [several requests at once](#several-requests-at-once) handles one request at a time, except the maths and code quality tests, which use plain batched generation. The batched decoder is greedy only. Copying is greedy only too. The arrival test covers bf16 with 16 slots and short prompts. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was measured on maths and Python problems, one greedy run each. Whole-answer time is one run per target on short Python problems. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
+Almost everything ran on an L4. Only the [faster GPUs](#faster-gpus) section and parts of [copying from the prompt](#copying-from-the-prompt) use others. Everything outside [several requests at once](#several-requests-at-once) handles one request at a time, except the maths and code quality tests and the first answers of the two larger coding models, which use plain batched generation. The batched decoder is greedy only. Copying is greedy only too. The arrival test covers bf16 with 16 slots and short prompts. Only DSpark at K=7 was repeated on 48 prompts, in bf16 and 4-bit. Every other setting is one run on 16 prompts. Answer quality of the 4-bit target was measured on maths and Python problems, one greedy run each. Whole-answer time is one run per target on short Python problems. The compiled sweep of the generic drafts covers temperature 0 only. Not run on an RTX 4070. Its 12 GB cannot hold the bf16 8B target, and the 4-bit one is untested there.
 
 ## Files
 
@@ -407,9 +447,14 @@ Run these from the repo root.
     uv run python bench/report_copy.py results/<copy run folder>
     uv run modal run bench/modal_lookup.py        # about 30 min on 2 GPUs
     uv run python bench/report_lookup.py results/<lookup run folder>
+    uv run modal run bench/modal_edit_models.py --folder results/<lookup run folder>
+    uv run modal run bench/modal_copy_large.py --folder results/<lookup run folder>    # about 15 min on an H100
+    uv run python bench/report_copy_large.py results/<copy-large run folder>
+    uv run modal run bench/modal_score_edits.py --folders results/<lookup run folder> --answers results/<copy-large run folder>
+    uv run python bench/report_score_edits.py results/<edits-score run folder>
     uv run modal run bench/modal_arrivals.py      # about 25 min on 3 GPUs
     uv run python bench/report_arrivals.py results/<arrivals run folder>
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). The Qwen3 models (Apache 2.0) and the DFlash weights (MIT) have their own licences. The DSpark weights page lists none. `bench/edits.json` holds problems from CanItEdit (MIT).
+MIT, see [LICENSE](LICENSE). The Qwen models (Apache 2.0) and the DFlash weights (MIT) have their own licences. The DSpark weights page lists none. `bench/edits.json` and `bench/edits_tests.json` hold problems and tests from CanItEdit (MIT).
