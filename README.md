@@ -16,6 +16,8 @@ Faster tokens did not mean faster answers. On 300 coding problems with normal pr
 
 **Copying also works without a draft model.** On 47 code edits that played no part in choosing the settings, Qwen2.5-Coder-32B runs at 5.4x compiled plain decoding (213 against 39 tok/s on one H200) and solves the same 35. On the first 50 edits it was 6.0x (192 against 32 tok/s on one H100). See [copying without a draft](#copying-without-a-draft).
 
+**vLLM is faster than this decoder.** With the same copying rule on the same H100, vLLM 0.36.0 was 1.3x faster on those 47 edits (209 against 160 tok/s, prompt reading included). Copying gives both engines about the same gain. For real use I would pick vLLM. See [the race](#race-against-vllm).
+
 **When requests arrive at random times, full answers come about 2.8x sooner than with plain decoding** (6.1 s against 17.0 s at 0.4 requests per second). See [requests that arrive over time](#requests-that-arrive-over-time).
 
 This page used to lead with 3.1x, from one run on 16 prompts. Those 16 gave the same speed again, but 32 new prompts were slower (42.2 tok/s). Tables below use the first 16 unless they say 48. On the first 16, llama.cpp with the same draft weights is slightly faster than this decoder, at 48.5 against 46.5 tok/s.
@@ -210,6 +212,27 @@ The second test uses the CanItEdit problems outside those 50, with both rules un
 - 55 problems were left, and 8 of them are too long for the 2,048-token cache.
 - Two of the 47 cannot be solved in this setup, because their reference edits fail too. One needs Flask, which the test container does not have.
 - `bench/modal_copy_large.py` runs both tests (`--unseen` for the second) and `bench/report_copy_large.py` makes the tables.
+
+### Race against vLLM
+
+Same model and the same 47 edits as the second test above, bf16, greedy, one request at a time, measured 2026-12-28. Both engines ran one after the other in the same container on one H100. Times cover the whole request, prompt reading included.
+
+| Racer | Speed | Against its own plain | Median edit | Solved |
+|---|---|---|---|---|
+| This repo, plain | 30.3 tok/s | 1x | 10.3 s | 35 of 47 |
+| This repo, copy after 1 matching token | 160 tok/s | 5.27x | 1.9 s | 35 of 47 |
+| vLLM, plain | 40.0 tok/s | 1x | 7.8 s | 35 of 47 |
+| vLLM, `ngram` | **209 tok/s** | 5.21x | 1.4 s | 35 of 47 |
+| vLLM, `suffix`, 8 tokens | 160 tok/s | 4.00x | 2.0 s | 35 of 47 |
+| vLLM, `suffix`, 32 tokens | 209 tok/s | 5.21x | 1.4 s | 35 of 47 |
+
+- vLLM's `ngram` was faster on all 47 edits. In total it needed 77% of the time of this decoder (95% interval 76% to 77%), so it is 1.3x faster.
+- `ngram` was set to the same rule as this repo: the longest match of 1 to 16 tokens, the latest one first, then 32 tokens. So the difference is the engine and not the rule. vLLM needs about 25 ms for one token, against 33 ms here.
+- vLLM's `suffix` can also copy from earlier answers. I turned that off, because this decoder only looks at the current request.
+- vLLM ran with `max_num_seqs=1`, without prefix caching and without turning tokens into text. Two warm-up edits per setup are not timed.
+- Up to 7 of the 47 answers differ between two racers. Every setup solves the same number.
+- This race covers one request at a time. I have not raced vLLM with many requests or with the DSpark draft.
+- `bench/modal_race.py` runs this and `bench/report_race.py` makes the table.
 
 ## 4-bit target
 
@@ -465,6 +488,8 @@ Run these from the repo root.
     uv run modal run bench/modal_copy_large.py --folder results/<lookup run folder>    # about 15 min on an H100
     uv run modal run bench/modal_copy_large.py --folder results/<lookup run folder> --unseen
     uv run python bench/report_copy_large.py results/<copy-large run folder>
+    uv run modal run bench/modal_race.py --folder results/<lookup run folder>          # about 40 min on an H100
+    uv run python bench/report_race.py results/<race run folder>
     uv run modal run bench/modal_score_edits.py --folders results/<lookup run folder> --answers results/<copy-large run folder>
     uv run python bench/report_score_edits.py results/<edits-score run folder>
     uv run modal run bench/modal_arrivals.py      # about 25 min on 3 GPUs
