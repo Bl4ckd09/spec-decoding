@@ -63,6 +63,17 @@ def split_long(rows, room, skip_long):
     return kept, left_out
 
 
+def encode_problems(tokenizer, problems, skip_long):
+    from lookup import COPY_BLOCK
+
+    rows = [dict(id=str(problem["id"]), prompt_ids=list(tokenizer.apply_chat_template(
+        [{"role": "user", "content": edit_prompt(problem)}],
+        tokenize=True,
+        add_generation_prompt=True,
+    ))) for problem in problems]
+    return split_long(rows, MAX_LEN - MAX_NEW - COPY_BLOCK, skip_long)
+
+
 def _save(run_id, name, payload):
     folder = DATA / "results" / run_id
     folder.mkdir(parents=True, exist_ok=True)
@@ -144,7 +155,7 @@ def prepare():
 
 
 @app.function(image=image, **{**copy_gpu_options, "volumes": {str(DATA): volume, CACHE: compile_cache}})
-def run(run_id: str, problems: list, skip_long: bool = False):
+def run(run_id: str, problems: list, skip_long: bool = False, runs: tuple = RUNS):
     os.environ["TORCHINDUCTOR_CACHE_DIR"] = CACHE
     os.environ["TORCHINDUCTOR_FX_GRAPH_CACHE"] = "1"
 
@@ -158,15 +169,7 @@ def run(run_id: str, problems: list, skip_long: bool = False):
     compile_cache.reload()
     path = model_path(MODEL)
     tokenizer = AutoTokenizer.from_pretrained(path, local_files_only=True)
-    rows = []
-    for problem in problems:
-        prompt_ids = tokenizer.apply_chat_template(
-            [{"role": "user", "content": edit_prompt(problem)}],
-            tokenize=True,
-            add_generation_prompt=True,
-        )
-        rows.append(dict(id=str(problem["id"]), prompt_ids=list(prompt_ids)))
-    rows, left_out = split_long(rows, MAX_LEN - MAX_NEW - COPY_BLOCK, skip_long)
+    rows, left_out = encode_problems(tokenizer, problems, skip_long)
     print(f"{len(rows)} prompts, left out {left_out}", flush=True)
 
     net = AutoModelForCausalLM.from_pretrained(
@@ -223,7 +226,7 @@ def run(run_id: str, problems: list, skip_long: bool = False):
 
     with torch.inference_mode():
         with torch.compiler.set_stance("fail_on_recompile"):
-            for kind in RUNS:
+            for kind in runs:
                 torch.cuda.reset_peak_memory_stats()
                 run_outputs, stats, rounds = [], [], []
                 for index, row in enumerate(rows):
