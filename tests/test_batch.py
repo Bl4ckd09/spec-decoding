@@ -710,3 +710,61 @@ def test_round_inputs(models, sizes, batch_prefill):
     assert outputs == _plain_outputs(model, prompts, 12, ends)
     assert seen
     assert sizes is None or stats["moves"] > 0
+
+
+@torch.inference_mode()
+@pytest.mark.parametrize("k", [1, 3, 7])
+@pytest.mark.parametrize("sizes", [None, (1, 2, 4)])
+@pytest.mark.parametrize("batch_prefill", [False, True])
+def test_fewer_guesses_match_plain(models, k, sizes, batch_prefill):
+    model, config, draft = models
+    prompts = _prompts()
+    eos_ids = _early_eos(model, prompts, 12)
+    expected = _plain_outputs(model, prompts, 12, eos_ids)
+    target = BatchTarget(model, config.target_layer_ids, 4, 64)
+    single = DFlashTarget(model, config.target_layer_ids, 64, block_size=VERIFY_BLOCK_SIZE)
+    outputs, stats = generate_batch(target, single, prompts, 12, eos_ids, draft=BatchDraft(draft, 4),
+                                    single_draft=draft, sizes=sizes, batch_prefill=batch_prefill, k=k)
+    assert outputs == expected
+    assert stats["row_rounds"] > 0
+    assert stats["drafted"] == k * stats["row_rounds"]
+
+
+@torch.inference_mode()
+@pytest.mark.parametrize("k", [1, 3, 7])
+def test_fewer_proposals_match_full_block(models, k):
+    model, config, draft = models
+    short, full = BatchDraft(draft, 2), BatchDraft(draft, 2)
+    seeds, features, lengths = [], [], []
+    counts = torch.tensor([k + 1, k])
+    for row, seq in enumerate(_rows()):
+        *_, feat, seed = _prefill_row(model, config, draft, seq)
+        short.load_row(row)
+        full.load_row(row)
+        seeds.append(seed)
+        features.append(feat)
+        lengths.append(draft.length)
+    seeds, features, lengths = torch.stack(seeds), torch.stack(features), torch.tensor(lengths)
+    tokens, logits = short.propose(seeds, features[:, :k + 1].contiguous(), lengths, counts)
+    ref_tokens, ref_logits = full.propose(seeds, features, lengths, counts)
+    torch.testing.assert_close(tokens, ref_tokens[:, :k])
+    torch.testing.assert_close(logits, ref_logits[:, :k], atol=1e-4, rtol=0)
+
+
+@pytest.mark.parametrize("k", [0, 8, -1, True, 3.0, "3", None])
+def test_bad_k(models, k):
+    model, config, draft = models
+    target = BatchTarget(model, config.target_layer_ids, 2, 64)
+    single = DFlashTarget(model, config.target_layer_ids, 64, block_size=VERIFY_BLOCK_SIZE)
+    with pytest.raises(ValueError, match="k must"):
+        generate_batch(target, single, [[1, 2, 3]], 4, (), draft=BatchDraft(draft, 2),
+                       single_draft=draft, k=k)
+
+
+def test_compile_limit_fits_every_size_and_width(models, monkeypatch):
+    # Three sizes with a plain graph and four check widths each need 15 graphs.
+    model, config, _ = models
+    monkeypatch.setattr(torch._dynamo.config, "cache_size_limit", 8)
+    monkeypatch.setattr(batch, "_compile", lambda fn: fn)
+    BatchTarget(model, config.target_layer_ids, 4, 32, compile=True, sizes=(1, 2, 4), checks=4)
+    assert torch._dynamo.config.cache_size_limit >= 15

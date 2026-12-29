@@ -103,7 +103,7 @@ def _fill_rows(batch_target, batch_draft, single_target, single_draft, prompts, 
 
 
 def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=None,
-                       warm_prefill=False, sizes=(), grouped=False):
+                       warm_prefill=False, sizes=(), grouped=False, ks=(VERIFY - 1,)):
     os.environ["TORCHINDUCTOR_CACHE_DIR"] = CACHE
     os.environ["TORCHINDUCTOR_FX_GRAPH_CACHE"] = "1"
 
@@ -132,7 +132,7 @@ def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=No
                                      block_size=VERIFY_BLOCK_SIZE)
         single_draft = DSparkDraft.from_pretrained(DRAFT_PATH, model, capacity, compile=False).eval()
         batch_target = BatchTarget(model, layer_ids, batch, capacity, compile=True,
-                                   sizes=sizes)
+                                   sizes=sizes, checks=len(ks))
         batch_draft = BatchDraft(single_draft, batch, compile=True, sizes=sizes, grouped=grouped)
         require_replay, check_graphs = _graph_guards(model.device)
         if warm_prefill:
@@ -155,22 +155,28 @@ def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=No
         counts = torch.zeros(batch, device=model.device, dtype=torch.long)
         plain_ids = seeds[:, None]
         plain_pos = lengths[:, None]
-        verify_ids = torch.zeros(batch, VERIFY, device=model.device, dtype=torch.long)
-        verify_ids[:, 0] = seeds
-        verify_pos = lengths[:, None] + offsets
+        # Contiguous inputs of k + 1 positions, as generate_batch passes them.
+        verify = {}
+        for k in ks:
+            ids = torch.zeros(batch, k + 1, device=model.device, dtype=torch.long)
+            ids[:, 0] = seeds
+            verify[k] = (ids, lengths[:, None] + offsets[:k + 1], features[:, :k + 1].contiguous())
 
         def run_plain(rows=batch):
             return batch_target.step(plain_ids[:rows], plain_pos[:rows])
 
-        def run_check(rows=batch):
-            return batch_target.step(verify_ids[:rows], verify_pos[:rows])
+        def run_check(rows=batch, k=max(ks)):
+            ids, pos, _ = verify[k]
+            return batch_target.step(ids[:rows], pos[:rows])
 
-        def run_draft(rows=batch):
-            return batch_draft.propose(seeds[:rows], features[:rows], lengths[:rows], counts[:rows])
+        def run_draft(rows=batch, k=max(ks)):
+            return batch_draft.propose(seeds[:rows], verify[k][2][:rows], lengths[:rows], counts[:rows])
 
         for rows in sorted({*sizes, batch}, reverse=True):
-            for name, call in (("plain", run_plain), ("check", run_check), ("draft", run_draft)):
-                _warm(f"B={rows} {name}", lambda: call(rows), require_replay)
+            _warm(f"B={rows} plain", lambda: run_plain(rows), require_replay)
+            for k in ks:
+                for name, call in (("check", run_check), ("draft", run_draft)):
+                    _warm(f"B={rows} {name} k={k}", lambda: call(rows, k), require_replay)
     cache_vol.commit()
 
     return dict(
