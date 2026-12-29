@@ -300,3 +300,34 @@ def test_static_qwen3_padding(qwen3, monkeypatch):
     with pytest.raises(ValueError, match="13 tokens > max_len=12"):
         padded.forward(torch.tensor([8]))
     assert padded.length == 11
+
+
+@pytest.mark.parametrize("temperature", [0.8, 1.0])
+def test_rounded_softmax_proposal(monkeypatch, temperature):
+    # The largest FP32 draw makes the old test reject a valid proposal even
+    # though every element of the rounded target is <= the draft.
+    draft = torch.zeros((2, 2), dtype=torch.bfloat16)
+    gen = torch.Generator().manual_seed(31)
+    token = torch.multinomial(torch.tensor([0.5, 0.5]), 1, generator=gen).item()
+    target = draft.clone()
+    target[:, token] = -2**-24 * temperature
+    monkeypatch.setattr(torch, "rand", lambda k, **kw: torch.full((k,), 1 - 2**-24))
+    tokens, stats = generate_spec(MarkovModel(target), MarkovModel(draft), [0], 2, 1,
+                                  temperature, gen.manual_seed(31), ())
+    assert tokens[0] == token
+    assert len(tokens) == 2 and stats["accepted"] == 1
+
+
+def test_rejection_uses_normalized_residual(monkeypatch):
+    # Both raw differences are nonpositive. After normalization the first
+    # token is the only positive residual, and the second must be rejected.
+    p = torch.tensor([[0.5, 0.25], [0., 1.]])
+    q = torch.tensor([[0.5, 0.5]])
+    monkeypatch.setattr(torch, "rand", lambda k, **kw: torch.full((k,), 0.9))
+    for seed in range(12):
+        assert specdec.accept(p, q, [1], torch.Generator().manual_seed(seed)) == (0, 0)
+
+
+def test_impossible_proposal_zero_residual():
+    p = torch.tensor([[1., 0.], [0., 1.]])
+    assert specdec.accept(p, p[:1], [1], torch.Generator().manual_seed(31)) == (0, 0)

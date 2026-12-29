@@ -40,7 +40,15 @@ def spec(mutant):
         if 'invalid multinomial distribution' not in str(exc):
             raise
         handled = False
-    return dict(accepted_bonus=result == (1, 1), zero_mass_fallback=handled)
+    # A valid proposal from an FP32 softmax can hit the same boundary.
+    # Control the draw directly so this check is independent of RNG versions.
+    from unittest.mock import patch
+    target = torch.tensor([[0.5, 0.5 - 2**-25], [1., 0.]])
+    draft = torch.tensor([[0.5, 0.5]])
+    with patch.object(torch, "rand", return_value=torch.tensor([1 - 2**-24])):
+        stable = lib.accept(target, draft, [1], gen) == (1, 0)
+    return dict(accepted_bonus=result == (1, 1), zero_mass_fallback=handled,
+                rounded_proposal=stable)
 
 
 result = spec(mutant)
