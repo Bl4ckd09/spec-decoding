@@ -27,39 +27,38 @@ def prepare():
 
 @app.function(image=image, **{**batch_gpu_options, "gpu": os.environ.get("PROBE_GPU", "H100"),
                               "volumes": {str(DATA): volume, CACHE: compile_cache}})
-def probe(run_id: str, prompts: list, batches: tuple):
+def probe(run_id: str, prompts: list, batch: int):
     import torch
 
     record = dict(gpu_name=torch.cuda.get_device_name(), rows=[])
     folder = DATA / "results" / run_id
     folder.mkdir(parents=True, exist_ok=True)
-    for batch in batches:
-        expected = None
-        for grouped in (False, True):
-            torch.cuda.reset_peak_memory_stats()
-            loaded = load_and_warm_batch(prompts, batch, False, "bf16", compile_cache, grouped=grouped)
-            row = dict(batch=batch, grouped=grouped)
-            with torch.inference_mode(), torch.compiler.set_stance("fail_on_recompile"):
-                for name in ("plain", "check", "draft"):
-                    times = [_measure(loaded["sync"], loaded["check_graphs"], loaded[f"run_{name}"])
-                             for _ in range(REPEATS)]
-                    row[f"{name}_ms"] = median(times)
-                    row[f"{name}_range"] = [min(times), max(times)]
-                logits = loaded["run_check"]()[0].float()
-                if expected is None:
-                    expected = logits.cpu()
-                logits = logits.cpu()
-                row["same_tokens"] = (logits.argmax(-1) == expected.argmax(-1)).float().mean().item()
-                row["largest_logit_change"] = (logits - expected).abs().max().item()
-            row["peak_memory_bytes"] = torch.cuda.max_memory_allocated()
-            record["rows"].append(row)
-            print(json.dumps(row), flush=True)
-            (folder / "steps.json").write_text(json.dumps(record, indent=2) + "\n")
-            volume.commit()
-            del loaded, logits
-            torch._dynamo.reset()
-            gc.collect()
-            torch.cuda.empty_cache()
+    expected = None
+    for grouped in (False, True):
+        torch.cuda.reset_peak_memory_stats()
+        loaded = load_and_warm_batch(prompts, batch, False, "bf16", compile_cache, grouped=grouped)
+        row = dict(batch=batch, grouped=grouped)
+        with torch.inference_mode(), torch.compiler.set_stance("fail_on_recompile"):
+            for name in ("plain", "check", "draft"):
+                times = [_measure(loaded["sync"], loaded["check_graphs"], loaded[f"run_{name}"])
+                         for _ in range(REPEATS)]
+                row[f"{name}_ms"] = median(times)
+                row[f"{name}_range"] = [min(times), max(times)]
+            logits = loaded["run_check"]()[0].float()
+            if expected is None:
+                expected = logits.cpu()
+            logits = logits.cpu()
+            row["same_tokens"] = (logits.argmax(-1) == expected.argmax(-1)).float().mean().item()
+            row["largest_logit_change"] = (logits - expected).abs().max().item()
+        row["peak_memory_bytes"] = torch.cuda.max_memory_allocated()
+        record["rows"].append(row)
+        print(json.dumps(row), flush=True)
+        (folder / f"b{batch}.json").write_text(json.dumps(record, indent=2) + "\n")
+        volume.commit()
+        del loaded, logits
+        torch._dynamo.reset()
+        gc.collect()
+        torch.cuda.empty_cache()
 
 
 @app.local_entrypoint()
@@ -70,6 +69,8 @@ def main(batches: str = ",".join(map(str, BATCHES))):
     local.mkdir(parents=True)
     print(f"Results: {local}")
     try:
-        probe.remote(run_id, prepare.remote(), tuple(int(item) for item in batches.split(",")))
+        # One container per size: a third load in one container cannot reload the compile cache.
+        prompts = prepare.remote()
+        list(probe.starmap([(run_id, prompts, int(item)) for item in batches.split(",")]))
     finally:
         _download_results(run_id, local)
