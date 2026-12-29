@@ -7,6 +7,7 @@ import pytest
 import modal_dflash
 import modal_repeat
 import report_repeat
+import repeat_evidence as evidence
 
 
 def _write_repeat_folder(root, repeat_specs, *, precision="bf16", k=7):
@@ -25,7 +26,7 @@ def _write_repeat_folder(root, repeat_specs, *, precision="bf16", k=7):
         ]
         for backend, variant, cfg_k, sec_key in configs:
             rows = []
-            for item in entries:
+            for seed, item in enumerate(entries):
                 if sec_key not in item:
                     continue
                 seconds = item[sec_key]
@@ -41,16 +42,28 @@ def _write_repeat_folder(root, repeat_specs, *, precision="bf16", k=7):
                         temperature=0.0,
                         prompt=item["prompt"],
                         kind=item["kind"],
-                        tokens=tokens,
+                        tokens=tokens, token_ids=[1] * tokens, seed=seed,
                         decode_seconds=seconds,
                         decode_tokens_per_second=tokens / seconds,
                         drafted=item.get("drafted", 0) if cfg_k else 0,
                         accepted=item.get("accepted", 0) if cfg_k else 0,
-                        rounds=16 if cfg_k else tokens,
+                        rounds=tokens - item.get("accepted", 0) - 1 if cfg_k else tokens,
                     )
                 )
             path = r_dir / f"{backend}-dspark_qwen3_8b_block7-{variant}-k{cfg_k}-t0.0.json"
             path.write_text(json.dumps(rows))
+
+
+    prompts = [(item["prompt"], item["kind"], [1, 2]) for item in repeat_specs[0]]
+    config = dict(precision=precision, repeats=len(repeat_specs), k=k, limit=128, small=False,
+                  prompts=evidence.prompt_records(prompts), source={"commit": "a"*40, "files": {"test.py": "d"*64}},
+                  target_revision="b"*40, draft_revision="c"*40)
+    workers = []
+    for idx in range(len(repeat_specs)):
+        files = {p.name: evidence.digest(p.read_bytes()) for p in (root / f"r{idx}").glob("*.json")}
+        workers.append(dict(run=f"{root.name}-r{idx}", files=files, config_sha256=evidence.digest(config),
+                            device="cpu", packages={"torch": "fixture"}))
+    evidence.seal(root, config, workers)
 
 
 def test_pooled_speedup_is_exact(tmp_path):
@@ -202,12 +215,10 @@ def test_report_repeat_cli_and_no_torch_import(tmp_path, monkeypatch, capsys):
     ]
     _write_repeat_folder(folder, [entries, entries], precision="int4-g32")
 
-    output = tmp_path / "out"
-    monkeypatch.setattr(report_repeat, "RESULTS", output)
     monkeypatch.setattr(sys, "argv", ["report_repeat.py", str(folder)])
     report_repeat.main()
 
-    summary_path = output / "repeat_int4-g32_summary.json"
+    summary_path = folder / "summary.json"
     assert summary_path.is_file()
     saved = json.loads(summary_path.read_text())
     assert saved["precision"] == "int4-g32"
@@ -262,3 +273,65 @@ def test_modal_repeat_helpers():
     too_long = [("code-0", "code", [1] * 400), ("chat-0", "chat", [1] * 40)]
     with pytest.raises(ValueError, match="exceed max_len=512"):
         modal_dflash._check_prompts(too_long, True, 128, 8, expected=2)
+
+
+@pytest.mark.parametrize("change,reason", [
+    ({"tokens": 12800}, "token count"),
+    ({"token_ids": [1]}, "token count"),
+    ({"token_ids": [2]*128}, "differ from worker"),
+    ({"temperature": 0.5}, "configuration"),
+    ({"backend": "hf"}, "configuration"),
+    ({"k": 3}, "configuration"),
+    ({"target": "other"}, "configuration"),
+    ({"seed": 2}, "Prompt or token"),
+    ({"accepted": 71}, "acceptance"),
+    ({"decode_seconds": -1}, "timing"),
+    ({"decode_tokens_per_second": 300}, "timing"),
+])
+def test_corrupt_second_row(tmp_path, change, reason):
+    entries = [dict(prompt=f"code-{i}", kind="code", tokens=128, eager_s=4., compiled_s=2.,
+                    spec_s=1., drafted=70, accepted=35) for i in range(2)]
+    _write_repeat_folder(tmp_path, [entries])
+    path, = (tmp_path / "r0").glob("*-spec-*.json")
+    rows = json.loads(path.read_text())
+    rows[1].update(change)
+    path.write_text(json.dumps(rows))
+    with pytest.raises(ValueError, match=reason):
+        report_repeat.summarize(tmp_path)
+
+
+def test_incomplete_or_changed_run(tmp_path):
+    entries = [dict(prompt="code-0", kind="code", tokens=128, eager_s=4., compiled_s=2.,
+                    spec_s=1., drafted=70, accepted=35)]
+    _write_repeat_folder(tmp_path, [entries, entries])
+    path = tmp_path / "manifest.json"
+    original = path.read_text()
+    path.write_text(original.replace("a"*40, "f"*40))
+    with pytest.raises(ValueError, match="Manifest"):
+        report_repeat.summarize(tmp_path)
+    path.write_text(original)
+    (tmp_path / "r1").rename(tmp_path / "incomplete")
+    with pytest.raises(ValueError, match="configuration"):
+        report_repeat.summarize(tmp_path)
+
+
+@pytest.mark.parametrize("precision,counts", [("bf16", [23, 20, 21]), ("int4-g32", [22]*3)])
+def test_historical_replay(precision, counts):
+    root = modal_repeat.ROOT / "results"
+    previous = json.loads((root / f"repeat_{precision}_summary.json").read_text())
+    replay = report_repeat.summarize(root / previous["run"])
+    assert replay.pop("evidence")["status"] == "historical_only"
+    differences = replay.pop("dspark_outputs_differing_from")
+    assert differences["compiled_plain"] == counts
+    assert differences["first_spec_repeat"] == [0]*3
+    assert replay == previous
+
+
+def test_worker_source_mismatch(tmp_path):
+    path = tmp_path / "modal_repeat.py"
+    path.write_bytes(b"source")
+    source = {"files": {"bench/modal_repeat.py": evidence.digest(b"source")}}
+    evidence.check_worker(source, path)
+    path.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="Worker source"):
+        evidence.check_worker(source, path)

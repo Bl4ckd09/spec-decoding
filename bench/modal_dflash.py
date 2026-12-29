@@ -117,7 +117,7 @@ def _measure(sync, check_graphs, call):
 
 def _run_config(run_id, backend, draft_name, variant, prompts, limit, decoder, draft,
                 generate_spec_fn, gen, eos, check_graphs, *, k=0, temperature=0.0,
-                precision="bf16"):
+                precision="bf16", record_seed=False):
     import torch
     from specdec import generate_plain
 
@@ -138,7 +138,11 @@ def _run_config(run_id, backend, draft_name, variant, prompts, limit, decoder, d
         stats.update(decode_seconds=stats.pop("seconds"), start_vram_bytes=start_vram,
                      peak_vram_bytes=torch.cuda.max_memory_allocated())
         if not temperature:
-            stats.update(token_ids=output, first_mismatch=None)
+            stats.update(token_ids=output)
+            if record_seed:
+                stats["seed"] = seed
+            else:
+                stats["first_mismatch"] = None
         rows.append(_row(backend, draft_name, precision, variant, k, temperature, prompt, kind,
                          len(output), stats))
     _save(run_id, backend, draft_name, variant, k, temperature, rows)

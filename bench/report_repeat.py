@@ -5,7 +5,8 @@ from pathlib import Path
 
 import numpy as np
 
-from report import RESULTS, _speed
+from report import _speed
+from repeat_evidence import check_record, check_row, digest
 
 
 BOOTSTRAP_RESAMPLES = 10_000
@@ -35,6 +36,7 @@ def _read_repeats(folder):
     if not repeat_dirs:
         raise ValueError(f"No repeat directories (r0, r1, ...) in {folder}")
 
+    hashes = {}
     repeats = []
     repeat_names = []
     expected_configs = None
@@ -48,11 +50,14 @@ def _read_repeats(folder):
             raise ValueError(f"No benchmark result files in {r_dir}")
         configs = {}
         for file in files:
-            rows = json.loads(file.read_text())
+            data = file.read_bytes()
+            hashes[str(file.relative_to(folder))] = digest(data)
+            rows = json.loads(data)
             if not isinstance(rows, list) or not rows:
                 raise ValueError(f"No benchmark rows in {file}")
             backend = rows[0]["backend"]
             k = rows[0]["k"]
+            check_row(rows[0], backend, k)
             name = _config_name(backend, k)
             if name in configs:
                 raise ValueError(f"Duplicate configuration {name} in {r_dir}")
@@ -69,6 +74,7 @@ def _read_repeats(folder):
 
             kinds = {}
             for row in rows:
+                check_row(row, backend, k)
                 if row["precision"] != precision:
                     raise ValueError(f"Mismatched precision in {file}")
                 prompt = row["prompt"]
@@ -94,7 +100,25 @@ def _read_repeats(folder):
         repeats.append(configs)
         repeat_names.append(r_dir.name)
 
-    return repeat_names, repeats, expected_kinds, precision, draft
+    if (repeat_names != [f"r{i}" for i in range(len(repeats))]
+            or len(expected_configs) != 3 or not {"eager_plain", "compiled_plain"} <= expected_configs):
+        raise ValueError("Incomplete repeats or configuration set")
+    spec, = expected_configs - {"eager_plain", "compiled_plain"}
+    evidence = check_record(folder, hashes, repeats, repeat_names, precision, repeats[0][spec][0]["k"])
+    return repeat_names, repeats, expected_kinds, precision, draft, evidence
+
+
+def _differences(repeats):
+    spec, = set(repeats[0]) - {"eager_plain", "compiled_plain"}
+    counts = {key: [] for key in ("eager_plain", "compiled_plain", "first_spec_repeat")}
+    first = {row["prompt"]: row["token_ids"] for row in repeats[0][spec]}
+    for rep in repeats:
+        outputs = {name: {r["prompt"]: r["token_ids"] for r in rows} for name, rows in rep.items()}
+        outputs["first_spec_repeat"] = first
+        for key in counts:
+            counts[key].append(sum(tokens != outputs[key][prompt]
+                                   for prompt, tokens in outputs[spec].items()))
+    return counts
 
 
 def _acceptance(rows):
@@ -211,7 +235,7 @@ def _summarize_scope(repeats, prompt_kinds, kinds_filter, n_resamples, seed):
 
 def summarize(folder, *, n_resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED):
     folder = Path(folder)
-    repeat_names, repeats, prompt_kinds, precision, draft = _read_repeats(folder)
+    repeat_names, repeats, prompt_kinds, precision, draft, evidence = _read_repeats(folder)
     all_kinds = sorted(set(prompt_kinds.values()))
     all_scope = _summarize_scope(repeats, prompt_kinds, all_kinds, n_resamples, seed)
     by_kind = {
@@ -220,6 +244,8 @@ def summarize(folder, *, n_resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED):
     }
     return {
         "run": folder.name,
+        "evidence": evidence,
+        "dspark_outputs_differing_from": _differences(repeats),
         "precision": precision,
         "draft": draft,
         "repeats": repeat_names,
@@ -232,6 +258,8 @@ def summarize(folder, *, n_resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED):
 
 
 def _show(summary):
+    print("Evidence:", summary["evidence"]["status"])
+    print("DSpark outputs differing by repeat:", summary["dspark_outputs_differing_from"])
     def fmt_opt(value, spec):
         return "-" if value is None else format(value, spec)
 
@@ -277,10 +305,10 @@ def main():
         summary = summarize(args.run)
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, f"{error}\n")
-    RESULTS.mkdir(exist_ok=True)
-    out_path = RESULTS / f"repeat_{summary['precision']}_summary.json"
-    out_path.write_text(json.dumps(summary, indent=2) + "\n")
+    out_path = args.run / "summary.json"
+    out_path.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
     _show(summary)
+    print(out_path)
 
 
 if __name__ == "__main__":
