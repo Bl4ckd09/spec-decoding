@@ -10,7 +10,7 @@ Faster tokens did not mean faster answers. On 300 coding problems with normal pr
 
 **With 16 requests at once the bf16 decoder reaches 244 tok/s in total**, 2.1x plain decoding with the same batching. The 4-bit target is faster for one request, but with 8 or more it falls behind bf16 and speculation stops helping. See [several requests at once](#several-requests-at-once).
 
-**On one H100 it reaches 3,337 tok/s in total with 64 requests at once**, 1.8x plain decoding with the same batching. See [faster GPUs](#faster-gpus).
+**On one H100 it reaches 4,664 tok/s in total with 64 requests at once**, 1.45x plain decoding with the same batching. Before I [fixed the attention code](#faster-attention-with-many-requests) it was 3,382 tok/s and 1.8x. Part of that old lead came from slow attention, which cost plain decoding more. The L4, A100 and arrival numbers on this page still use the old attention, so the lead there may be smaller too.
 
 **On code edits, copying drafts from the prompt reaches 147 tok/s on one L4**, 10x plain decoding and 1.94x DSpark alone. One H100 reaches 979 tok/s. On the usual 48 prompts it changes nothing. See [copying from the prompt](#copying-from-the-prompt).
 
@@ -109,6 +109,24 @@ On the H100, reading prompts one at a time took 33% of the time with 16 requests
 - Up to 115 of 192 outputs differ between DSpark and plain decoding, or between the two ways of reading prompts. Where DSpark and plain first differ, the top two logits were at most 0.5 apart.
 - The compiled pass covers prompts of up to 64 tokens. Longer ones are read in groups without compiling. I have not timed reading in groups on the L4 or the A100.
 - `bench/modal_batch.py --gpu H100 --prefill both` runs the comparison.
+
+### Faster attention with many requests
+
+The stock attention code copies the cached keys and values 4 times for this model, in every step and for every request. `grouped.py` reads one copy (see [closing most of the gap](#closing-most-of-the-gap)). With many requests this matters more, because the weights are still read only once per step. Same H100 test with 192 requests and prompts read in groups. Old and new attention ran in the same container, measured 2026-12-29.
+
+| Requests at once | Decoding | Old attention | New attention | Gain | GPU cost per 1M tokens, new |
+|---|---|---|---|---|---|
+| 16 | Plain | 1,098 tok/s | 1,504 tok/s | 1.37x | $0.79 |
+| 16 | DSpark | 2,536 tok/s | **3,105 tok/s** | 1.22x | $0.38 |
+| 64 | Plain | 1,846 tok/s | 3,224 tok/s | 1.75x | $0.37 |
+| 64 | DSpark | 3,382 tok/s | **4,664 tok/s** | 1.38x | **$0.26** |
+
+- **DSpark's lead over plain decoding gets smaller**, from 2.3x to 2.1x with 16 requests and from 1.8x to 1.45x with 64. Plain decoding needs more steps for the same tokens, so it lost more time to the copying.
+- Between old and new attention, 107 to 125 of the 192 answers differ. At each first difference the top two logits were at most 0.375 apart, so these are near ties. I did not score the answers for quality.
+- Each setting ran twice, with speeds within 0.4%.
+- I have not run the L4, the A100 or the arrival test with the new attention. Their numbers on this page use the old one.
+- It is off by default. Call `use_grouped_attention(model)` and pass `grouped=True` to `BatchDraft` to use it.
+- `bench/modal_probe_attention.py::full` runs this.
 
 ### Requests that arrive over time
 
@@ -273,7 +291,7 @@ Then I ran the race again with `grouped.py` on PyTorch 2.7.1, with the same 47 e
 - vLLM's `ngram` was still faster on all 47 edits. It now needs 92% of the time of this decoder (95% interval 91% to 93%).
 - With copying, 4 of the 47 answers differ from the first race.
 - On an L4 with Qwen3-8B the same change made a step 6% to 7% faster. FlexAttention gave wrong tokens there on PyTorch 2.14 and did not compile on 2.7.1. I did not look into why.
-- It is off by default. Call `use_grouped_attention(model)` on a loaded model to use it. I have not tried it with the DSpark draft or the batched decoder, and the other numbers on this page do not use it.
+- It is off by default. Call `use_grouped_attention(model)` on a loaded model to use it. The batched decoder can use it too, see [many requests](#faster-attention-with-many-requests). The other numbers on this page do not use it.
 - `bench/modal_probe_step.py` times the steps, and `bench/modal_race.py --grouped` runs the race.
 
 ## 4-bit target
@@ -522,6 +540,8 @@ Run these from the repo root.
     uv run modal run bench/modal_batch.py --precision int4-g32 --batches 1,8,16
     uv run python bench/report_batch.py results/<batch run folder>
     uv run modal run bench/modal_batch.py --gpu H100 --batches 16,64 --requests 192 --prefill both
+    uv run modal run bench/modal_probe_attention.py::full    # about 6 min on 2 H100s
+    uv run python bench/report_batch.py results/<batch run folder>-grouped --price 4.29 --out batch_gpu_H100_grouped_summary.json
     uv run modal run bench/modal_copy_probe.py
     uv run python bench/report_copy.py results/<copy run folder>
     uv run modal run bench/modal_lookup.py        # about 30 min on 2 GPUs
