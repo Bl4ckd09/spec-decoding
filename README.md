@@ -191,6 +191,7 @@ The two tests above use the old attention code. Here is the same test with small
 - Plain decoding gains more. At 0.8 per second it was close to its limit, so faster rounds also shorten its queue. At 1.6 it still cannot keep up.
 - Old and new ran in different containers on the same type of GPU. The 0.4 rate comes from a second run, because my connection dropped during the first.
 - At each rate 104 to 118 of the 192 DSpark answers differ from the old attention. I did not check these for near ties. On the H100 all such changes were near ties.
+- This ran with a cache of 512 tokens per request. The benchmark now uses a [smaller cache](#kv-cache-size), so a new run should be somewhat faster for both.
 - `bench/modal_arrivals.py::main --small-batches --grouped` runs this.
 
 ## Copying from the prompt
