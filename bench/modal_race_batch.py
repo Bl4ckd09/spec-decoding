@@ -33,6 +33,12 @@ EDIT_SETUPS = {
                          prompt_lookup_max=16) for n in (8, 32)},
     "dspark": DSPARK,
 }
+ADAPTIVE_SETUPS = {
+    "plain": None,
+    "dspark": DSPARK,
+    "dspark3": dict(DSPARK, num_speculative_tokens=3),
+    "adaptive": dict(DSPARK, enable_adaptive_verification=True),
+}
 MODULES = ("grouped", "specdec", "dflash", "dspark", "lookup", "batch", "modal_app", "modal_fast",
            "modal_dflash", "modal_dspark", "modal_repeat", "probe_batch", "modal_batch",
            "modal_copy_probe", "modal_edit_models", "modal_copy_large", "modal_probe_attention",
@@ -94,6 +100,18 @@ def race(run_id: str, prompts: list, sizes: tuple):
         raise RuntimeError(f"vLLM setups failed: {failed}")
 
 
+@app.function(image=image, **{**batch_gpu_options, "gpu": "H100", "timeout": 5400,
+                              "volumes": {str(DATA): volume, CACHE: compile_cache}})
+def race_adaptive(run_id: str, prompts: list, sizes: tuple):
+    volume.reload()
+    failed = []
+    for slots, requests in sizes:
+        tokens = [list(ids) for _, _, ids in _cycle_prompts(prompts, requests)]
+        failed += _run_vllm(run_id, ADAPTIVE_SETUPS, slots, tokens, 512, MAX_NEW)
+    if failed:
+        raise RuntimeError(f"vLLM setups failed: {failed}")
+
+
 @app.function(image=image.add_local_file(ROOT / "bench" / "edits.json", EDITS),
               **{**batch_gpu_options, "gpu": "H100", "timeout": 5400,
                  "volumes": {str(DATA): volume}})
@@ -131,6 +149,16 @@ def main(sizes: str = ",".join(f"{slots}x{requests}" for slots, requests in SIZE
     prompts = prepare.remote()
     try:
         race.remote(run_id, prompts, _sizes(sizes))
+    finally:
+        _collect(run_id, local)
+
+
+@app.local_entrypoint()
+def adaptive(sizes: str = ",".join(f"{slots}x{requests}" for slots, requests in SIZES)):
+    run_id, local = _folder("race-adaptive")
+    prompts = prepare.remote()
+    try:
+        race_adaptive.remote(run_id, prompts, _sizes(sizes))
     finally:
         _collect(run_id, local)
 

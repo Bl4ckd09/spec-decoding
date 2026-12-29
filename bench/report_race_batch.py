@@ -69,10 +69,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("folder", type=Path)
     parser.add_argument("--edits", action="store_true")
+    parser.add_argument("--out")
     args = parser.parse_args()
     if args.edits:
         rows = summarize_edits(args.folder)
-        (RESULTS / "race_edits_summary.json").write_text(json.dumps(rows, indent=2) + "\n")
+        (RESULTS / (args.out or "race_edits_summary.json")).write_text(json.dumps(rows, indent=2) + "\n")
         for row in rows:
             print(f"{row['slots']} slots, {row['requests']} requests, {row['gpu_name']}")
             for name, racer in row["racers"].items():
@@ -81,7 +82,7 @@ def main():
                       f"tokens {racer['tokens']}  differ {racer['differ_from_plain']}")
         return
     rows = summarize(args.folder)
-    (RESULTS / "race_batch_summary.json").write_text(json.dumps(rows, indent=2) + "\n")
+    (RESULTS / (args.out or "race_batch_summary.json")).write_text(json.dumps(rows, indent=2) + "\n")
     for row in rows:
         print(f"{row['slots']} slots, {row['requests']} requests, {row['gpu_name']}")
         for name, racer in row["racers"].items():
