@@ -16,7 +16,7 @@ Faster tokens did not mean faster answers. On 300 coding problems with normal pr
 
 **Copying also works without a draft model.** On 47 code edits that played no part in choosing the settings, Qwen2.5-Coder-32B runs at 5.4x compiled plain decoding (213 against 39 tok/s on one H200) and solves the same 35. On the first 50 edits it was 6.0x (192 against 32 tok/s on one H100). See [copying without a draft](#copying-without-a-draft).
 
-**vLLM is faster than this decoder.** With the same copying rule on the same H100, vLLM 0.36.0 was 1.3x faster on those 47 edits (209 against 160 tok/s, prompt reading included). Copying gives both engines about the same gain. For real use I would pick vLLM. See [the race](#race-against-vllm).
+**vLLM is still a little faster than this decoder.** With the same copying rule on the same H100, vLLM 0.36.0 is 1.08x faster on those 47 edits (210 against 194 tok/s, prompt reading included). It was 1.3x faster before I [fixed the attention code](#closing-most-of-the-gap). Copying gives both engines about the same gain. For real use I would pick vLLM. See [the race](#race-against-vllm).
 
 **When requests arrive at random times, full answers come 3.3x sooner than with plain decoding** (3.3 s against 10.8 s at 0.4 requests per second). Both use smaller batches when few requests are active. With a fixed batch of 16 it was 2.8x. See [smaller batches when it is quiet](#smaller-batches-when-it-is-quiet).
 
@@ -250,6 +250,32 @@ Same model and the same 47 edits as the second test above, bf16, greedy, one req
 - This race covers one request at a time. I have not raced vLLM with many requests or with the DSpark draft.
 - `bench/modal_race.py` runs this and `bench/report_race.py` makes the table.
 
+### Closing most of the gap
+
+In this model every set of keys and values is shared by 5 query heads. With a mask, the stock attention code first copies them 5 times, over the whole 2,048-token cache and in every step. `grouped.py` reads one copy. I timed one step of the 32B on an H100, measured 2026-12-29:
+
+| Attention code | PyTorch | 1 token | 33 tokens |
+|---|---|---|---|
+| Stock | 2.7.1 | 32.0 ms | 33.8 ms |
+| `grouped.py` | 2.7.1 | **26.0 ms** | **27.8 ms** |
+| Stock | 2.14.0 | 28.4 ms | 31.7 ms |
+| `grouped.py` | 2.14.0 | 30.0 ms | 29.2 ms |
+
+Then I ran the race again with `grouped.py` on PyTorch 2.7.1, with the same 47 edits and both engines in one container on an H100:
+
+| Racer | Speed | Against its own plain | Median edit | Solved |
+|---|---|---|---|---|
+| This repo, plain | 38.1 tok/s | 1x | 8.2 s | 35 of 47 |
+| This repo, copy after 1 matching token | 194 tok/s | 5.09x | 1.6 s | 35 of 47 |
+| vLLM, plain | 40.6 tok/s | 1x | 7.7 s | 35 of 47 |
+| vLLM, `ngram` | **210 tok/s** | 5.18x | 1.4 s | 35 of 47 |
+
+- vLLM's `ngram` was still faster on all 47 edits. It now needs 92% of the time of this decoder (95% interval 91% to 93%).
+- With copying, 4 of the 47 answers differ from the first race.
+- On an L4 with Qwen3-8B the same change made a step 6% to 7% faster. FlexAttention gave wrong tokens there on PyTorch 2.14 and did not compile on 2.7.1. I did not look into why.
+- It is off by default. Call `use_grouped_attention(model)` on a loaded model to use it. I have not tried it with the DSpark draft or the batched decoder, and the other numbers on this page do not use it.
+- `bench/modal_probe_step.py` times the steps, and `bench/modal_race.py --grouped` runs the race.
+
 ## 4-bit target
 
 `int4.py` quantises the target's linear layers to 4-bit with torchao (weight only, groups of 32). The output head and the draft stay in bf16. Same 48 prompts, three runs, K=7, temperature 0.
@@ -457,7 +483,7 @@ Almost everything ran on an L4. Only the [faster GPUs](#faster-gpus) section and
 
 | Path | What is in it |
 |---|---|
-| `specdec.py`, `dflash.py`, `dspark.py`, `lookup.py`, `batch.py`, `int4.py` | The decoder: the algorithm, the two trained drafts, copying, batching and 4-bit |
+| `specdec.py`, `dflash.py`, `dspark.py`, `lookup.py`, `batch.py`, `int4.py`, `grouped.py` | The decoder: the algorithm, the two trained drafts, copying, batching, 4-bit and faster attention |
 | `bench/` | Modal benchmarks, probes, report scripts and prompts |
 | `tests/` | Tests and parity checks against the authors' code |
 | `results/` | Raw results, summaries and charts |
@@ -506,6 +532,9 @@ Run these from the repo root.
     uv run python bench/report_copy_large.py results/<copy-large run folder>
     uv run modal run bench/modal_race.py --folder results/<lookup run folder>          # about 40 min on an H100
     uv run python bench/report_race.py results/<race run folder>
+    uv run modal run bench/modal_probe_step.py    # about 25 min on an H100
+    uv run modal run bench/modal_race.py --folder results/<lookup run folder> --setups vllm-plain,vllm-ngram --grouped
+    uv run python bench/report_race.py results/<race run folder> --out race_grouped_summary.json
     uv run modal run bench/modal_score_edits.py --folders results/<lookup run folder> --answers results/<copy-large run folder>
     uv run python bench/report_score_edits.py results/<edits-score run folder>
     uv run modal run bench/modal_arrivals.py::main      # about 25 min on 3 GPUs
