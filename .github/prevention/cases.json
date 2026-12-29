@@ -6,11 +6,10 @@
     ],
     "expected": {
       "accepted_bonus": true,
-      "zero_mass_fallback": true
+      "zero_mass_fallback": true,
+      "rounded_proposal": true
     },
-    "advisory": [
-      "zero_mass_fallback"
-    ],
+    "advisory": [],
     "debt": {},
     "control": "accepted_bonus",
     "rejected": false

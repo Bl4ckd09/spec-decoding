@@ -28,15 +28,29 @@ def accept(p, q, drafted, gen):
     k = drafted.numel()
     if k:
         ids = drafted[:, None]
-        proposed = q.gather(1, ids).squeeze(1)
-        target = p[:k].gather(1, ids).squeeze(1)
+        # Rounded softmax rows can have slightly different total mass.
+        # Normalize the selected entries without expanding both full matrices.
+        dtype = torch.float32 if p.device.type == "mps" else torch.float64
+        q_mass = q[:k].sum(dim=1, dtype=dtype)
+        p_mass = p[:k].sum(dim=1, dtype=dtype)
+        proposed = q[:k].gather(1, ids).squeeze(1).to(dtype) / q_mass
+        target = p[:k].gather(1, ids).squeeze(1).to(dtype) / p_mass
         # Multiplying by q avoids division and gives the same rejection test.
         reject = torch.rand(k, device=p.device, generator=gen) * proposed >= target
         # The sentinel is the first true entry when no proposal is rejected.
         n = torch.cat((reject, reject.new_ones(1))).to(torch.int32).argmax().item()
     else:
         n = 0
-    weights = (p[n] - q[n]).clamp_min_(0) if n < k else p[k]
+    if n < k:
+        # Use the same normalization as the rejection test. Scale before
+        # casting so a tiny positive residual cannot round entirely to zero.
+        residual = (p[n].to(dtype) / p_mass[n] - q[n].to(dtype) / q_mass[n]).clamp_min_(0)
+        peak = residual.amax()
+        # An impossible proposal with identical rows has no correction law.
+        residual = residual / torch.where(peak == 0, 1., peak)
+        weights = torch.where(peak == 0, p[n], residual.to(p.dtype))
+    else:
+        weights = p[k]
     # Multinomial normalizes the nonnegative residual weights.
     return n, torch.multinomial(weights, 1, generator=gen).item()
 
