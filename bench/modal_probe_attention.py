@@ -131,3 +131,29 @@ def full(batches: str = ",".join(map(str, BATCHES)), requests: int = 192):
             local.mkdir(parents=True)
             _download_results(local.name, local)
             print(f"Results: {local}")
+
+
+@app.function(image=image, **{**batch_gpu_options, "gpu": "H100",
+                              "volumes": {str(DATA): volume, CACHE: compile_cache}})
+def long_queue(run_id: str, prompts: list, batch: int, requests: int):
+    _run_batch(prompts, batch, False, "bf16", compile_cache, run_id, "H100", requests, "batch", True)
+
+
+@app.local_entrypoint()
+def queue(sizes: str = "64x192,64x768,128x1536"):
+    """Grouped attention with `slots x requests`. A short queue leaves slots empty at the end."""
+    pairs = [tuple(int(part) for part in item.split("x")) for item in sizes.split(",")]
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    base = f"batch-bf16-H100-{stamp}-{uuid4().hex[:8]}"
+    jobs = [(f"{base}-q{requests}", batch, requests) for batch, requests in pairs]
+    try:
+        prompts = prepare.remote()
+        list(long_queue.starmap([(run_id, prompts, batch, requests) for run_id, batch, requests in jobs]))
+    finally:
+        for run_id, _, _ in jobs:
+            local = ROOT / "results" / run_id
+            local.mkdir(parents=True, exist_ok=True)
+            _download_results(run_id, local)
+            for path in local.glob("*.json"):
+                path.write_text(json.dumps(json.loads(path.read_text())) + "\n")
+            print(f"Results: {local}")

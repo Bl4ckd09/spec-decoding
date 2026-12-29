@@ -366,7 +366,10 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
     spec = draft is not None
     feat_width = single_target.model.config.hidden_size * len(single_target.target_layer_ids)
     offsets = torch.arange(VERIFY_BLOCK_SIZE, device=device)
-    keep = offsets[None, :]
+    if spec:
+        # The last checked features of every row. Only the first `counts` of a row are used.
+        features = torch.zeros(batch, VERIFY_BLOCK_SIZE, feat_width, device=device,
+                               dtype=single_target.model.dtype)
     queue = list(range(len(prompts)))
     slots = [None] * batch
     start = _clock(device)
@@ -398,9 +401,9 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
             if track:
                 started[index] = t0 - start
             single_target.crop(0)
-            logits, features = single_target.prefill_with_features(prompt)
+            logits, prompt_features = single_target.prefill_with_features(prompt)
             if spec:
-                single_draft.prefill(features)
+                single_draft.prefill(prompt_features)
             target.load_row(row, single_target.cache, single_target.length)
             if spec:
                 draft.load_row(row)
@@ -412,7 +415,6 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
             state = dict(
                 index=index, tokens=[token], pending=token, length=len(prompt),
                 draft_length=len(prompt), counts=0,
-                features=features.new_zeros(VERIFY_BLOCK_SIZE, features.shape[-1]),
             )
             if done:
                 outputs[index] = state["tokens"]
@@ -425,7 +427,6 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
     def fill_groups():
         # Padded slots may hold garbage: existing masks hide slots at or after a
         # row's length, and later writes replace them.
-        feat_dtype = single_target.model.dtype
         while True:
             free = [row for row, slot in enumerate(slots) if slot is None]
             chosen = []
@@ -442,26 +443,21 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
                 rows_n = len(group)
                 if compiled and target._prefill_compiled is not None:
                     rows_n = 1 if rows_n == 1 else 4
-                ids = torch.zeros(rows_n, width, device=device, dtype=torch.long)
-                length_t = torch.empty(rows_n, device=device, dtype=torch.long)
-                row_t = torch.empty(rows_n, device=device, dtype=torch.long)
-                for i, (row, index) in enumerate(group):
-                    prompt = prompts[index]
-                    ids[i, :len(prompt)] = torch.tensor(prompt, device=device, dtype=torch.long)
-                    length_t[i] = len(prompt)
-                    row_t[i] = row
-                for i in range(len(group), rows_n):
-                    ids[i] = ids[0]
-                    length_t[i] = length_t[0]
-                    row_t[i] = row_t[0]
+                # Spare rows repeat the first one.
+                padded = group + group[:1] * (rows_n - len(group))
+                ids = torch.tensor([list(prompts[index]) + [0] * (width - len(prompts[index]))
+                                    for _, index in padded], device=device, dtype=torch.long)
+                length_t = torch.tensor([len(prompts[index]) for _, index in padded],
+                                        device=device, dtype=torch.long)
+                row_t = torch.tensor([row for row, _ in padded], device=device, dtype=torch.long)
                 t0 = _clock(device)
                 if track:
                     stamp = t0 - start
                     for _, index in group:
                         started[index] = stamp
-                logits, features = target.prefill(ids, length_t, row_t)
+                logits, prompt_features = target.prefill(ids, length_t, row_t)
                 if spec:
-                    draft.prefill(features, row_t)
+                    draft.prefill(prompt_features, row_t)
                 stats["prefill_seconds"] += _clock(device) - t0
                 stats["prefill_groups"] += 1
                 tokens = logits.argmax(-1).tolist()
@@ -474,8 +470,6 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
                     state = dict(
                         index=index, tokens=[token], pending=token, length=lengths[i],
                         draft_length=lengths[i], counts=0,
-                        features=torch.zeros(VERIFY_BLOCK_SIZE, feat_width, device=device,
-                                             dtype=feat_dtype),
                     )
                     if done:
                         outputs[index] = state["tokens"]
@@ -502,6 +496,7 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
             target.move_row(source, row)
             if spec:
                 draft.move_row(source, row)
+                features[row] = features[source]
             slots[row], slots[source] = slots[source], None
             stats["moves"] += 1
         stats["slot_rounds"] += size
@@ -522,47 +517,34 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
         size = batch if sizes is None else pack()
         stats["rounds"] += 1
         stats["row_rounds"] += sum(slot is not None for slot in slots)
-        ids = torch.zeros(size, VERIFY_BLOCK_SIZE if spec else 1, device=device, dtype=torch.long)
-        positions = torch.zeros_like(ids)
-        seeds = torch.zeros(size, device=device, dtype=torch.long)
-        draft_lengths = torch.zeros(size, device=device, dtype=torch.long)
-        counts = torch.zeros(size, device=device, dtype=torch.long)
-        features = torch.zeros(size, VERIFY_BLOCK_SIZE, feat_width, device=device,
-                               dtype=single_target.model.dtype)
-        for row, slot in enumerate(slots):
-            if slot is None:
-                continue
-            seeds[row] = slot["pending"]
-            ids[row, 0] = slot["pending"]
-            if spec:
-                draft_lengths[row] = slot["draft_length"]
-                counts[row] = slot["counts"]
-                features[row] = slot["features"]
-                positions[row] = slot["length"] + offsets
-            else:
-                positions[row, 0] = slot["length"]
+        # One transfer per round for all rows. Empty rows are zero, and nothing reads their output.
+        # One tensor row per field keeps each field contiguous, which the compiled graphs expect.
+        seeds, lengths, draft_lengths, counts = torch.tensor([
+            [0 if slot is None else slot[field] for slot in slots[:size]]
+            for field in ("pending", "length", "draft_length", "counts")
+        ], device=device, dtype=torch.long).unbind(0)
 
         # The scheduler knows these lengths on CPU. Avoid a device sync in eager mode.
         width = None
         if target._compiled is None or (spec and draft._compiled is None):
             width = max(slot["length"] for slot in slots if slot is not None)
-        target_width = None if width is None else width + ids.shape[1]
+        target_width = None if width is None else width + (VERIFY_BLOCK_SIZE if spec else 1)
         if spec:
-            proposed, _ = draft.propose(seeds, features, draft_lengths, counts, width=width)
-            ids[:, 0] = seeds
-            ids[:, 1:] = proposed
+            context = features[:size].masked_fill(offsets[None, :, None] >= counts[:, None, None], 0)
+            proposed, _ = draft.propose(seeds, context, draft_lengths, counts, width=width)
+            ids = torch.cat((seeds[:, None], proposed), 1)
             for row, slot in enumerate(slots):
                 if slot is not None:
                     slot["draft_length"] += slot["counts"]
-            logits, checked = target.step(ids, positions, width=target_width)
+            logits, checked = target.step(ids, lengths[:, None] + offsets, width=target_width)
+            features[:size] = checked
             pred = logits.argmax(-1)
             matched = proposed.eq(pred[:, :-1]).to(torch.int64).cumprod(1).sum(1)
             bonus = pred.gather(1, matched[:, None]).squeeze(1)
             packed = torch.cat((proposed, matched[:, None], bonus[:, None]), 1).tolist()
         else:
-            logits, _ = target.step(ids, positions, width=target_width)
+            logits, _ = target.step(seeds[:, None], lengths[:, None], width=target_width)
             packed = logits[:, 0].argmax(-1).tolist()
-            checked = None
 
         if track:
             now = elapsed()
@@ -584,8 +566,6 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
                 stats["drafted"] += BLOCK_SIZE
                 stats["accepted"] += min(n, len(emitted))
                 slot["counts"] = len(emitted)
-                slot["features"] = checked[row].masked_fill(
-                    keep.squeeze(0)[:, None] >= slot["counts"], 0)
             else:
                 emitted, done = _cut([packed[row]], room, eos_ids)
             slot["tokens"].extend(emitted)
