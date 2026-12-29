@@ -7,6 +7,7 @@ from transformers.models.qwen3.modeling_qwen3 import repeat_kv
 
 from dflash import _compile, _rotate
 from dspark import BLOCK_SIZE, VERIFY_BLOCK_SIZE
+from grouped import grouped_attention
 
 PREFILL_ROWS = (1, 4)
 PREFILL_LENGTH = 64
@@ -170,8 +171,9 @@ class BatchTarget:
 
 
 class BatchDraft:
-    def __init__(self, draft, batch, compile=False, sizes=()):
+    def __init__(self, draft, batch, compile=False, sizes=(), grouped=False):
         self.draft = draft
+        self.grouped = grouped
         self.batch = batch
         self.device = draft.device
         attn = draft.layers[0].self_attn
@@ -217,9 +219,12 @@ class BatchDraft:
         q = _rotate(attn.q_norm(self._heads(attn.q_proj(x), attn.head_dim)), rope)
         k = _rotate(attn.k_norm(self._heads(attn.k_proj(x), attn.head_dim)), rope)
         v = self._heads(attn.v_proj(x), attn.head_dim)
-        keys = repeat_kv(torch.cat((keys, k), dim=2), attn.groups)
-        values = repeat_kv(torch.cat((values, v), dim=2), attn.groups)
-        attended = F.scaled_dot_product_attention(q, keys, values, attn_mask=visible)
+        keys, values = torch.cat((keys, k), dim=2), torch.cat((values, v), dim=2)
+        if self.grouped:
+            attended = grouped_attention(q, keys, values, visible, attn.head_dim ** -0.5)
+        else:
+            attended = F.scaled_dot_product_attention(
+                q, repeat_kv(keys, attn.groups), repeat_kv(values, attn.groups), attn_mask=visible)
         return attn.o_proj(attended.transpose(1, 2).reshape(x.shape[0], x.shape[1], -1))
 
     def _propose(self, seeds, features, lengths, counts):

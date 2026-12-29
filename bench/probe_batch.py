@@ -21,8 +21,8 @@ TOKENS_PER_ROUND = {"bf16": 3.652, "int4-g32": 3.561}
 ROUND_MS = {"bf16": 84.59, "int4-g32": 46.88}
 
 probe_cpu = cpu.add_local_python_source("modal_repeat", "modal_fast")
-probe_bf16 = bf16_image.add_local_python_source("modal_repeat", "batch")
-probe_int4 = int4_image.add_local_python_source("modal_repeat", "batch")
+probe_bf16 = bf16_image.add_local_python_source("modal_repeat", "batch", "grouped")
+probe_int4 = int4_image.add_local_python_source("modal_repeat", "batch", "grouped")
 probe_gpu_options = {
     **gpu_options,
     "timeout": 3600,

@@ -545,3 +545,41 @@ def test_compile_limit_fits_every_size(models, monkeypatch):
     monkeypatch.setattr(batch, "_compile", lambda fn: fn)
     BatchTarget(model, config.target_layer_ids, 16, 32, compile=True, sizes=(1, 2, 4, 8, 16))
     assert torch._dynamo.config.cache_size_limit >= 10
+
+
+@torch.inference_mode()
+@pytest.mark.parametrize("sizes", [None, (1, 2, 4)])
+def test_grouped_attention_matches_plain(models, monkeypatch, sizes):
+    import copy
+
+    import grouped
+
+    model, config, draft = models
+    prompts = _prompts()
+    expected = _plain_outputs(model, prompts, 12, set())
+    # A copy, because switching changes the model for the other tests.
+    fast = grouped.use_grouped_attention(copy.deepcopy(model))
+    calls = []
+    monkeypatch.setattr(batch, "grouped_attention",
+                        lambda *args: (calls.append(1), grouped.grouped_attention(*args))[1])
+    target = BatchTarget(fast, config.target_layer_ids, 4, 64)
+    single = DFlashTarget(fast, config.target_layer_ids, 64, block_size=VERIFY_BLOCK_SIZE)
+    outputs, stats = generate_batch(
+        target, single, prompts, 12, set(), draft=BatchDraft(draft, 4, grouped=True),
+        single_draft=draft, sizes=sizes)
+    assert outputs == expected
+    assert calls and stats["drafted"] > 0
+
+
+@torch.inference_mode()
+def test_grouped_draft_logits_match(models):
+    model, config, draft = models
+    _, _, _, _, feat, seed = _prefill_row(model, config, draft, _rows()[1])
+    inputs = (seed.reshape(1), feat[None], torch.tensor([draft.length]),
+              torch.tensor([VERIFY_BLOCK_SIZE]))
+    logits = []
+    for flag in (False, True):
+        drafts = BatchDraft(draft, 1, grouped=flag)
+        drafts.load_row(0)
+        logits.append(drafts.propose(*inputs)[1])
+    torch.testing.assert_close(logits[1], logits[0], atol=1e-5, rtol=1e-5)
