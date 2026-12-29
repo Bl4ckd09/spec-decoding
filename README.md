@@ -16,7 +16,9 @@ Faster tokens did not mean faster answers. On 300 coding problems with normal pr
 
 **Copying also works without a draft model.** On 47 code edits that played no part in choosing the settings, Qwen2.5-Coder-32B runs at 5.4x compiled plain decoding (213 against 39 tok/s on one H200) and solves the same 35. On the first 50 edits it was 6.0x (192 against 32 tok/s on one H100). See [copying without a draft](#copying-without-a-draft).
 
-**vLLM is still a little faster than this decoder.** With the same copying rule on the same H100, vLLM 0.36.0 is 1.08x faster on those 47 edits (210 against 194 tok/s, prompt reading included). It was 1.3x faster before I [fixed the attention code](#closing-most-of-the-gap). Copying gives both engines about the same gain. For real use I would pick vLLM. See [the race](#race-against-vllm).
+**vLLM is much faster with many requests at once.** On the same H100 with the same model and draft weights, vLLM 0.36.0 reaches 11,209 tok/s with 64 requests at once against 7,157 here, and 14,355 against 7,913 with 128. Use vLLM for real work. DSpark gives both engines the same 1.36x with 64 requests, and with 128 it makes vLLM slower. See [vLLM with many requests](#vllm-with-many-requests).
+
+**With one request at a time the gap to vLLM is small.** With the same copying rule on the same H100, vLLM 0.36.0 is 1.08x faster on those 47 edits (210 against 194 tok/s, prompt reading included). It was 1.3x faster before I [fixed the attention code](#closing-most-of-the-gap). Copying gives both engines about the same gain. For real use I would pick vLLM. See [the race](#race-against-vllm).
 
 **When requests arrive at random times, full answers come 3.1x sooner than with plain decoding** (3.1 s against 9.5 s at 0.4 requests per second on an L4). Both use smaller batches when few requests are active, and the faster attention. See [arrivals with the faster attention](#arrivals-with-the-faster-attention).
 
@@ -162,6 +164,25 @@ Three changes since the test above, all measured on H100s with the faster attent
 - Each row ran in its own container, so small differences between rows may come from the machine. Each setting ran twice, with speeds within 1.3%.
 - The queue repeats the same 48 prompts. DSpark and plain decoding differ on about 60% of the outputs, and at each first difference the top two logits were at most 0.5 apart. I did not score the answers for quality.
 - `bench/modal_probe_attention.py::queue` runs this.
+
+### vLLM with many requests
+
+Qwen3-8B in bf16 on one H100, a full queue of the same 48 prompts repeated, up to 128 new tokens, greedy, measured 2026-12-29. Both engines ran one after the other in the same container. Times cover the whole queue, prompt reading included.
+
+| Racer | 64 slots, 768 requests | 128 slots, 1,536 requests |
+|---|---|---|
+| This repo, plain | 5,281 tok/s | 7,350 tok/s |
+| This repo, DSpark | 7,157 tok/s | 7,913 tok/s |
+| vLLM, plain | 8,255 tok/s | **14,355 tok/s** |
+| vLLM, DSpark | **11,209 tok/s** | 12,151 tok/s |
+
+- With each engine at its best, vLLM is 1.6x faster with 64 slots and 1.8x with 128.
+- Both use the same DSpark weights and 7 guesses per round. With 64 slots DSpark gives both engines 1.36x. With 128 it gives 1.08x here and 0.85x in vLLM, so there plain decoding is the better choice in vLLM.
+- vLLM's plain decoding is 1.6x to 2.0x faster than mine. I have not profiled where that comes from.
+- vLLM ran with its default settings, apart from the number of slots and prefix caching. I turned prefix caching off, because the queue repeats prompts.
+- Each setup ran twice after a warm-up, with speeds within 1%. The token counts of all setups are within 0.2%.
+- Many answers differ between any two setups, also between plain and DSpark in this repo. I did not check near ties or score quality for vLLM.
+- `bench/modal_race_batch.py` runs this and `bench/report_race_batch.py` makes the table.
 
 ### Requests that arrive over time
 
@@ -317,7 +338,7 @@ Same model and the same 47 edits as the second test above, bf16, greedy, one req
 - vLLM's `suffix` can also copy from earlier answers. I turned that off, because this decoder only looks at the current request.
 - vLLM ran with `max_num_seqs=1`, without prefix caching and without turning tokens into text. Two warm-up edits per setup are not timed.
 - Up to 7 of the 47 answers differ between two racers. Every setup solves the same number.
-- This race covers one request at a time. I have not raced vLLM with many requests or with the DSpark draft.
+- This race covers one request at a time. There is another one [with many requests](#vllm-with-many-requests).
 - `bench/modal_race.py` runs this and `bench/report_race.py` makes the table.
 
 ### Closing most of the gap
@@ -594,6 +615,8 @@ Run these from the repo root.
     uv run modal run bench/modal_batch.py --gpu H100 --batches 16,64 --requests 192 --prefill both
     uv run modal run bench/modal_probe_attention.py::full    # about 6 min on 2 H100s
     uv run modal run bench/modal_probe_attention.py::queue   # about 5 min on 3 H100s
+    uv run modal run bench/modal_race_batch.py               # about 14 min on an H100
+    uv run python bench/report_race_batch.py results/<race-batch run folder>
     uv run python bench/report_batch.py results/<batch run folder>-grouped --price 4.29 --out batch_gpu_H100_grouped_summary.json
     uv run modal run bench/modal_copy_probe.py
     uv run python bench/report_copy.py results/<copy run folder>
