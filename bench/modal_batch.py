@@ -22,8 +22,8 @@ VERIFY = 8
 STEP_REPEATS = 20
 
 batch_cpu = cpu.add_local_python_source("modal_repeat", "modal_fast", "probe_batch")
-batch_bf16 = bf16_image.add_local_python_source("modal_repeat", "batch", "probe_batch")
-batch_int4 = int4_image.add_local_python_source("modal_repeat", "batch", "probe_batch", "int4")
+batch_bf16 = bf16_image.add_local_python_source("modal_repeat", "batch", "probe_batch", "grouped")
+batch_int4 = int4_image.add_local_python_source("modal_repeat", "batch", "probe_batch", "int4", "grouped")
 batch_gpu_options = {
     **gpu_options,
     "timeout": 3600,
@@ -103,7 +103,7 @@ def _fill_rows(batch_target, batch_draft, single_target, single_draft, prompts, 
 
 
 def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=None,
-                       warm_prefill=False, sizes=()):
+                       warm_prefill=False, sizes=(), grouped=False):
     os.environ["TORCHINDUCTOR_CACHE_DIR"] = CACHE
     os.environ["TORCHINDUCTOR_FX_GRAPH_CACHE"] = "1"
 
@@ -120,6 +120,9 @@ def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=No
     volume.reload()
     cache_vol.reload()
     model, layer_ids, sync = load_target(precision)
+    if grouped:
+        from grouped import use_grouped_attention
+        use_grouped_attention(model)
     eos = model.generation_config.eos_token_id
     eos = {eos} if isinstance(eos, int) else set(eos or ())
 
@@ -129,7 +132,7 @@ def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=No
         single_draft = DSparkDraft.from_pretrained(DRAFT_PATH, model, MAX_LEN, compile=False).eval()
         batch_target = BatchTarget(model, layer_ids, batch, MAX_LEN, compile=True,
                                    sizes=sizes)
-        batch_draft = BatchDraft(single_draft, batch, compile=True, sizes=sizes)
+        batch_draft = BatchDraft(single_draft, batch, compile=True, sizes=sizes, grouped=grouped)
         require_replay, check_graphs = _graph_guards(model.device)
         if warm_prefill:
             for rows in PREFILL_ROWS:
@@ -203,9 +206,10 @@ def _compare_outputs(plain, spec, token_prompts, single_target, model):
 
 
 def _run_batch(prompts, batch, small, precision, cache_vol, run_id, gpu="L4", requests=48,
-               prefill="single"):
+               prefill="single", grouped=False):
     loaded = load_and_warm_batch(
-        prompts, batch, small, precision, cache_vol, warm_prefill=prefill != "single")
+        prompts, batch, small, precision, cache_vol, warm_prefill=prefill != "single",
+        grouped=grouped)
     torch = loaded["torch"]
     model, sync, eos, limit = loaded["model"], loaded["sync"], loaded["eos"], loaded["limit"]
     single_target, single_draft = loaded["single_target"], loaded["single_draft"]
@@ -217,7 +221,8 @@ def _run_batch(prompts, batch, small, precision, cache_vol, run_id, gpu="L4", re
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"b{batch}.json"
     record = dict(batch=batch, precision=precision, max_new=limit, n_prompts=len(prompts),
-                  gpu=gpu, gpu_name=torch.cuda.get_device_name(), requests=requests, runs=[])
+                  gpu=gpu, gpu_name=torch.cuda.get_device_name(), requests=requests, grouped=grouped,
+                  runs=[])
 
     def save():
         path.write_text(json.dumps(record, indent=2) + "\n")
