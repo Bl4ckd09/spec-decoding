@@ -71,11 +71,12 @@ def prepare_arrivals():
 
 
 @app.function(image=arrivals_bf16, **{**arrivals_gpu_options, "volumes": {str(DATA): volume, CACHE: compile_cache}})
-def run_arrivals(prompts: list, rate: float, n: int, run_id: str, small_batches: bool = False):
+def run_arrivals(prompts: list, rate: float, n: int, run_id: str, small_batches: bool = False,
+                 grouped: bool = False):
     from batch import generate_batch
 
     loaded = load_and_warm_batch(prompts, SLOTS, False, "bf16", compile_cache,
-                                 sizes=SIZES if small_batches else ())
+                                 sizes=SIZES if small_batches else (), grouped=grouped)
     torch = loaded["torch"]
     sync, eos = loaded["sync"], loaded["eos"]
     single_target, single_draft = loaded["single_target"], loaded["single_draft"]
@@ -85,7 +86,7 @@ def run_arrivals(prompts: list, rate: float, n: int, run_id: str, small_batches:
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"r{rate}.json"
     record = dict(rate=rate, n=n, slots=SLOTS, max_new=MAX_NEW, runs=[],
-                  gpu_name=torch.cuda.get_device_name())
+                  gpu_name=torch.cuda.get_device_name(), grouped=grouped)
     if small_batches:
         record["sizes"] = list(SIZES)
 
@@ -168,17 +169,18 @@ def gaps(folder: str):
 
 
 @app.local_entrypoint()
-def main(rates: str = "0.4,0.8,1.6", n: int = 96, small_batches: bool = False):
+def main(rates: str = "0.4,0.8,1.6", n: int = 96, small_batches: bool = False,
+         grouped: bool = False):
     selected = _validate(rates, n)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    run_id = f"arrivals-{'small-' if small_batches else ''}{stamp}-{uuid4().hex[:8]}"
+    run_id = f"arrivals-{'small-' if small_batches else ''}{'grouped-' if grouped else ''}{stamp}-{uuid4().hex[:8]}"
     local = ROOT / "results" / run_id
     local.mkdir(parents=True, exist_ok=True)
     prompts = prepare_arrivals.remote()
     errors = []
     try:
         outcomes = list(run_arrivals.starmap(
-            [(prompts, rate, n, run_id, small_batches) for rate in selected],
+            [(prompts, rate, n, run_id, small_batches, grouped) for rate in selected],
             return_exceptions=True,
         ))
         errors.extend(item for item in outcomes if isinstance(item, Exception))
