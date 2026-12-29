@@ -46,7 +46,22 @@ DSpark at K=7 and temperature 0, 48 prompts (24 code, 24 chat), 128 new tokens, 
 - Brackets are 95% bootstrap intervals over prompts.
 - The three DSpark runs reached 43.4 to 43.6 tok/s and gave the same tokens each time. Almost all of the spread is between prompts.
 - Per prompt, the gain over compiled plain decoding runs from 1.8x to 4.4x in the first run.
-- `bench/modal_repeat.py` runs this and `bench/report_repeat.py` makes the table.
+- DSpark and compiled plain decoding produced different token sequences for 23, 20 and 21 of the 48 prompts across the three runs. Against eager plain decoding, DSpark differed on 29 prompts in each run. The speed comparison does not establish answer quality.
+- In the INT4 runs, DSpark differed from compiled plain decoding on 22 prompts per run. DSpark produced the same token sequences across all three INT4 repeats.
+
+### Checking a repeat run
+
+`bench/modal_repeat.py` records the Git commit, source hashes, model revisions and encoded prompt hashes. Each result row includes its seed. The worker records the GPU, package versions and result file hashes. Commit changes to the experiment code and prompt file before launching.
+
+Run `uv run python bench/report_repeat.py results/<run>` to check the files and write `summary.json` inside that run. The report compares output token IDs by prompt. A difference means at least one token changed. The cause and effect on quality require separate evaluation.
+
+The two original datasets have no launch manifest. The reporter checks their file hashes and labels them `historical_only`. New runs require a matching manifest. The hashes detect changed files but cannot authenticate their author. Model revisions identify the requested checkpoints. The runner does not hash the weight files.
+
+### KV cache size
+
+In eager execution, DFlash and DSpark now read the occupied cache prefix. Batches use the longest active prefix and mask shorter rows individually. The draft also attends to its proposal block.
+
+Compiled repeat and batch benchmarks keep a fixed width throughout each run for graph reuse. They reserve space for the longest prompt, the generation budget and eight verification positions. Batched prefill also reserves at least 64 positions when enabled. The saved measurements above predate this change.
 
 ## Several requests at once
 

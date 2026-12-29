@@ -30,8 +30,8 @@ cpu = (
     .add_local_file(ROOT / "bench" / "prompts48.json", PROMPTS48)
     .add_local_python_source("modal_dspark")
 )
-bf16_image = dspark_image.add_local_python_source("modal_dspark")
-int4_image = dspark_int4_image.add_local_python_source("modal_dspark")
+bf16_image = dspark_image.add_local_python_source("modal_dspark", "repeat_evidence")
+int4_image = dspark_int4_image.add_local_python_source("modal_dspark", "repeat_evidence")
 
 repeat_gpu_options = {
     **gpu_options,
@@ -48,6 +48,12 @@ def _validate_args(precision, repeats, k):
         raise ValueError(f"repeats must be >= 1, got {repeats}")
     if not 1 <= k <= VERIFY_BLOCK_SIZE - 1:
         raise ValueError(f"k must be between 1 and {VERIFY_BLOCK_SIZE - 1}, got {k}")
+
+
+def _cache_capacity(prompts, limit, prefill_width=0):
+    # Keep one static graph shape for the whole run, including padded verification.
+    longest = max(len(ids) for _, _, ids in prompts)
+    return max(prefill_width, longest + limit + VERIFY_BLOCK_SIZE)
 
 
 def _config_order(repeat_idx, k):
@@ -67,9 +73,13 @@ def _load_prompts48(limit_per_kind, path=PROMPTS48):
 
 
 @app.function(image=cpu, volumes=gpu_options["volumes"], timeout=3600, memory=32768)
-def prepare_repeat(small: bool = False):
+def prepare_repeat(small: bool = False, prompt_sha: str = ""):
     from huggingface_hub import snapshot_download
 
+    if prompt_sha:
+        from hashlib import sha256
+        if sha256(Path(PROMPTS48).read_bytes()).hexdigest() != prompt_sha:
+            raise ValueError("Prompt source mismatch")
     volume.reload()
     snapshot_download(f"Qwen/{TARGET}", revision=HF_REVISIONS[TARGET],
                       local_dir=_hf_path(TARGET),
@@ -150,7 +160,17 @@ def _load_and_warm(prompts, precision, cache_vol, max_len=MAX_LEN):
     return eager, target, draft, gen, eos, check_graphs, warmup_seconds
 
 
-def _run_repeat(repeat_run_id, repeat_idx, prompts, precision, k, cache_vol, small=False):
+def _run_repeat(repeat_run_id, repeat_idx, prompts, precision, k, cache_vol, config, small=False):
+    from repeat_evidence import check_worker, digest, prompt_records
+    from importlib.metadata import version
+
+    check_worker(config["source"], __file__)
+    if (config["prompts"] != prompt_records(prompts) or config["k"] != k
+            or config["precision"] != precision or config["small"] != small
+            or config["cache_capacity"] != _cache_capacity(prompts, 32 if small else 128)
+            or config["target_revision"] != HF_REVISIONS[TARGET]
+            or config["draft_revision"] != DRAFT_REVISION):
+        raise ValueError("Repeat worker configuration mismatch")
     _validate_args(precision, 1, k)
     limit = 32 if small else 128
     expected = 2 if small else 48
@@ -165,7 +185,7 @@ def _run_repeat(repeat_run_id, repeat_idx, prompts, precision, k, cache_vol, sma
     volume.reload()
     cache_vol.reload()
     eager, target, draft, gen, eos, check_graphs, warmup_seconds = _load_and_warm(
-        prompts, precision, cache_vol
+        prompts, precision, cache_vol, max_len=config["cache_capacity"]
     )
     print(f"Repeat r{repeat_idx} ({precision}) warmup: {warmup_seconds:.1f}s")
 
@@ -175,34 +195,47 @@ def _run_repeat(repeat_run_id, repeat_idx, prompts, precision, k, cache_vol, sma
                 decoder = eager if backend == "hf" else target
                 _run_config(repeat_run_id, backend, DRAFT, variant, prompts, limit, decoder, draft,
                             generate_dspark, gen, eos, check_graphs, k=cfg_k, temperature=0.0,
-                            precision=precision)
+                            precision=precision, record_seed=True)
+
+    files = {p.name: digest(p.read_bytes()) for p in (DATA / "results" / repeat_run_id).glob("*.json")}
+    packages = ["torch", "transformers", "triton"] + (["torchao"] if precision != "bf16" else [])
+    return dict(run=repeat_run_id, files=files, config_sha256=digest(config),
+                device=torch.cuda.get_device_name(), packages={p: version(p) for p in packages})
 
 
 @app.function(image=bf16_image, **{**repeat_gpu_options, "volumes": {str(DATA): volume, CACHE: compile_cache}})
-def repeat_bf16(repeat_run_id: str, repeat_idx: int, prompts: list, precision: str, k: int,
+def repeat_bf16(repeat_run_id: str, repeat_idx: int, prompts: list, precision: str, k: int, config: dict,
                 small: bool = False):
-    _run_repeat(repeat_run_id, repeat_idx, prompts, precision, k, compile_cache, small=small)
+    return _run_repeat(repeat_run_id, repeat_idx, prompts, precision, k, compile_cache, config, small=small)
 
 
 @app.function(image=int4_image, **{**repeat_gpu_options, "volumes": {str(DATA): volume, CACHE: int4_compile_cache}})
-def repeat_int4(repeat_run_id: str, repeat_idx: int, prompts: list, precision: str, k: int,
+def repeat_int4(repeat_run_id: str, repeat_idx: int, prompts: list, precision: str, k: int, config: dict,
                 small: bool = False):
-    _run_repeat(repeat_run_id, repeat_idx, prompts, precision, k, int4_compile_cache, small=small)
+    return _run_repeat(repeat_run_id, repeat_idx, prompts, precision, k, int4_compile_cache, config, small=small)
 
 
 @app.local_entrypoint()
 def main(precision: str = "bf16", repeats: int = 3, k: int = 7, small: bool = False):
+    from repeat_evidence import launch, prompt_records, seal
+    from report_repeat import summarize
+
     n_repeats = 1 if small else repeats
     _validate_args(precision, n_repeats, k)
+    source = launch(ROOT, precision)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_id = f"repeat-{precision}-{stamp}-{uuid4().hex[:8]}"
     local = ROOT / "results" / run_id
     local.mkdir(parents=True)
     print(f"Results: {local}")
 
-    prompts = prepare_repeat.remote(small)
+    prompts = prepare_repeat.remote(small, source["files"]["bench/prompts48.json"])
+    config = dict(source=source, precision=precision, repeats=n_repeats, k=k, small=small,
+                  limit=32 if small else 128, prompts=prompt_records(prompts),
+                  cache_capacity=_cache_capacity(prompts, 32 if small else 128),
+                  target_revision=HF_REVISIONS[TARGET], draft_revision=DRAFT_REVISION)
     fn = repeat_bf16 if precision == "bf16" else repeat_int4
-    args = [(f"{run_id}-r{i}", i, prompts, precision, k, small) for i in range(n_repeats)]
+    args = [(f"{run_id}-r{i}", i, prompts, precision, k, config, small) for i in range(n_repeats)]
     errors = []
     try:
         outcomes = list(fn.starmap(args, return_exceptions=True))
@@ -216,3 +249,5 @@ def main(precision: str = "bf16", repeats: int = 3, k: int = 7, small: bool = Fa
                 r_dir.rmdir()
     if errors:
         raise ExceptionGroup("Repeat benchmark failures", errors)
+    seal(local, config, outcomes)
+    summarize(local)

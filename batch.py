@@ -5,7 +5,7 @@ import torch
 import torch.nn.functional as F
 from transformers.models.qwen3.modeling_qwen3 import repeat_kv
 
-from dflash import _compile, _rotate
+from dflash import _PrefixCache, _compile, _rotate
 from dspark import BLOCK_SIZE, VERIFY_BLOCK_SIZE
 from grouped import grouped_attention
 
@@ -139,9 +139,10 @@ class BatchTarget:
             features[last] = hidden
         return hidden, torch.cat([features[i] for i in self.target_layer_ids], dim=-1)
 
-    def _with_features(self, ids, positions):
-        visible = self._slots <= positions[:, :, None]
-        hidden, features = self._hidden(ids, positions, self.cache, visible)
+    def _with_features(self, ids, positions, width=None):
+        visible = self._slots[:width] <= positions[:, :, None]
+        cache = self.cache if width is None else _PrefixCache(self.cache, width)
+        hidden, features = self._hidden(ids, positions, cache, visible)
         return self.model.lm_head(hidden), features
 
     def _prefill(self, ids, lengths, rows):
@@ -162,9 +163,11 @@ class BatchTarget:
             return logits.clone(), features.clone()
         return self._prefill(ids, lengths, rows)
 
-    def step(self, ids, positions):
+    def step(self, ids, positions, *, width=None):
         if self._compiled is None:
-            return self._with_features(ids, positions)
+            if width is None:
+                width = int(positions.max()) + 1
+            return self._with_features(ids, positions, width)
         torch.compiler.cudagraph_mark_step_begin()
         logits, features = self._compiled[ids.shape[0]](ids, positions)
         return logits.clone(), features.clone()
@@ -227,7 +230,7 @@ class BatchDraft:
                 q, repeat_kv(keys, attn.groups), repeat_kv(values, attn.groups), attn_mask=visible)
         return attn.o_proj(attended.transpose(1, 2).reshape(x.shape[0], x.shape[1], -1))
 
-    def _propose(self, seeds, features, lengths, counts):
+    def _propose(self, seeds, features, lengths, counts, width=None):
         draft = self.draft
         rows = seeds.shape[0]
         starts = lengths + counts
@@ -239,7 +242,7 @@ class BatchDraft:
         context_rope = self._rope(context_positions)
         block_rope = self._rope(block_positions)
         visible = torch.cat((
-            self._slots < starts[:, None],
+            self._slots[:width] < starts[:, None],
             draft._visible_block.expand(rows, BLOCK_SIZE),
         ), dim=1)[:, None, None]
         for i, layer in enumerate(draft.layers):
@@ -247,7 +250,7 @@ class BatchDraft:
             keys, values = self.keys[i][:rows], self.values[i][:rows]
             self._cache_context(attn, context, context_positions, context_rope, keys, values)
             hidden = hidden + self._attend(
-                attn, layer.input_layernorm(hidden), block_rope, visible, keys, values,
+                attn, layer.input_layernorm(hidden), block_rope, visible, keys[:, :, :width], values[:, :, :width],
             )
             hidden = hidden + layer.mlp(layer.post_attention_layernorm(hidden))
         base_logits = draft.lm_head(draft.norm(hidden))
@@ -260,9 +263,11 @@ class BatchDraft:
             corrected.append(logits)
         return torch.stack(tokens, 1), torch.stack(corrected, 1)
 
-    def propose(self, seeds, features, lengths, counts):
+    def propose(self, seeds, features, lengths, counts, *, width=None):
         if self._compiled is None:
-            return self._propose(seeds, features, lengths, counts)
+            if width is None:
+                width = int((lengths + counts).max())
+            return self._propose(seeds, features, lengths, counts, width)
         torch.compiler.cudagraph_mark_step_begin()
         tokens, logits = self._compiled[seeds.shape[0]](seeds, features, lengths, counts)
         return tokens.clone(), logits.clone()
@@ -537,20 +542,25 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
             else:
                 positions[row, 0] = slot["length"]
 
+        # The scheduler knows these lengths on CPU. Avoid a device sync in eager mode.
+        width = None
+        if target._compiled is None or (spec and draft._compiled is None):
+            width = max(slot["length"] for slot in slots if slot is not None)
+        target_width = None if width is None else width + ids.shape[1]
         if spec:
-            proposed, _ = draft.propose(seeds, features, draft_lengths, counts)
+            proposed, _ = draft.propose(seeds, features, draft_lengths, counts, width=width)
             ids[:, 0] = seeds
             ids[:, 1:] = proposed
             for row, slot in enumerate(slots):
                 if slot is not None:
                     slot["draft_length"] += slot["counts"]
-            logits, checked = target.step(ids, positions)
+            logits, checked = target.step(ids, positions, width=target_width)
             pred = logits.argmax(-1)
             matched = proposed.eq(pred[:, :-1]).to(torch.int64).cumprod(1).sum(1)
             bonus = pred.gather(1, matched[:, None]).squeeze(1)
             packed = torch.cat((proposed, matched[:, None], bonus[:, None]), 1).tolist()
         else:
-            logits, _ = target.step(ids, positions)
+            logits, _ = target.step(ids, positions, width=target_width)
             packed = logits[:, 0].argmax(-1).tolist()
             checked = None
 
