@@ -10,9 +10,11 @@ from uuid import uuid4
 import modal
 
 from modal_app import DATA, ROOT, _download_results, volume
-from modal_batch import batch_bf16, batch_cpu, batch_gpu_options, load_and_warm_batch, prepare_batch
-from modal_dflash import CACHE, _measure
+from modal_batch import (_compare_outputs, _cycle_prompts, _run_batch, batch_bf16, batch_cpu,
+                         batch_gpu_options, load_and_warm_batch, prepare_batch)
+from modal_dflash import CACHE, MAX_LEN, _measure
 from modal_dspark import compile_cache
+from probe_batch import load_target
 
 app = modal.App("spec-decoding-probe-attention")
 BATCHES = (16, 64)
@@ -26,6 +28,19 @@ def prepare():
     return prepare_batch.local()
 
 
+def _cache(second):
+    # The compiler keeps cache files open, so only the first load may reload the cache volume.
+    return SimpleNamespace(reload=lambda: None, commit=compile_cache.commit) if second else compile_cache
+
+
+def _free():
+    import torch
+
+    torch._dynamo.reset()
+    gc.collect()
+    torch.cuda.empty_cache()
+
+
 @app.function(image=image, **{**batch_gpu_options, "gpu": os.environ.get("PROBE_GPU", "H100"),
                               "volumes": {str(DATA): volume, CACHE: compile_cache}})
 def probe(run_id: str, prompts: list, batch: int):
@@ -37,10 +52,7 @@ def probe(run_id: str, prompts: list, batch: int):
     expected = None
     for grouped in (False, True):
         torch.cuda.reset_peak_memory_stats()
-        # The compiler keeps cache files open, so only the first load may reload the cache volume.
-        cache = (SimpleNamespace(reload=lambda: None, commit=compile_cache.commit) if grouped
-                 else compile_cache)
-        loaded = load_and_warm_batch(prompts, batch, False, "bf16", cache, grouped=grouped)
+        loaded = load_and_warm_batch(prompts, batch, False, "bf16", _cache(grouped), grouped=grouped)
         row = dict(batch=batch, grouped=grouped)
         with torch.inference_mode(), torch.compiler.set_stance("fail_on_recompile"):
             for name in ("plain", "check", "draft"):
@@ -60,9 +72,7 @@ def probe(run_id: str, prompts: list, batch: int):
         (folder / f"b{batch}.json").write_text(json.dumps(record, indent=2) + "\n")
         volume.commit()
         del loaded, logits
-        torch._dynamo.reset()
-        gc.collect()
-        torch.cuda.empty_cache()
+        _free()
 
 
 @app.local_entrypoint()
@@ -77,3 +87,47 @@ def main(batches: str = ",".join(map(str, BATCHES))):
         list(probe.starmap([(run_id, prompts, int(item)) for item in batches.split(",")]))
     finally:
         _download_results(run_id, local)
+
+
+@app.function(image=image, **{**batch_gpu_options, "gpu": "H100",
+                              "volumes": {str(DATA): volume, CACHE: compile_cache}})
+def compare(run_id: str, prompts: list, batch: int, requests: int):
+    """The whole benchmark with stock and then grouped attention, in one container."""
+    import torch
+    from dflash import DFlashTarget
+    from dspark import VERIFY_BLOCK_SIZE
+
+    records = []
+    for name, grouped in (("stock", False), ("grouped", True)):
+        records.append(_run_batch(prompts, batch, False, "bf16", _cache(grouped), f"{run_id}-{name}",
+                                  "H100", requests, "batch", grouped))
+        _free()
+    model, layer_ids, _ = load_target("bf16")
+    tokens = [ids for _, _, ids in _cycle_prompts(prompts, requests)]
+    changes = dict(gpu_name=torch.cuda.get_device_name())
+    with torch.inference_mode():
+        single = DFlashTarget(model, layer_ids, MAX_LEN, compile=False, block_size=VERIFY_BLOCK_SIZE)
+        for index, kind in enumerate(("plain", "spec")):
+            stock, new = (record["runs"][index] for record in records)
+            if stock["kind"] != kind or new["kind"] != kind:
+                raise ValueError(f"run {index} is not {kind}")
+            rows, count, largest = _compare_outputs(stock["outputs"], new["outputs"], tokens, single, model)
+            changes[kind] = dict(n_differ=count, max_logit_gap=largest, gaps=sorted(r["gap"] for r in rows))
+    folder = DATA / "results" / f"{run_id}-grouped"
+    (folder / f"changes{batch}.json").write_text(json.dumps(changes, indent=2) + "\n")
+    volume.commit()
+
+
+@app.local_entrypoint()
+def full(batches: str = ",".join(map(str, BATCHES)), requests: int = 192):
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    run_id = f"batch-bf16-H100-{stamp}-{uuid4().hex[:8]}"
+    try:
+        prompts = prepare.remote()
+        list(compare.starmap([(run_id, prompts, int(item), requests) for item in batches.split(",")]))
+    finally:
+        for name in ("stock", "grouped"):
+            local = ROOT / "results" / f"{run_id}-{name}"
+            local.mkdir(parents=True)
+            _download_results(local.name, local)
+            print(f"Results: {local}")

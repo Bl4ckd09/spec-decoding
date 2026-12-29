@@ -206,9 +206,10 @@ def _compare_outputs(plain, spec, token_prompts, single_target, model):
 
 
 def _run_batch(prompts, batch, small, precision, cache_vol, run_id, gpu="L4", requests=48,
-               prefill="single"):
+               prefill="single", grouped=False):
     loaded = load_and_warm_batch(
-        prompts, batch, small, precision, cache_vol, warm_prefill=prefill != "single")
+        prompts, batch, small, precision, cache_vol, warm_prefill=prefill != "single",
+        grouped=grouped)
     torch = loaded["torch"]
     model, sync, eos, limit = loaded["model"], loaded["sync"], loaded["eos"], loaded["limit"]
     single_target, single_draft = loaded["single_target"], loaded["single_draft"]
@@ -220,7 +221,8 @@ def _run_batch(prompts, batch, small, precision, cache_vol, run_id, gpu="L4", re
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"b{batch}.json"
     record = dict(batch=batch, precision=precision, max_new=limit, n_prompts=len(prompts),
-                  gpu=gpu, gpu_name=torch.cuda.get_device_name(), requests=requests, runs=[])
+                  gpu=gpu, gpu_name=torch.cuda.get_device_name(), requests=requests, grouped=grouped,
+                  runs=[])
 
     def save():
         path.write_text(json.dumps(record, indent=2) + "\n")
