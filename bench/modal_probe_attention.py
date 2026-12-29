@@ -10,8 +10,8 @@ from uuid import uuid4
 import modal
 
 from modal_app import DATA, ROOT, _download_results, volume
-from modal_batch import (_compare_outputs, _cycle_prompts, _run_batch, batch_bf16, batch_cpu,
-                         batch_gpu_options, load_and_warm_batch, prepare_batch)
+from modal_batch import (STEP_REPEATS, VERIFY, _compare_outputs, _cycle_prompts, _run_batch,
+                         batch_bf16, batch_cpu, batch_gpu_options, load_and_warm_batch, prepare_batch)
 from modal_dflash import CACHE, MAX_LEN, _measure
 from modal_dspark import compile_cache
 from probe_batch import load_target
@@ -157,3 +157,76 @@ def queue(sizes: str = "64x192,64x768,128x1536"):
             for path in local.glob("*.json"):
                 path.write_text(json.dumps(json.loads(path.read_text())) + "\n")
             print(f"Results: {local}")
+
+
+@app.function(image=image, **{**batch_gpu_options, "gpu": "H100",
+                              "volumes": {str(DATA): volume, CACHE: compile_cache}})
+def guesses(run_id: str, prompts: list, batch: int, requests: int, ks: list):
+    """Plain decoding and speculation with each number of guesses, in one container."""
+    from batch import generate_batch
+
+    loaded = load_and_warm_batch(prompts, batch, False, "bf16", compile_cache,
+                                 warm_prefill=True, grouped=True, ks=ks)
+    torch, sync, check_graphs = loaded["torch"], loaded["sync"], loaded["check_graphs"]
+    folder = DATA / "results" / run_id
+    folder.mkdir(parents=True, exist_ok=True)
+    record = dict(batch=batch, requests=requests, gpu_name=torch.cuda.get_device_name(),
+                  cache_capacity=loaded["batch_target"].max_len, step_ms={}, runs=[], compare={})
+
+    def save():
+        (folder / f"g{batch}.json").write_text(json.dumps(record, indent=2) + "\n")
+        volume.commit()
+
+    def step_ms(call):
+        return median([_measure(sync, check_graphs, call) for _ in range(STEP_REPEATS)])
+
+    tokens = [ids for _, _, ids in _cycle_prompts(prompts, requests)]
+    with torch.inference_mode():
+        with torch.compiler.set_stance("fail_on_recompile"):
+            record["step_ms"]["plain"] = step_ms(loaded["run_plain"])
+            for name in ("check", "draft"):
+                call = loaded[f"run_{name}"]
+                record["step_ms"][name] = {k: step_ms(lambda: call(k=k)) for k in ks}
+            torch.cuda.reset_peak_memory_stats()
+            for k in (None, *ks, *reversed(ks), None):
+                spec = {} if k is None else dict(
+                    draft=loaded["batch_draft"], single_draft=loaded["single_draft"], k=k)
+                outputs, stats = generate_batch(
+                    loaded["batch_target"], loaded["single_target"], tokens, loaded["limit"],
+                    loaded["eos"], batch_prefill=True, **spec)
+                sync()
+                check_graphs()
+                record["runs"].append(dict(kind="plain" if k is None else "spec", k=k,
+                                           outputs=outputs, stats=stats))
+                save()
+        plain = record["runs"][0]["outputs"]
+        for k in ks:
+            first, second = (run["outputs"] for run in record["runs"] if run["k"] == k)
+            _, n_differ, max_gap = _compare_outputs(
+                plain, first, tokens, loaded["single_target"], loaded["model"])
+            record["compare"][k] = dict(n_differ=n_differ, max_logit_gap=max_gap,
+                                        spec_runs_equal=first == second)
+        record["peak_memory_bytes"] = torch.cuda.max_memory_allocated()
+        save()
+    compile_cache.commit()
+
+
+@app.local_entrypoint()
+def fewer(sizes: str = "64x768,128x1536", ks: str = "2,3,4,7"):
+    pairs = [tuple(int(part) for part in item.split("x")) for item in sizes.split(",")]
+    counts = [int(item) for item in ks.split(",")]
+    # A repeated k would warm the same CUDA graph twice, which fails.
+    if len(set(counts)) != len(counts) or not all(1 <= k < VERIFY for k in counts):
+        raise ValueError(f"ks must be different values from 1 to {VERIFY - 1}, got {ks!r}")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    run_id = f"guesses-H100-{stamp}-{uuid4().hex[:8]}"
+    try:
+        prompts = prepare.remote()
+        list(guesses.starmap([(run_id, prompts, batch, requests, counts) for batch, requests in pairs]))
+    finally:
+        local = ROOT / "results" / run_id
+        local.mkdir(parents=True, exist_ok=True)
+        _download_results(run_id, local)
+        for path in local.glob("*.json"):
+            path.write_text(json.dumps(json.loads(path.read_text())) + "\n")
+        print(f"Results: {local}")

@@ -73,7 +73,7 @@ class _PrefillCache:
 
 
 class BatchTarget:
-    def __init__(self, model, target_layer_ids, batch, max_len, compile=False, sizes=()):
+    def __init__(self, model, target_layer_ids, batch, max_len, compile=False, sizes=(), checks=1):
         self.model = model.eval()
         self.device = model.device
         self.batch = batch
@@ -89,9 +89,9 @@ class BatchTarget:
         self._slots = torch.arange(max_len, device=self.device)
         self._legacy_layers = not hasattr(model.model.layers[0], "attention_type")
         if compile:
-            # The wrappers share one PyTorch limit, and each size has a plain and a check graph.
+            # The wrappers share one PyTorch limit, and each size has a plain graph and one per check width.
             config = torch._dynamo.config
-            config.cache_size_limit = max(config.cache_size_limit, 2 * len({*sizes, batch}) + 2)
+            config.cache_size_limit = max(config.cache_size_limit, (1 + checks) * len({*sizes, batch}) + 2)
         self._compiled = ({size: _compile(self._with_features) for size in {*sizes, batch}}
                           if compile else None)
         self._prefill_compiled = (
@@ -233,8 +233,9 @@ class BatchDraft:
     def _propose(self, seeds, features, lengths, counts, width=None):
         draft = self.draft
         rows = seeds.shape[0]
+        k = features.shape[1] - 1
         starts = lengths + counts
-        context_positions = lengths[:, None] + draft._context_offsets
+        context_positions = lengths[:, None] + draft._context_offsets[:k + 1]
         block_positions = starts[:, None] + draft._offsets
         ids = torch.cat((seeds[:, None], draft._masks.expand(rows, -1)), dim=1)
         hidden = draft.embed_tokens(ids)
@@ -253,7 +254,8 @@ class BatchDraft:
                 attn, layer.input_layernorm(hidden), block_rope, visible, keys[:, :, :width], values[:, :, :width],
             )
             hidden = hidden + layer.mlp(layer.post_attention_layernorm(hidden))
-        base_logits = draft.lm_head(draft.norm(hidden))
+        # The layers keep the full block, so the first k proposals do not depend on k.
+        base_logits = draft.lm_head(draft.norm(hidden[:, :k]))
         previous = seeds
         tokens, corrected = [], []
         for base in base_logits.unbind(1):
@@ -326,9 +328,11 @@ def _check_arrivals(arrivals, n):
 
 @torch.inference_mode()
 def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None, single_draft=None,
-                   arrivals=None, batch_prefill=False, sizes=None):
+                   arrivals=None, batch_prefill=False, sizes=None, k=BLOCK_SIZE):
     if (draft is None) != (single_draft is None):
         raise ValueError("draft and single_draft must both be given or both omitted")
+    if isinstance(k, bool) or not isinstance(k, int) or not 1 <= k <= BLOCK_SIZE:
+        raise ValueError(f"k must be an int between 1 and {BLOCK_SIZE}")
     if max_new < 0:
         raise ValueError("max_new must be nonnegative")
     if arrivals is not None:
@@ -365,10 +369,10 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
 
     spec = draft is not None
     feat_width = single_target.model.config.hidden_size * len(single_target.target_layer_ids)
-    offsets = torch.arange(VERIFY_BLOCK_SIZE, device=device)
+    offsets = torch.arange(k + 1, device=device)
     if spec:
         # The last checked features of every row. Only the first `counts` of a row are used.
-        features = torch.zeros(batch, VERIFY_BLOCK_SIZE, feat_width, device=device,
+        features = torch.zeros(batch, k + 1, feat_width, device=device,
                                dtype=single_target.model.dtype)
     queue = list(range(len(prompts)))
     slots = [None] * batch
@@ -528,7 +532,7 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
         width = None
         if target._compiled is None or (spec and draft._compiled is None):
             width = max(slot["length"] for slot in slots if slot is not None)
-        target_width = None if width is None else width + (VERIFY_BLOCK_SIZE if spec else 1)
+        target_width = None if width is None else width + (k + 1 if spec else 1)
         if spec:
             context = features[:size].masked_fill(offsets[None, :, None] >= counts[:, None, None], 0)
             proposed, _ = draft.propose(seeds, context, draft_lengths, counts, width=width)
@@ -561,9 +565,9 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
                 continue
             room = max_new - len(slot["tokens"])
             if spec:
-                n, bonus = packed[row][BLOCK_SIZE], packed[row][BLOCK_SIZE + 1]
+                n, bonus = packed[row][k], packed[row][k + 1]
                 emitted, done = _cut(packed[row][:n] + [bonus], room, eos_ids)
-                stats["drafted"] += BLOCK_SIZE
+                stats["drafted"] += k
                 stats["accepted"] += min(n, len(emitted))
                 slot["counts"] = len(emitted)
             else:
