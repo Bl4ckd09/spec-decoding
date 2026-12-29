@@ -1,0 +1,143 @@
+[
+  {
+    "slots": 1,
+    "requests": 50,
+    "gpu_name": "NVIDIA H100 80GB HBM3",
+    "racers": {
+      "dspark": {
+        "tok_s": 769.9364381769483,
+        "tok_s_runs": [
+          764.2505466980748,
+          775.6223296558217
+        ],
+        "tokens": 14236,
+        "differ_from_plain": 0,
+        "speedup": 5.117058221642261
+      },
+      "ngram32": {
+        "tok_s": 841.734571373252,
+        "tok_s_runs": [
+          836.3478667477812,
+          847.1212759987228
+        ],
+        "tokens": 14304,
+        "differ_from_plain": 4,
+        "speedup": 5.594234270928394
+      },
+      "ngram8": {
+        "tok_s": 620.4121762213367,
+        "tok_s_runs": [
+          618.2071549209866,
+          622.6171975216868
+        ],
+        "tokens": 14236,
+        "differ_from_plain": 0,
+        "speedup": 4.123308197566753
+      },
+      "plain": {
+        "tok_s": 150.4646624735581,
+        "tok_s_runs": [
+          150.18708719682158,
+          150.7422377502946
+        ],
+        "tokens": 14236,
+        "differ_from_plain": 0,
+        "speedup": 1.0
+      }
+    }
+  },
+  {
+    "slots": 16,
+    "requests": 200,
+    "gpu_name": "NVIDIA H100 80GB HBM3",
+    "racers": {
+      "dspark": {
+        "tok_s": 8185.017129093668,
+        "tok_s_runs": [
+          8179.001270946872,
+          8191.032987240464
+        ],
+        "tokens": 57407,
+        "differ_from_plain": 26,
+        "speedup": 4.257391931784773
+      },
+      "ngram32": {
+        "tok_s": 5096.543352520819,
+        "tok_s_runs": [
+          5120.61991168149,
+          5072.4667933601495
+        ],
+        "tokens": 57312,
+        "differ_from_plain": 24,
+        "speedup": 2.6509391742001256
+      },
+      "ngram8": {
+        "tok_s": 6729.738296155307,
+        "tok_s_runs": [
+          6727.6226609015885,
+          6731.853931409025
+        ],
+        "tokens": 57179,
+        "differ_from_plain": 20,
+        "speedup": 3.5004365993608086
+      },
+      "plain": {
+        "tok_s": 1922.5425472308739,
+        "tok_s_runs": [
+          1922.9764902715738,
+          1922.1086041901738
+        ],
+        "tokens": 57173,
+        "differ_from_plain": 0,
+        "speedup": 1.0
+      }
+    }
+  },
+  {
+    "slots": 64,
+    "requests": 500,
+    "gpu_name": "NVIDIA H100 80GB HBM3",
+    "racers": {
+      "dspark": {
+        "tok_s": 12603.341602061018,
+        "tok_s_runs": [
+          12606.438955075551,
+          12600.244249046485
+        ],
+        "tokens": 142710,
+        "differ_from_plain": 39,
+        "speedup": 2.3935317613573637
+      },
+      "ngram32": {
+        "tok_s": 5512.576716123386,
+        "tok_s_runs": [
+          5505.281482337971,
+          5519.871949908801
+        ],
+        "tokens": 143280,
+        "differ_from_plain": 77,
+        "speedup": 1.0469070722325502
+      },
+      "ngram8": {
+        "tok_s": 10180.406727284142,
+        "tok_s_runs": [
+          10179.022738312737,
+          10181.790716255546
+        ],
+        "tokens": 143280,
+        "differ_from_plain": 77,
+        "speedup": 1.9333862093610175
+      },
+      "plain": {
+        "tok_s": 5265.583605589469,
+        "tok_s_runs": [
+          5309.361202100032,
+          5221.806009078906
+        ],
+        "tokens": 143334,
+        "differ_from_plain": 0,
+        "speedup": 1.0
+      }
+    }
+  }
+]

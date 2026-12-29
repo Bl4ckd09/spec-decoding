@@ -12,7 +12,7 @@ Faster tokens did not mean faster answers. On 300 coding problems with normal pr
 
 **On one H100 it reaches 7,763 tok/s in total with 128 requests at once**, but that is only 1.07x plain decoding with the same batching. With 64 at once DSpark reaches 6,981 tok/s, 1.38x plain. An earlier version of this page gave 3,337 tok/s and a lead of 1.8x. Much of that lead came from slow code that cost plain decoding more. See [more requests on the H100](#more-requests-on-the-h100). The A100 shows the same with 64 requests, where the lead is 1.08x.
 
-**On code edits, copying drafts from the prompt reaches 147 tok/s on one L4**, 10x plain decoding and 1.94x DSpark alone. One H100 reaches 979 tok/s. On the usual 48 prompts it changes nothing. See [copying from the prompt](#copying-from-the-prompt).
+**On code edits, copying drafts from the prompt reaches 147 tok/s on one L4**, 10x plain decoding and 1.94x DSpark alone. One H100 reaches 979 tok/s. On the usual 48 prompts it changes nothing. See [copying from the prompt](#copying-from-the-prompt). With many edits at once, copy shorter pieces: in vLLM with 64 at once, copying 8 tokens gives 1.9x plain decoding and copying 32 gives 1.05x. See [copying with many requests](#copying-with-many-requests).
 
 **Copying also works without a draft model.** On 47 code edits that played no part in choosing the settings, Qwen2.5-Coder-32B runs at 5.4x compiled plain decoding (213 against 39 tok/s on one H200) and solves the same 35. On the first 50 edits it was 6.0x (192 against 32 tok/s on one H100). See [copying without a draft](#copying-without-a-draft).
 
@@ -209,6 +209,24 @@ Qwen3-8B in bf16 on one H100, a full queue of the same 48 prompts repeated, up t
 - Each setup ran twice after a warm-up, with speeds within 1%. The token counts of all setups are within 0.2%.
 - Many answers differ between any two setups, also between plain and DSpark in this repo. I did not check near ties or score quality for vLLM.
 - `bench/modal_race_batch.py` runs this and `bench/report_race_batch.py` makes the table.
+
+### Copying with many requests
+
+`batch.py` cannot copy from the prompt, so I tested this in vLLM only. Qwen3-8B in bf16 with vLLM 0.36.0, greedy, on the same 50 code edits as [the first copying test](#copying-from-the-prompt), repeated to fill the queue. Up to 1,024 new tokens, measured 2026-12-29. Copying is vLLM's `ngram` method with matches of 1 to 16 tokens. Each number of slots ran on its own H100, with all four setups in the same container.
+
+| Setup | 1 slot, 50 requests | 16 slots, 200 requests | 64 slots, 500 requests |
+|---|---|---|---|
+| Plain | 150 tok/s | 1,923 tok/s | 5,266 tok/s |
+| Copying 8 tokens | 620 tok/s (4.1x) | 6,730 tok/s (3.5x) | 10,180 tok/s (1.9x) |
+| Copying 32 tokens | **842 tok/s (5.6x)** | 5,097 tok/s (2.7x) | 5,513 tok/s (1.05x) |
+| DSpark, 7 tokens | 770 tok/s (5.1x) | **8,185 tok/s (4.3x)** | **12,603 tok/s (2.4x)** |
+
+- For code edits like these, copy 32 tokens with one request. With 16 or more, use DSpark if there is a trained draft for the model, and copy 8 tokens if there is none.
+- Longer copies win with one request and lose with many. The likely reason is that every request adds 32 tokens to check in each round. I have not profiled it, and I only tried 8 and 32.
+- DSpark gains more here than on the 48 prompts in the race above (2.4x against 1.36x with 64 slots). Answers there stop at 128 tokens, so the two tests are not directly comparable.
+- Times cover the whole queue, prompt reading included, with prefix caching off. Each setup ran twice after a warm-up, with speeds within 2%.
+- Up to 15% of the answers differ from plain decoding. With 64 slots two runs of plain decoding also differ from each other on 9% of the answers. I did not check these for near ties, and I did not run the tests of the edits.
+- `bench/modal_race_batch.py::edits` runs this and `bench/report_race_batch.py --edits` makes the table.
 
 ### Requests that arrive over time
 
@@ -644,6 +662,8 @@ Run these from the repo root.
     uv run modal run bench/modal_probe_attention.py::queue   # about 5 min on 3 H100s
     uv run modal run bench/modal_race_batch.py               # about 14 min on an H100
     uv run python bench/report_race_batch.py results/<race-batch run folder>
+    uv run modal run bench/modal_race_batch.py::edits        # about 12 min on 3 H100s
+    uv run python bench/report_race_batch.py results/<race-edits run folder> --edits
     uv run python bench/report_batch.py results/<batch run folder>-grouped --price 4.29 --out batch_gpu_H100_grouped_summary.json
     uv run modal run bench/modal_copy_probe.py
     uv run python bench/report_copy.py results/<copy run folder>
