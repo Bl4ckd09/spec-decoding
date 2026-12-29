@@ -27,13 +27,13 @@ All rows use Qwen3-8B with greedy decoding and a trained [DSpark](docs/one-reque
 
 ## Use vLLM for real work
 
-On the same H100 with the same model and draft, vLLM 0.36.0 is faster, and much faster with many requests.
+On the same H100, with the same models and the same draft or copying rule, vLLM 0.36.0 is faster, and much faster with many requests.
 
 | Requests at once | This repo, best | vLLM, best |
 |---|---|---|
 | 1 (code edits, 32B model, copying) | 194 tok/s | 210 tok/s |
-| 64 | 7,157 tok/s | 11,209 tok/s |
-| 128 | 7,913 tok/s | 14,355 tok/s |
+| 64 (Qwen3-8B) | 7,157 tok/s | 11,209 tok/s |
+| 128 (Qwen3-8B) | 7,913 tok/s | 14,355 tok/s |
 
 These come from separate runs, so the 64 and 128 rows differ a little from the first table. This repo is for reading and learning how the parts work. Details are in [vLLM with many requests](docs/many-requests.md#vllm-with-many-requests) and [the race with one request](docs/copying.md#race-against-vllm).
 
