@@ -24,14 +24,15 @@ from report_profile_gap import DELAY, STEP_MARK, STEPS, analyse, step_marks, tim
 
 app = modal.App("spec-decoding-profile-gap")
 WORKER = "/opt/race/profile_vllm.py"
+EXTRA = ("modal_race_batch", "report_profile_gap")
 image = (
-    race_image.add_local_python_source("modal_race_batch", "report_profile_gap")
+    race_image.add_local_python_source(*EXTRA)
     .add_local_file(ROOT / "bench" / "profile_vllm.py", WORKER)
     .add_local_file(ROOT / "bench" / "report_profile_gap.py", "/opt/race/report_profile_gap.py")
 )
 
 
-@app.function(image=batch_cpu.add_local_python_source(*MODULES), volumes={str(DATA): volume},
+@app.function(image=batch_cpu.add_local_python_source(*MODULES, *EXTRA), volumes={str(DATA): volume},
               timeout=3600, memory=32768)
 def prepare():
     return prepare_batch.local()
