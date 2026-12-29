@@ -11,6 +11,17 @@ def _prob(logits, temperature):
     return (logits.float() / temperature).softmax(dim=-1)
 
 
+def _greedy_block(logits, drafted):
+    """Compare actual proposals with target argmax IDs using one host transfer."""
+    k = drafted.numel()
+    ids = torch.cat((drafted, logits.argmax(dim=-1))).tolist()
+    n = 0
+    while n < k and ids[n] == ids[k + n]:
+        n += 1
+    # Matching prefix followed by the correction or the all-accepted bonus.
+    return n, ids[k:k + n + 1]
+
+
 def accept(p, q, drafted, gen):
     """Return the accepted prefix length and the replacement or bonus token."""
     drafted = torch.as_tensor(drafted, dtype=torch.long, device=p.device)
@@ -214,7 +225,7 @@ def generate_spec(target, draft, prompt_ids, max_new, k, temperature, gen, eos_i
                 logits = draft.forward(context[draft.length:end])[-1]
             else:
                 logits = draft.forward(proposed[-1])[-1]
-            q = _prob(logits, temperature)
+            q = _prob(logits, temperature) if temperature else None
             # Decide before sampling so an attempted proposal still has distribution q.
             if min_confidence:
                 confidence = q if temperature else logits.float().softmax(dim=-1)
@@ -222,7 +233,8 @@ def generate_spec(target, draft, prompt_ids, max_new, k, temperature, gen, eos_i
                     break
             sample = (logits.argmax().reshape(1) if temperature == 0 else
                       torch.multinomial(q, 1, generator=gen))
-            probs.append(q)
+            if q is not None:
+                probs.append(q)
             proposed.append(sample)
         count = len(proposed)
         # Prefill already supplies the first target logits. Later one token is pending.
@@ -234,11 +246,14 @@ def generate_spec(target, draft, prompt_ids, max_new, k, temperature, gen, eos_i
         else:
             logits = target.forward(context[end - 1:end + count])
         stats["rounds"] += int(not first or count > 0)
-        p = _prob(logits, temperature)
-        q = torch.stack(probs) if probs else p[:0]
-        n, token = accept(p, q, context[end:end + count], gen)
-        emitted = context[end:end + n].tolist()
-        emitted.append(token)
+        drafted = context[end:end + count]
+        if temperature == 0:
+            n, emitted = _greedy_block(logits, drafted)
+        else:
+            p = _prob(logits, temperature)
+            q = torch.stack(probs) if probs else p[:0]
+            n, token = accept(p, q, drafted, gen)
+            emitted = drafted[:n].tolist() + [token]
         for i, value in enumerate(emitted):
             if value in eos_ids:
                 emitted = emitted[:i + 1]

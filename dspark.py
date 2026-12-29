@@ -82,9 +82,8 @@ class DSparkDraft(DFlashDraft):
         tokens, logits = self.propose(seed, features, noise)
         drafted = tokens[:count]
         if temperature == 0:
-            # Build q from the drafted tokens so tie-breaking cannot differ from a second argmax.
-            q = torch.zeros_like(logits[:count], dtype=torch.float32).scatter_(-1, drafted[:, None], 1)
-            return drafted, q
+            # Preserve the proposal's tie-breaking. Greedy verification only needs IDs.
+            return drafted, None
         return drafted, _prob(logits[:count], temperature)
 
 
