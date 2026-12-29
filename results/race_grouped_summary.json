@@ -1,0 +1,78 @@
+{
+  "run": "race-20261229T082046Z-74b268ae",
+  "gpu_name": "NVIDIA H100 80GB HBM3",
+  "n": 47,
+  "racers": {
+    "plain": {
+      "whole_tok_s": 38.08599997559135,
+      "total_seconds_runs": [
+        435.8031825509995
+      ],
+      "median_seconds": 8.174056504999953,
+      "tokens": 16598,
+      "identical": true,
+      "truncated": 0,
+      "engine": "ours",
+      "ours_faster_by": 5.086121179058486,
+      "ours_faster_by_ci95": [
+        4.292025621367677,
+        6.0333802365469476
+      ],
+      "edits_where_ours_is_faster": 47,
+      "differ_from_ours": 4
+    },
+    "copy1": {
+      "whole_tok_s": 194.1419824751587,
+      "total_seconds_runs": [
+        85.76160681900001,
+        85.6079564329998
+      ],
+      "median_seconds": 1.5674716585000397,
+      "tokens": 16635,
+      "identical": true,
+      "truncated": 0,
+      "engine": "ours",
+      "speedup_over_own_plain": 5.086121179058486,
+      "differ_from_own_plain": 4
+    },
+    "vllm-plain": {
+      "whole_tok_s": 40.56068656654945,
+      "total_seconds_runs": [
+        409.4605246080001
+      ],
+      "median_seconds": 7.726938818999997,
+      "tokens": 16608,
+      "identical": true,
+      "truncated": 0,
+      "engine": "vllm 0.36.0",
+      "ours_faster_by": 4.778684345549581,
+      "ours_faster_by_ci95": [
+        4.031855501590648,
+        5.670889017066098
+      ],
+      "edits_where_ours_is_faster": 47,
+      "differ_from_ours": 4
+    },
+    "vllm-ngram": {
+      "whole_tok_s": 210.19845267557804,
+      "total_seconds_runs": [
+        79.15061250699989,
+        79.01432287900013
+      ],
+      "median_seconds": 1.4383898480000425,
+      "tokens": 16623,
+      "identical": true,
+      "truncated": 0,
+      "engine": "vllm 0.36.0",
+      "speedup_over_own_plain": 5.177639703878937,
+      "differ_from_own_plain": 2,
+      "ours_faster_by": 0.9229464811870804,
+      "ours_faster_by_ci95": [
+        0.9119923887726572,
+        0.928974044587241
+      ],
+      "edits_where_ours_is_faster": 0,
+      "differ_from_ours": 2
+    }
+  }
+}
