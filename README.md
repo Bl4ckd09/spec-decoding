@@ -57,6 +57,12 @@ Run `uv run python bench/report_repeat.py results/<run>` to check the files and 
 
 The two original datasets have no launch manifest. The reporter checks their file hashes and labels them `historical_only`. New runs require a matching manifest. The hashes detect changed files but cannot authenticate their author. Model revisions identify the requested checkpoints. The runner does not hash the weight files.
 
+### KV cache size
+
+In eager execution, DFlash and DSpark now read the occupied cache prefix. Batches use the longest active prefix and mask shorter rows individually. The draft also attends to its proposal block.
+
+Compiled repeat and batch benchmarks keep a fixed width throughout each run for graph reuse. They reserve space for the longest prompt, the generation budget and eight verification positions. Batched prefill also reserves at least 64 positions when enabled. The saved measurements above predate this change.
+
 ## Several requests at once
 
 `batch.py` decodes several prompts together. Each request accepts its own number of draft tokens, and when an answer ends its slot takes the next prompt. Same 48 prompts as above, all queued at the start, bf16, K=7, temperature 0, measured 2026-12-27.

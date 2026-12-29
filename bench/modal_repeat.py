@@ -50,6 +50,12 @@ def _validate_args(precision, repeats, k):
         raise ValueError(f"k must be between 1 and {VERIFY_BLOCK_SIZE - 1}, got {k}")
 
 
+def _cache_capacity(prompts, limit, prefill_width=0):
+    # Keep one static graph shape for the whole run, including padded verification.
+    longest = max(len(ids) for _, _, ids in prompts)
+    return max(prefill_width, longest + limit + VERIFY_BLOCK_SIZE)
+
+
 def _config_order(repeat_idx, k):
     configs = [
         ("hf", "plain", 0),
@@ -161,6 +167,7 @@ def _run_repeat(repeat_run_id, repeat_idx, prompts, precision, k, cache_vol, con
     check_worker(config["source"], __file__)
     if (config["prompts"] != prompt_records(prompts) or config["k"] != k
             or config["precision"] != precision or config["small"] != small
+            or config["cache_capacity"] != _cache_capacity(prompts, 32 if small else 128)
             or config["target_revision"] != HF_REVISIONS[TARGET]
             or config["draft_revision"] != DRAFT_REVISION):
         raise ValueError("Repeat worker configuration mismatch")
@@ -178,7 +185,7 @@ def _run_repeat(repeat_run_id, repeat_idx, prompts, precision, k, cache_vol, con
     volume.reload()
     cache_vol.reload()
     eager, target, draft, gen, eos, check_graphs, warmup_seconds = _load_and_warm(
-        prompts, precision, cache_vol
+        prompts, precision, cache_vol, max_len=config["cache_capacity"]
     )
     print(f"Repeat r{repeat_idx} ({precision}) warmup: {warmup_seconds:.1f}s")
 
@@ -225,6 +232,7 @@ def main(precision: str = "bf16", repeats: int = 3, k: int = 7, small: bool = Fa
     prompts = prepare_repeat.remote(small, source["files"]["bench/prompts48.json"])
     config = dict(source=source, precision=precision, repeats=n_repeats, k=k, small=small,
                   limit=32 if small else 128, prompts=prompt_records(prompts),
+                  cache_capacity=_cache_capacity(prompts, 32 if small else 128),
                   target_revision=HF_REVISIONS[TARGET], draft_revision=DRAFT_REVISION)
     fn = repeat_bf16 if precision == "bf16" else repeat_int4
     args = [(f"{run_id}-r{i}", i, prompts, precision, k, config, small) for i in range(n_repeats)]

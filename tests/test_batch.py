@@ -492,7 +492,12 @@ def test_small_batches_match_plain(models, spec, arrive):
     batch_draft = BatchDraft(draft, 4) if spec else None
     sizes = []
     step = target.step
-    target.step = lambda ids, positions: (sizes.append(ids.shape[0]), step(ids, positions))[1]
+    def record_step(ids, positions, *, width):
+        sizes.append(ids.shape[0])
+        assert width == int(positions.max()) + 1
+        return step(ids, positions, width=width)
+
+    target.step = record_step
     outputs, stats = generate_batch(
         target, single_target, prompts, 12, ends, draft=batch_draft,
         single_draft=draft if spec else None, sizes=(1, 2, 4),
@@ -583,3 +588,79 @@ def test_grouped_draft_logits_match(models):
         drafts.load_row(0)
         logits.append(drafts.propose(*inputs)[1])
     torch.testing.assert_close(logits[1], logits[0], atol=1e-5, rtol=1e-5)
+
+
+@torch.inference_mode()
+@pytest.mark.parametrize("capacity", [512, 4096])
+def test_live_prefix_matches_static_after_rollback(models, monkeypatch, capacity):
+    model, config, _ = models
+    import dflash
+
+    # Exercise the fixed-shape dispatch without requiring CUDA graph capture.
+    monkeypatch.setattr(torch, "compile", lambda fn, **kwargs: fn)
+    monkeypatch.setattr(torch.compiler, "cudagraph_mark_step_begin", lambda: None, raising=False)
+    eager = DFlashTarget(model, config.target_layer_ids, capacity, block_size=VERIFY_BLOCK_SIZE)
+    fixed = DFlashTarget(model, config.target_layer_ids, capacity, block_size=VERIFY_BLOCK_SIZE,
+                         compile=True)
+    draft = DSparkDraft(config, model, capacity).eval()
+    static = DSparkDraft(config, model, capacity, compile=True).eval()
+    static.load_state_dict(draft.state_dict())
+    prefix = _rows()[0][:8]
+    _, features = eager.prefill_with_features(prefix)
+    fixed.prefill_with_features(prefix)
+    draft.prefill(features)
+    static.prefill(features)
+    widths = []
+    original = dflash.F.scaled_dot_product_attention
+
+    def observe(q, k, v, *args, **kwargs):
+        widths.append(k.shape[2])
+        return original(q, k, v, *args, **kwargs)
+
+    monkeypatch.setattr(dflash.F, "scaled_dot_product_attention", observe)
+    for block in (torch.arange(8), torch.tensor([5, 7])):
+        eager.crop(8)
+        fixed.crop(8)
+        widths.clear()
+        actual = eager.verify(block)
+        assert widths and set(widths) == {8 + len(block)}
+        widths.clear()
+        expected = fixed.verify(block)
+        assert set(widths) == {capacity}
+        torch.testing.assert_close(actual, expected, atol=1e-5, rtol=1e-5)
+
+    for fresh in (features[:0], features[:2]):
+        widths.clear()
+        actual = draft.propose(prefix[:1], fresh)
+        assert set(widths) == {draft.length + BLOCK_SIZE}
+        widths.clear()
+        expected = static.propose(prefix[:1], fresh)
+        assert set(widths) == {capacity + BLOCK_SIZE}
+        torch.testing.assert_close(actual, expected, atol=1e-5, rtol=1e-5)
+
+
+@pytest.mark.parametrize("grouped", [False, True])
+@torch.inference_mode()
+def test_ragged_draft_width(models, monkeypatch, grouped):
+    model, config, draft = models
+    decoder = BatchDraft(draft, 2, grouped=grouped)
+    widths = []
+    original = decoder._attend
+
+    def observe(attn, x, rope, visible, keys, values):
+        widths.append((keys.shape[2], values.shape[2], visible.shape[-1]))
+        return original(attn, x, rope, visible, keys, values)
+
+    monkeypatch.setattr(decoder, "_attend", observe)
+    args = (torch.tensor([2, 3]), torch.randn(2, 8, draft.fc.in_features),
+            torch.tensor([4, 9]), torch.tensor([2, 1]))
+    actual = decoder.propose(*args)
+    assert set(widths) == {(10, 10, 10 + BLOCK_SIZE)}
+    reference = decoder._propose(*args)
+    torch.testing.assert_close(actual, reference, atol=1e-5, rtol=1e-5)
+
+
+def test_compiled_capacity_covers_padding():
+    prompts = [("a", "code", [1]*12), ("b", "chat", [1]*20)]
+    assert modal_batch._cache_capacity(prompts, 128) == 20 + 128 + VERIFY_BLOCK_SIZE
+    assert modal_batch._cache_capacity(prompts, 32, batch.PREFILL_LENGTH) == 64
