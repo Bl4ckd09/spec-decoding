@@ -36,6 +36,8 @@ Run these from the repo root.
     uv run modal run bench/modal_batch.py --gpu A100 --batches 64 --requests 768 --prefill batch --grouped
     uv run modal run bench/modal_probe_attention.py::full    # about 6 min on 2 H100s
     uv run modal run bench/modal_probe_attention.py::queue   # about 5 min on 3 H100s
+    uv run modal run bench/modal_probe_attention.py::fewer   # about 17 min on 2 H100s
+    uv run python bench/report_guesses.py results/<guesses run folder>
     uv run modal run bench/modal_race_batch.py               # about 14 min on an H100
     uv run python bench/report_race_batch.py results/<race-batch run folder>
     uv run modal run bench/modal_race_batch.py::adaptive     # about 14 min on an H100
