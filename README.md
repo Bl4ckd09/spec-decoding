@@ -8,9 +8,9 @@ Speculative decoder (`specdec.py`, Algorithm 1 of arXiv 2211.17192), compared wi
 
 Faster tokens did not mean faster answers. On 300 coding problems with normal prompts, the 4-bit target took about as long per answer as bf16, because it writes more. Asking for only the code cut the bf16 time by about half with no drop in problems passed. See [whole-answer time](#whole-answer-time).
 
-**With 16 requests at once the bf16 decoder reaches 244 tok/s in total**, 2.1x plain decoding with the same batching. The 4-bit target is faster for one request, but with 8 or more it falls behind bf16 and speculation stops helping. See [several requests at once](#several-requests-at-once).
+**On one L4 the bf16 decoder reaches 411 tok/s in total with 16 requests at once and 527 with 32**, 2.0x and 1.5x plain decoding with the same batching. The 4-bit target is faster for one request, but with 16 it falls behind bf16 and speculation stops helping. See [several requests at once](#several-requests-at-once).
 
-**On one H100 it reaches 7,763 tok/s in total with 128 requests at once**, but that is only 1.07x plain decoding with the same batching. With 64 at once DSpark reaches 6,981 tok/s, 1.38x plain. An earlier version of this page gave 3,337 tok/s and a lead of 1.8x. Much of that lead came from slow code that cost plain decoding more. See [more requests on the H100](#more-requests-on-the-h100). The L4 and A100 tables on this page still use the older code, so the lead there may be smaller too.
+**On one H100 it reaches 7,763 tok/s in total with 128 requests at once**, but that is only 1.07x plain decoding with the same batching. With 64 at once DSpark reaches 6,981 tok/s, 1.38x plain. An earlier version of this page gave 3,337 tok/s and a lead of 1.8x. Much of that lead came from slow code that cost plain decoding more. See [more requests on the H100](#more-requests-on-the-h100). The A100 shows the same with 64 requests, where the lead is 1.08x.
 
 **On code edits, copying drafts from the prompt reaches 147 tok/s on one L4**, 10x plain decoding and 1.94x DSpark alone. One H100 reaches 979 tok/s. On the usual 48 prompts it changes nothing. See [copying from the prompt](#copying-from-the-prompt).
 
@@ -69,6 +69,32 @@ Compiled repeat and batch benchmarks keep a fixed width throughout each run for 
 
 `batch.py` decodes several prompts together. Each request accepts its own number of draft tokens, and when an answer ends its slot takes the next prompt. Same 48 prompts as above, all queued at the start, bf16, K=7, temperature 0, measured 2026-12-27.
 
+### Current speeds on the L4 and A100
+
+Measured 2026-12-29 with everything that came later on this page: [faster attention](#faster-attention-with-many-requests), prompts read in groups, a cache of 184 tokens per request and one transfer per round.
+
+| GPU | Requests at once | Queue | Plain, total | DSpark, total | Speedup | DSpark, GPU cost per 1M tokens |
+|---|---|---|---|---|---|---|
+| L4 | 1 | 48 | 16.0 tok/s | 43.2 tok/s | 2.71x | $4.76 |
+| L4 | 4 | 48 | 59.1 tok/s | 142.6 tok/s | 2.42x | $1.44 |
+| L4 | 8 | 48 | 112.9 tok/s | 239.6 tok/s | 2.12x | $0.86 |
+| L4 | 16 | 192 | 209.5 tok/s | 410.6 tok/s | 1.96x | $0.50 |
+| L4 | 32 | 384 | 354 tok/s | **527 tok/s** | 1.49x | **$0.39** |
+| A100 | 1 | 48 | 67 tok/s | 192 tok/s | 2.86x | $3.17 |
+| A100 | 16 | 192 | 939 tok/s | 1,763 tok/s | 1.88x | $0.35 |
+| A100 | 64 | 768 | 2,574 tok/s | **2,774 tok/s** | 1.08x | **$0.22** |
+
+- **The more requests at once, the less DSpark helps.** With 64 on the A100 it gains only 8%.
+- Compared with the first versions below, DSpark is 1.5x faster on the L4 with 16 requests and 2.6x on the A100 with 64. Plain decoding gained more at most sizes, so DSpark's lead is mostly smaller. The A100 row with 64 also has a longer queue than before (768 requests, was 192).
+- With 32 requests the L4 used to run out of memory. It now peaks at 19.9 GB.
+- The cost uses Modal's list price of 2026-12-27 for the GPU alone and assumes a full queue.
+- Each setting ran twice in one container, with the same DSpark tokens and speeds within 2%. DSpark and plain decoding differ on 54% to 67% of the answers. At each first difference the top two logits were at most 0.5 apart.
+- `bench/modal_batch.py --prefill batch --grouped` runs this.
+
+### First version on the L4
+
+This table and the two sections after it use the older code.
+
 | Requests at once | Plain, total | DSpark, total | Speedup | DSpark, decode only | Mean busy slots |
 |---|---|---|---|---|---|
 | 1 | 15.3 tok/s | 41.5 tok/s | 2.72x | 42.6 tok/s | 1.0 |
@@ -121,10 +147,10 @@ On the H100, reading prompts one at a time took 33% of the time with 16 requests
 | 64 | 2,409 tok/s | **3,337 tok/s** | **1.39x** | 1,853 tok/s | **$0.36** |
 
 - The old way depends a lot on the machine. With 64 requests it gave 1,607 tok/s in one container and 2,409 in another, so I only compare the two ways inside one container.
-- The L4 ran out of memory with 32 requests.
+- The L4 ran out of memory with 32 requests in this version.
 - Each setting ran twice in one container, with the same tokens and speeds within 1.2%.
 - Up to 115 of 192 outputs differ between DSpark and plain decoding, or between the two ways of reading prompts. Where DSpark and plain first differ, the top two logits were at most 0.5 apart.
-- The compiled pass covers prompts of up to 64 tokens. Longer ones are read in groups without compiling. I have not timed reading in groups on the L4 or the A100.
+- The compiled pass covers prompts of up to 64 tokens. Longer ones are read in groups without compiling. The [current speeds](#current-speeds-on-the-l4-and-a100) on the L4 and A100 read prompts in groups, but I have not timed that change alone there.
 - `bench/modal_batch.py --gpu H100 --prefill both` runs the comparison.
 
 ### Faster attention with many requests
@@ -141,7 +167,7 @@ The stock attention code copies the cached keys and values 4 times for this mode
 - **DSpark's lead over plain decoding gets smaller**, from 2.3x to 2.1x with 16 requests and from 1.8x to 1.45x with 64. Plain decoding needs more steps for the same tokens, so it lost more time to the copying.
 - Between old and new attention, 107 to 125 of the 192 answers differ. At each first difference the top two logits were at most 0.375 apart, so these are near ties. I did not score the answers for quality.
 - Each setting ran twice, with speeds within 0.4%.
-- The [arrival test](#arrivals-with-the-faster-attention) also ran with the new attention. The other L4 and A100 tables use the old one.
+- The [arrival test](#arrivals-with-the-faster-attention) also ran with the new attention. So do the [current speeds on the L4 and A100](#current-speeds-on-the-l4-and-a100). The older L4 and A100 tables use the old one.
 - It is off by default. Call `use_grouped_attention(model)` and pass `grouped=True` to `BatchDraft` to use it.
 - `bench/modal_probe_attention.py::full` runs this.
 
@@ -613,6 +639,7 @@ Run these from the repo root.
     uv run modal run bench/modal_batch.py --precision int4-g32 --batches 1,8,16
     uv run python bench/report_batch.py results/<batch run folder>
     uv run modal run bench/modal_batch.py --gpu H100 --batches 16,64 --requests 192 --prefill both
+    uv run modal run bench/modal_batch.py --gpu A100 --batches 64 --requests 768 --prefill batch --grouped
     uv run modal run bench/modal_probe_attention.py::full    # about 6 min on 2 H100s
     uv run modal run bench/modal_probe_attention.py::queue   # about 5 min on 3 H100s
     uv run modal run bench/modal_race_batch.py               # about 14 min on an H100
