@@ -6,7 +6,7 @@ from transformers.models.qwen3.modeling_qwen3 import (
     Qwen3MLP, Qwen3RMSNorm, Qwen3RotaryEmbedding, repeat_kv, rotate_half,
 )
 
-from specdec import StaticHFModel, _clock, _inputs, _prob, accept
+from specdec import StaticHFModel, _clock, _greedy_block, _inputs, _prob, accept
 
 
 BLOCK_SIZE = 16
@@ -249,10 +249,11 @@ class DFlashTarget(StaticHFModel):
 def generate_dflash(target, draft, prompt_ids, max_new, k, temperature, gen, eos_ids,
                     *, accepted_per_round=None):
     def sample(seed, features, count, temperature, gen):
-        q = _prob(draft.propose(seed, features)[:count], temperature)
-        proposed = q.argmax(dim=-1) if temperature == 0 else torch.multinomial(
-            q, 1, generator=gen).squeeze(1)
-        return proposed, q
+        logits = draft.propose(seed, features)[:count]
+        if temperature == 0:
+            return logits.argmax(dim=-1), None
+        q = _prob(logits, temperature)
+        return torch.multinomial(q, 1, generator=gen).squeeze(1), q
 
     return _generate(target, draft, prompt_ids, max_new, k, temperature, gen, eos_ids,
                      sample, BLOCK_SIZE - 1, accepted_per_round)
@@ -285,9 +286,12 @@ def _generate(target, draft, prompt_ids, max_new, k, temperature, gen, eos_ids,
             block = seed
             proposed = seed[:0]
         logits, features = target.verify(block)
-        p = _prob(logits, temperature)
-        n, token = accept(p, q if count else p[:0], proposed, gen)
-        emitted = proposed[:n].tolist() + [token]
+        if temperature == 0:
+            n, emitted = _greedy_block(logits, proposed)
+        else:
+            p = _prob(logits, temperature)
+            n, token = accept(p, q if count else p[:0], proposed, gen)
+            emitted = proposed[:n].tolist() + [token]
         for i, value in enumerate(emitted):
             if value in eos_ids:
                 emitted = emitted[:i + 1]

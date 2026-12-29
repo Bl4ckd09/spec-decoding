@@ -1,7 +1,7 @@
 import torch
 
 from dspark import BLOCK_SIZE
-from specdec import _clock, _inputs, _prob, accept
+from specdec import _clock, _greedy_block, _inputs
 
 
 COPY_LIMIT = 32
@@ -95,7 +95,7 @@ def generate_lookup(target, draft, prompt_ids, max_new, k, temperature, gen, eos
             n = 0
             while n < count and copied[n] == greedy[n]:
                 n += 1
-            token = greedy[n]
+            emitted = greedy[:n + 1]
         else:
             context = draft.context_size
             if features.shape[0] > context:
@@ -103,16 +103,14 @@ def generate_lookup(target, draft, prompt_ids, max_new, k, temperature, gen, eos
                 features = features[-context:]
             count = min(k, remaining)
             if count:
-                proposed, q = draft.sample(seed, features, count, temperature, gen)
+                proposed, _ = draft.sample(seed, features, count, temperature, gen)
                 block = torch.cat((seed, proposed))
             else:
                 block = seed
                 proposed = seed[:0]
-                q = logits[:0]
             logits, verified = target.verify(block)
-            n, token = accept(_prob(logits, temperature), q if count else logits[:0],
-                              proposed, gen)
-        emitted = _cut_eos(proposed[:n].tolist() + [token], eos_ids)
+            n, emitted = _greedy_block(logits, proposed)
+        emitted = _cut_eos(emitted, eos_ids)
         accepted = min(n, len(emitted))
         stats["drafted"] += count
         stats["accepted"] += accepted
