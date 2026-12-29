@@ -291,34 +291,38 @@ def _run_batch(prompts, batch, small, precision, cache_vol, run_id, gpu="L4", re
 
 @app.function(image=batch_bf16, **{**batch_gpu_options, "volumes": {str(DATA): volume, CACHE: compile_cache}})
 def run_batch_bf16(prompts: list, batch: int, small: bool, run_id: str, requests: int = 48,
-                  prefill: str = "single"):
-    return _run_batch(prompts, batch, small, "bf16", compile_cache, run_id, "L4", requests, prefill)
+                  prefill: str = "single", grouped: bool = False):
+    return _run_batch(prompts, batch, small, "bf16", compile_cache, run_id, "L4", requests, prefill,
+                      grouped)
 
 
 @app.function(image=batch_bf16, **{**batch_gpu_options, "gpu": "A100-40GB",
                                   "volumes": {str(DATA): volume, CACHE: compile_cache}})
 def run_batch_bf16_a100(prompts: list, batch: int, small: bool, run_id: str, requests: int = 48,
-                       prefill: str = "single"):
-    return _run_batch(prompts, batch, small, "bf16", compile_cache, run_id, "A100", requests, prefill)
+                       prefill: str = "single", grouped: bool = False):
+    return _run_batch(prompts, batch, small, "bf16", compile_cache, run_id, "A100", requests, prefill,
+                      grouped)
 
 
 @app.function(image=batch_bf16, **{**batch_gpu_options, "gpu": "H100",
                                   "volumes": {str(DATA): volume, CACHE: compile_cache}})
 def run_batch_bf16_h100(prompts: list, batch: int, small: bool, run_id: str, requests: int = 48,
-                       prefill: str = "single"):
-    return _run_batch(prompts, batch, small, "bf16", compile_cache, run_id, "H100", requests, prefill)
+                       prefill: str = "single", grouped: bool = False):
+    return _run_batch(prompts, batch, small, "bf16", compile_cache, run_id, "H100", requests, prefill,
+                      grouped)
 
 
 @app.function(image=batch_int4, **{**batch_gpu_options, "volumes": {str(DATA): volume, CACHE: int4_compile_cache}})
 def run_batch_int4(prompts: list, batch: int, small: bool, run_id: str, requests: int = 48,
-                  prefill: str = "single"):
+                  prefill: str = "single", grouped: bool = False):
     return _run_batch(prompts, batch, small, "int4-g32", int4_compile_cache, run_id, "L4", requests,
-                      prefill)
+                      prefill, grouped)
 
 
 @app.local_entrypoint()
 def main(precision: str = "bf16", batches: str = "1,4,8", small: bool = False,
-         gpu: str = "L4", requests: int = 48, prefill: str = "single"):
+         gpu: str = "L4", requests: int = 48, prefill: str = "single",
+         grouped: bool = False):
     selected = _validate(precision, batches, gpu, requests, small, prefill)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_id = f"batch-{precision}-{gpu}-{stamp}-{uuid4().hex[:8]}"
@@ -338,7 +342,7 @@ def main(precision: str = "bf16", batches: str = "1,4,8", small: bool = False,
         fn = run_batch_bf16
     try:
         outcomes = list(fn.starmap(
-            [(prompts, batch, small, run_id, requests, prefill) for batch in selected],
+            [(prompts, batch, small, run_id, requests, prefill, grouped) for batch in selected],
             return_exceptions=True,
         ))
         errors.extend(item for item in outcomes if isinstance(item, Exception))
