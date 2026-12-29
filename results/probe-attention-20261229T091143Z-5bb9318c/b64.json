@@ -1,0 +1,27 @@
+{
+  "gpu_name": "NVIDIA H100 80GB HBM3",
+  "rows": [
+    {
+      "batch": 64,
+      "grouped": false,
+      "plain_ms": 32.90064199999776,
+      "plain_range": [
+        31.988542999997094,
+        33.867749999998864
+      ],
+      "check_ms": 38.87822800000862,
+      "check_range": [
+        37.61177300000895,
+        40.05671000000177
+      ],
+      "draft_ms": 7.712510500006431,
+      "draft_range": [
+        7.689040000002478,
+        8.159078999995018
+      ],
+      "same_tokens": 1.0,
+      "largest_logit_change": 0.0,
+      "peak_memory_bytes": 25152959488
+    }
+  ]
+}

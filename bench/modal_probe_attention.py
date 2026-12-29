@@ -4,6 +4,7 @@ import json
 import os
 from datetime import datetime, timezone
 from statistics import median
+from types import SimpleNamespace
 from uuid import uuid4
 
 import modal
@@ -36,7 +37,10 @@ def probe(run_id: str, prompts: list, batch: int):
     expected = None
     for grouped in (False, True):
         torch.cuda.reset_peak_memory_stats()
-        loaded = load_and_warm_batch(prompts, batch, False, "bf16", compile_cache, grouped=grouped)
+        # The compiler keeps cache files open, so only the first load may reload the cache volume.
+        cache = (SimpleNamespace(reload=lambda: None, commit=compile_cache.commit) if grouped
+                 else compile_cache)
+        loaded = load_and_warm_batch(prompts, batch, False, "bf16", cache, grouped=grouped)
         row = dict(batch=batch, grouped=grouped)
         with torch.inference_mode(), torch.compiler.set_stance("fail_on_recompile"):
             for name in ("plain", "check", "draft"):
@@ -69,7 +73,6 @@ def main(batches: str = ",".join(map(str, BATCHES))):
     local.mkdir(parents=True)
     print(f"Results: {local}")
     try:
-        # One container per size: a third load in one container cannot reload the compile cache.
         prompts = prepare.remote()
         list(probe.starmap([(run_id, prompts, int(item)) for item in batches.split(",")]))
     finally:
