@@ -225,7 +225,7 @@ Qwen3-8B in bf16 on one H100, a full queue of the same 48 prompts repeated, up t
 - Longer copies win with one request and lose with many. The likely reason is that every request adds 32 tokens to check in each round. I have not profiled it, and I only tried 8 and 32.
 - DSpark gains more here than on the 48 prompts in the race above (2.4x against 1.36x with 64 slots). Answers there stop at 128 tokens, so the two tests are not directly comparable.
 - Times cover the whole queue, prompt reading included, with prefix caching off. Each setup ran twice after a warm-up, with speeds within 2%.
-- Up to 15% of the answers differ from plain decoding. I did not check these for near ties, and I did not run the tests of the edits.
+- Up to 15% of the answers differ from plain decoding. With 64 slots two runs of plain decoding also differ from each other on 9% of the answers. I did not check these for near ties, and I did not run the tests of the edits.
 - `bench/modal_race_batch.py::edits` runs this and `bench/report_race_batch.py --edits` makes the table.
 
 ### Requests that arrive over time
