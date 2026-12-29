@@ -26,15 +26,6 @@ def grouped_attention(query, key, value, mask, scaling):
     return (weights @ value).view(batch, heads, n, dim)
 
 
-def flex(query, key, value, mask, scaling):
-    from torch.nn.attention.flex_attention import flex_attention
-
-    def visible(score, b, h, q, k):
-        return score.masked_fill(~mask[0, 0, q, k], float("-inf"))
-
-    return flex_attention(query, key, value, score_mod=visible, scale=scaling, enable_gqa=True)
-
-
 def make_attention(kind, window, stock):
     """An attention function in the shape transformers calls, over the first `window` slots."""
     def attention(module, query, key, value, attention_mask, scaling=None, **kwargs):
@@ -42,12 +33,14 @@ def make_attention(kind, window, stock):
         mask = attention_mask[..., :window]
         if kind == "sdpa":
             return stock(module, query, key, value, mask, scaling=scaling, **kwargs)
-        out = dict(grouped=grouped_attention, flex=flex)[kind](query, key, value, mask, scaling)
+        out = grouped_attention(query, key, value, mask, scaling)
         return out.transpose(1, 2).contiguous(), None
     return attention
 
 
-VARIANTS = (("sdpa", 2048), ("sdpa", 1024), ("grouped", 2048), ("grouped", 1024), ("flex", 1024))
+# On an L4 with Qwen3-8B, FlexAttention took 203 ms for 33 tokens against 84 ms and gave wrong
+# tokens on PyTorch 2.14, and did not compile on 2.7.1. So it is left out.
+VARIANTS = (("sdpa", 2048), ("grouped", 1024), ("grouped", 2048))
 
 
 def profile_step(torch, step, steps=5):
