@@ -34,6 +34,7 @@ image = (
 
 
 @app.function(image=image, **{**copy_gpu_options, "timeout": 3000,
+                              "gpu": os.environ.get("PROBE_GPU", "H100"),
                               "volumes": {str(DATA): volume, CACHE: compile_cache}})
 def probe(run_id: str, model: str):
     volume.reload()
@@ -57,13 +58,13 @@ def probe(run_id: str, model: str):
 
 
 @app.local_entrypoint()
-def main(model: str = MODEL, gpu: str = "H100"):
+def main(model: str = MODEL):
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_id = f"probe-step-{stamp}-{uuid4().hex[:8]}"
     local = ROOT / "results" / run_id
     local.mkdir(parents=True)
     print(f"Results: {local}")
     try:
-        probe.with_options(gpu=gpu).remote(run_id, model)
+        probe.remote(run_id, model)
     finally:
         _download_results(run_id, local)
