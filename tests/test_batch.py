@@ -664,3 +664,49 @@ def test_compiled_capacity_covers_padding():
     prompts = [("a", "code", [1]*12), ("b", "chat", [1]*20)]
     assert modal_batch._cache_capacity(prompts, 128) == 20 + 128 + VERIFY_BLOCK_SIZE
     assert modal_batch._cache_capacity(prompts, 32, batch.PREFILL_LENGTH) == 64
+
+
+@torch.inference_mode()
+@pytest.mark.parametrize("sizes", [None, (1, 2, 4)])
+@pytest.mark.parametrize("batch_prefill", [False, True])
+def test_round_inputs(models, sizes, batch_prefill):
+    """The draft sees the last checked features of each request, and inputs stay contiguous."""
+    model, config, draft = models
+    target = BatchTarget(model, config.target_layer_ids, 4, 64)
+    single = DFlashTarget(model, config.target_layer_ids, 64, block_size=VERIFY_BLOCK_SIZE)
+    drafts = BatchDraft(draft, 4)
+    step, propose, move = target.step, drafts.propose, target.move_row
+    last, seen = torch.zeros(4, VERIFY_BLOCK_SIZE, 0), []
+
+    def checked_step(ids, positions, **kwargs):
+        nonlocal last
+        assert ids.is_contiguous() and positions.is_contiguous()
+        logits, features = step(ids, positions, **kwargs)
+        if last.shape[2] == 0:
+            last = torch.zeros(4, *features.shape[1:])
+        last[:len(ids)] = features
+        return logits, features
+
+    def checked_propose(seeds, features, lengths, counts, **kwargs):
+        assert all(t.is_contiguous() for t in (seeds, features, lengths, counts))
+        for row, count in enumerate(counts.tolist()):
+            assert not features[row, count:].any()
+            if count:
+                torch.testing.assert_close(features[row, :count], last[row, :count])
+                seen.append(count)
+        return propose(seeds, features, lengths, counts, **kwargs)
+
+    def checked_move(source, row):
+        last[row] = last[source]
+        move(source, row)
+
+    target.step, drafts.propose, target.move_row = checked_step, checked_propose, checked_move
+    prompts = _prompts() * 2
+    # Answers of different lengths leave gaps, so requests have to move.
+    singles = _plain_outputs(model, prompts, 12, set())
+    ends = {out[2 + i % 7] for i, out in enumerate(singles[:2])}
+    outputs, stats = generate_batch(target, single, prompts, 12, ends, draft=drafts, single_draft=draft,
+                                    sizes=sizes, batch_prefill=batch_prefill)
+    assert outputs == _plain_outputs(model, prompts, 12, ends)
+    assert seen
+    assert sizes is None or stats["moves"] > 0
