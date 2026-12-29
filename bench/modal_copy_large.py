@@ -26,6 +26,7 @@ cpu = dspark_cpu.add_local_python_source(
 )
 image = dspark_image.add_local_python_source(
     "modal_dspark", "modal_repeat", "modal_copy_probe", "modal_edit_models", "lookup",
+    "grouped",
 )
 copy_gpu_options = {
     **gpu_options,
@@ -155,7 +156,8 @@ def prepare():
 
 
 @app.function(image=image, **{**copy_gpu_options, "volumes": {str(DATA): volume, CACHE: compile_cache}})
-def run(run_id: str, problems: list, skip_long: bool = False, runs: tuple = RUNS):
+def run(run_id: str, problems: list, skip_long: bool = False, runs: tuple = RUNS,
+        grouped: bool = False):
     os.environ["TORCHINDUCTOR_CACHE_DIR"] = CACHE
     os.environ["TORCHINDUCTOR_FX_GRAPH_CACHE"] = "1"
 
@@ -177,6 +179,9 @@ def run(run_id: str, problems: list, skip_long: bool = False, runs: tuple = RUNS
         attn_implementation="sdpa", device_map="cuda",
     )
     net.eval()
+    if grouped:
+        from grouped import use_grouped_attention
+        use_grouped_attention(net)
     eos = set(end_token_ids(net.generation_config, tokenizer))
     with torch.inference_mode():
         target = StaticHFModel(net, MAX_LEN, (1, COPY_BLOCK))
@@ -186,7 +191,7 @@ def run(run_id: str, problems: list, skip_long: bool = False, runs: tuple = RUNS
 
     gpu_name = torch.cuda.get_device_name()
     config = dict(max_new=MAX_NEW, max_len=MAX_LEN, temperature=0.0, copy_block=COPY_BLOCK,
-                  n=len(rows), gpu="H100", left_out=left_out)
+                  n=len(rows), gpu="H100", left_out=left_out, grouped=grouped)
     payloads = {}
     outputs = {name: [] for name in ("plain", "copy4", "copy1")}
 
