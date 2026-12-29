@@ -10,7 +10,7 @@ Faster tokens did not mean faster answers. On 300 coding problems with normal pr
 
 **With 16 requests at once the bf16 decoder reaches 244 tok/s in total**, 2.1x plain decoding with the same batching. The 4-bit target is faster for one request, but with 8 or more it falls behind bf16 and speculation stops helping. See [several requests at once](#several-requests-at-once).
 
-**On one H100 it reaches 4,664 tok/s in total with 64 requests at once**, 1.45x plain decoding with the same batching. Before I [fixed the attention code](#faster-attention-with-many-requests) it was 3,382 tok/s and 1.8x. Part of that old lead came from slow attention, which cost plain decoding more. The L4, A100 and arrival numbers on this page still use the old attention, so the lead there may be smaller too.
+**On one H100 it reaches 4,664 tok/s in total with 64 requests at once**, 1.45x plain decoding with the same batching. Before I [fixed the attention code](#faster-attention-with-many-requests) it was 3,382 tok/s and 1.8x. Part of that old lead came from slow attention, which cost plain decoding more. The L4 and A100 tables on this page still use the old attention, so the lead there may be smaller too.
 
 **On code edits, copying drafts from the prompt reaches 147 tok/s on one L4**, 10x plain decoding and 1.94x DSpark alone. One H100 reaches 979 tok/s. On the usual 48 prompts it changes nothing. See [copying from the prompt](#copying-from-the-prompt).
 
@@ -18,7 +18,7 @@ Faster tokens did not mean faster answers. On 300 coding problems with normal pr
 
 **vLLM is still a little faster than this decoder.** With the same copying rule on the same H100, vLLM 0.36.0 is 1.08x faster on those 47 edits (210 against 194 tok/s, prompt reading included). It was 1.3x faster before I [fixed the attention code](#closing-most-of-the-gap). Copying gives both engines about the same gain. For real use I would pick vLLM. See [the race](#race-against-vllm).
 
-**When requests arrive at random times, full answers come 3.3x sooner than with plain decoding** (3.3 s against 10.8 s at 0.4 requests per second). Both use smaller batches when few requests are active. With a fixed batch of 16 it was 2.8x. See [smaller batches when it is quiet](#smaller-batches-when-it-is-quiet).
+**When requests arrive at random times, full answers come 3.1x sooner than with plain decoding** (3.1 s against 9.5 s at 0.4 requests per second on an L4). Both use smaller batches when few requests are active, and the faster attention. See [arrivals with the faster attention](#arrivals-with-the-faster-attention).
 
 This page used to lead with 3.1x, from one run on 16 prompts. Those 16 gave the same speed again, but 32 new prompts were slower (42.2 tok/s). Tables below use the first 16 unless they say 48. On the first 16, llama.cpp with the same draft weights is slightly faster than this decoder, at 48.5 against 46.5 tok/s.
 
@@ -139,7 +139,7 @@ The stock attention code copies the cached keys and values 4 times for this mode
 - **DSpark's lead over plain decoding gets smaller**, from 2.3x to 2.1x with 16 requests and from 1.8x to 1.45x with 64. Plain decoding needs more steps for the same tokens, so it lost more time to the copying.
 - Between old and new attention, 107 to 125 of the 192 answers differ. At each first difference the top two logits were at most 0.375 apart, so these are near ties. I did not score the answers for quality.
 - Each setting ran twice, with speeds within 0.4%.
-- I have not run the L4, the A100 or the arrival test with the new attention. Their numbers on this page use the old one.
+- The [arrival test](#arrivals-with-the-faster-attention) also ran with the new attention. The other L4 and A100 tables use the old one.
 - It is off by default. Call `use_grouped_attention(model)` and pass `grouped=True` to `BatchDraft` to use it.
 - `bench/modal_probe_attention.py::full` runs this.
 
@@ -176,6 +176,23 @@ Here each round runs the smallest of 1, 2, 4, 8 or 16 slots that holds the activ
 - **An answer can now depend on how busy the server is.** Of the 192 DSpark answers per rate, 70 to 100 differ from the fixed batch. At each first difference the top two logits were at most 0.25 apart, so these are near ties. I did not score the answers for quality.
 - Fixed batches stay the default. Pass `sizes=(1, 2, 4, 8, 16)` to `generate_batch` to use small ones, with the same sizes on `BatchTarget` and `BatchDraft` when they are compiled.
 - `bench/modal_arrivals.py::main --small-batches` runs this, and `bench/modal_arrivals.py::gaps` measures the near ties.
+
+### Arrivals with the faster attention
+
+The two tests above use the old attention code. Here is the same test with small batches and the [faster attention](#faster-attention-with-many-requests), measured 2026-12-29. Requests, timings and rates are the same. Times are median full answers over 192 requests per rate.
+
+| Target arrival rate | DSpark, old | DSpark, new | Plain, old | Plain, new | DSpark against plain, old | DSpark against plain, new |
+|---|---|---|---|---|---|---|
+| 0.4 per second | 3.3 s | **3.1 s** | 10.8 s | 9.5 s | 3.3x | **3.1x** (2.9 to 3.2) |
+| 0.8 per second | 3.8 s | **3.5 s** | 16.7 s | 10.5 s | 4.4x | **3.0x** (2.9 to 3.2) |
+| 1.6 per second | 5.6 s | **4.1 s** | 32.9 s | 13.7 s | overloaded | overloaded |
+
+- With 16 slots a plain round drops from 124 to 81 ms and a DSpark round from 163 to 118 ms.
+- Plain decoding gains more. At 0.8 per second it was close to its limit, so faster rounds also shorten its queue. At 1.6 it still cannot keep up.
+- Old and new ran in different containers on the same type of GPU. The 0.4 rate comes from a second run, because my connection dropped during the first.
+- At each rate 104 to 118 of the 192 DSpark answers differ from the old attention. I did not check these for near ties. On the H100 all such changes were near ties.
+- This ran with a cache of 512 tokens per request. The benchmark now uses a [smaller cache](#kv-cache-size), so a new run should be somewhat faster for both.
+- `bench/modal_arrivals.py::main --small-batches --grouped` runs this.
 
 ## Copying from the prompt
 
@@ -306,7 +323,7 @@ Then I ran the race again with `grouped.py` on PyTorch 2.7.1, with the same 47 e
 - vLLM's `ngram` was still faster on all 47 edits. It now needs 92% of the time of this decoder (95% interval 91% to 93%).
 - With copying, 4 of the 47 answers differ from the first race.
 - On an L4 with Qwen3-8B the same change made a step 6% to 7% faster. FlexAttention gave wrong tokens there on PyTorch 2.14 and did not compile on 2.7.1. I did not look into why.
-- It is off by default. Call `use_grouped_attention(model)` on a loaded model to use it. The batched decoder can use it too, see [many requests](#faster-attention-with-many-requests). The other numbers on this page do not use it.
+- It is off by default. Call `use_grouped_attention(model)` on a loaded model to use it. The batched decoder can use it too, see [many requests](#faster-attention-with-many-requests). The arrival test has a run with it too. The other numbers on this page do not use it.
 - `bench/modal_probe_step.py` times the steps, and `bench/modal_race.py --grouped` runs the race.
 
 ## 4-bit target
@@ -577,6 +594,8 @@ Run these from the repo root.
     uv run modal run bench/modal_arrivals.py::main --small-batches    # about 40 min on 3 GPUs
     uv run python bench/report_arrivals.py results/<arrivals-small run folder> --out arrivals_small_summary.json
     uv run modal run bench/modal_arrivals.py::gaps --folder results/<arrivals-small run folder>
+    uv run modal run bench/modal_arrivals.py::main --small-batches --grouped
+    uv run python bench/report_arrivals.py results/<arrivals-small-grouped run folder> --out arrivals_small_grouped_summary.json
 
 ## Licence
 
