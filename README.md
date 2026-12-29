@@ -10,7 +10,7 @@ Faster tokens did not mean faster answers. On 300 coding problems with normal pr
 
 **With 16 requests at once the bf16 decoder reaches 244 tok/s in total**, 2.1x plain decoding with the same batching. The 4-bit target is faster for one request, but with 8 or more it falls behind bf16 and speculation stops helping. See [several requests at once](#several-requests-at-once).
 
-**On one H100 it reaches 4,664 tok/s in total with 64 requests at once**, 1.45x plain decoding with the same batching. Before I [fixed the attention code](#faster-attention-with-many-requests) it was 3,382 tok/s and 1.8x. Part of that old lead came from slow attention, which cost plain decoding more. The L4 and A100 tables on this page still use the old attention, so the lead there may be smaller too.
+**On one H100 it reaches 7,763 tok/s in total with 128 requests at once**, but that is only 1.07x plain decoding with the same batching. With 64 at once DSpark reaches 6,981 tok/s, 1.38x plain. An earlier version of this page gave 3,337 tok/s and a lead of 1.8x. Much of that lead came from slow code that cost plain decoding more. See [more requests on the H100](#more-requests-on-the-h100). The L4 and A100 tables on this page still use the older code, so the lead there may be smaller too.
 
 **On code edits, copying drafts from the prompt reaches 147 tok/s on one L4**, 10x plain decoding and 1.94x DSpark alone. One H100 reaches 979 tok/s. On the usual 48 prompts it changes nothing. See [copying from the prompt](#copying-from-the-prompt).
 
@@ -142,6 +142,26 @@ The stock attention code copies the cached keys and values 4 times for this mode
 - The [arrival test](#arrivals-with-the-faster-attention) also ran with the new attention. The other L4 and A100 tables use the old one.
 - It is off by default. Call `use_grouped_attention(model)` and pass `grouped=True` to `BatchDraft` to use it.
 - `bench/modal_probe_attention.py::full` runs this.
+
+### More requests on the H100
+
+Three changes since the test above, all measured on H100s with the faster attention on 2026-12-29:
+
+- The cache holds 184 tokens per request, the most this test needs, and no longer 512 (see [KV cache size](#kv-cache-size)).
+- The queue is longer. With 192 requests for 64 slots, DSpark kept only 48 slots busy on average, because the queue ran out.
+- Each round sends the data of all requests to the GPU in one transfer. Before, it did several small operations per request. The answers stayed exactly the same.
+
+| Slots | Requests | DSpark, small operations | DSpark, one transfer | Plain, one transfer | DSpark against plain | GPU cost per 1M tokens, DSpark |
+|---|---|---|---|---|---|---|
+| 64 | 192 | 5,614 tok/s | 6,142 tok/s | 5,191 tok/s | 1.18x | $0.19 |
+| 64 | 768 | 5,633 tok/s | **6,981 tok/s** | 5,071 tok/s | **1.38x** | $0.17 |
+| 128 | 1,536 | 6,147 tok/s | **7,763 tok/s** | 7,241 tok/s | 1.07x | **$0.15** |
+
+- **With 128 requests at once DSpark hardly helps.** Checking its guesses takes 32 ms there, against 14 ms for a plain step, and the draft takes another 8 ms.
+- The time in a DSpark round outside the two models fell from 8 to 0.6 ms with 64 slots and from 17 to 2.3 ms with 128.
+- Each row ran in its own container, so small differences between rows may come from the machine. Each setting ran twice, with speeds within 1.3%.
+- The queue repeats the same 48 prompts. DSpark and plain decoding differ on about 60% of the outputs, and at each first difference the top two logits were at most 0.5 apart. I did not score the answers for quality.
+- `bench/modal_probe_attention.py::queue` runs this.
 
 ### Requests that arrive over time
 
@@ -573,6 +593,7 @@ Run these from the repo root.
     uv run python bench/report_batch.py results/<batch run folder>
     uv run modal run bench/modal_batch.py --gpu H100 --batches 16,64 --requests 192 --prefill both
     uv run modal run bench/modal_probe_attention.py::full    # about 6 min on 2 H100s
+    uv run modal run bench/modal_probe_attention.py::queue   # about 5 min on 3 H100s
     uv run python bench/report_batch.py results/<batch run folder>-grouped --price 4.29 --out batch_gpu_H100_grouped_summary.json
     uv run modal run bench/modal_copy_probe.py
     uv run python bench/report_copy.py results/<copy run folder>
