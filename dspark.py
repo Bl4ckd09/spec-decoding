@@ -57,8 +57,8 @@ class DSparkDraft(DFlashDraft):
             else:
                 print(f"DSpark {name}: kept checkpoint weights")
 
-    def forward(self, seed, features, context_positions, block_positions, noise=None):
-        hidden = self._backbone(self.embed_tokens, seed, features, context_positions, block_positions)
+    def forward(self, seed, features, context_positions, block_positions, noise=None, *, width=None):
+        hidden = self._backbone(self.embed_tokens, seed, features, context_positions, block_positions, width=width)
         base_logits = self.lm_head(self.norm(hidden))
         previous = seed
         tokens, corrected = [], []

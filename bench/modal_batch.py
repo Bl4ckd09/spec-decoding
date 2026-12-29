@@ -7,10 +7,10 @@ from uuid import uuid4
 import modal
 
 from modal_app import DATA, ROOT, _download_results, gpu_options, volume
-from modal_dflash import CACHE, MAX_LEN, _check_prompts, _measure, _warm
+from modal_dflash import CACHE, _check_prompts, _measure, _warm
 from modal_dspark import DRAFT_PATH, compile_cache, int4_compile_cache
 from modal_fast import _graph_guards
-from modal_repeat import bf16_image, cpu, int4_image, prepare_repeat
+from modal_repeat import _cache_capacity, bf16_image, cpu, int4_image, prepare_repeat
 from probe_batch import load_target
 
 app = modal.App("spec-decoding-batch")
@@ -117,6 +117,7 @@ def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=No
     if expected is None:
         expected = 4 if small else 48
     _check_prompts(prompts, small, limit, VERIFY_BLOCK_SIZE, expected=expected)
+    capacity = _cache_capacity(prompts, limit, PREFILL_LENGTH if warm_prefill else 0)
     volume.reload()
     cache_vol.reload()
     model, layer_ids, sync = load_target(precision)
@@ -127,10 +128,10 @@ def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=No
     eos = {eos} if isinstance(eos, int) else set(eos or ())
 
     with torch.inference_mode():
-        single_target = DFlashTarget(model, layer_ids, MAX_LEN, compile=False,
+        single_target = DFlashTarget(model, layer_ids, capacity, compile=False,
                                      block_size=VERIFY_BLOCK_SIZE)
-        single_draft = DSparkDraft.from_pretrained(DRAFT_PATH, model, MAX_LEN, compile=False).eval()
-        batch_target = BatchTarget(model, layer_ids, batch, MAX_LEN, compile=True,
+        single_draft = DSparkDraft.from_pretrained(DRAFT_PATH, model, capacity, compile=False).eval()
+        batch_target = BatchTarget(model, layer_ids, batch, capacity, compile=True,
                                    sizes=sizes)
         batch_draft = BatchDraft(single_draft, batch, compile=True, sizes=sizes, grouped=grouped)
         require_replay, check_graphs = _graph_guards(model.device)
@@ -220,7 +221,8 @@ def _run_batch(prompts, batch, small, precision, cache_vol, run_id, gpu="L4", re
     folder = DATA / "results" / run_id
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"b{batch}.json"
-    record = dict(batch=batch, precision=precision, max_new=limit, n_prompts=len(prompts),
+    record = dict(batch=batch, precision=precision, max_new=limit, cache_capacity=batch_target.max_len,
+                  n_prompts=len(prompts),
                   gpu=gpu, gpu_name=torch.cuda.get_device_name(), requests=requests, grouped=grouped,
                   runs=[])
 

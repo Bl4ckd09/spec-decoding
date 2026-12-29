@@ -50,8 +50,9 @@ class _Attention(nn.Module):
         q = _rotate(self.q_norm(self._heads(self.q_proj(x))), rope)
         k = _rotate(self.k_norm(self._heads(self.k_proj(x))), rope)
         v = self._heads(self.v_proj(x))
-        keys = repeat_kv(torch.cat((self.keys, k), dim=2), self.groups)
-        values = repeat_kv(torch.cat((self.values, v), dim=2), self.groups)
+        width = visible.shape[-1] - k.shape[2]
+        keys = repeat_kv(torch.cat((self.keys[:, :, :width], k), dim=2), self.groups)
+        values = repeat_kv(torch.cat((self.values[:, :, :width], v), dim=2), self.groups)
         attended = F.scaled_dot_product_attention(q, keys, values, attn_mask=visible)
         return self.o_proj(attended.transpose(1, 2).reshape(x.shape[0], -1))
 
@@ -146,17 +147,17 @@ class DFlashDraft(nn.Module):
                 layer.self_attn.cache_context(context, positions, rope)
             self.length += n
 
-    def forward(self, seed, features, context_positions, block_positions):
+    def forward(self, seed, features, context_positions, block_positions, *, width=None):
         embed, lm_head = self._io
-        hidden = self._backbone(embed, seed, features, context_positions, block_positions)
+        hidden = self._backbone(embed, seed, features, context_positions, block_positions, width=width)
         return lm_head(self.norm(hidden[1:]))
 
-    def _backbone(self, embed, seed, features, context_positions, block_positions):
+    def _backbone(self, embed, seed, features, context_positions, block_positions, *, width=None):
         x = embed(torch.cat((seed, self._masks)))
         context = self.hidden_norm(self.fc(features))
         context_rope = self._rope(context_positions)
         block_rope = self._rope(block_positions)
-        visible = torch.cat((self._positions < block_positions[0], self._visible_block))[None, :]
+        visible = torch.cat((self._positions[:width] < block_positions[0], self._visible_block))[None, :]
         for layer in self.layers:
             layer.self_attn.cache_context(context, context_positions, context_rope)
             x = layer(x, block_rope, visible)
@@ -174,13 +175,25 @@ class DFlashDraft(nn.Module):
         args = (seed, F.pad(features, (0, 0, 0, context - n)),
                 self._context_offsets + self.length, self._offsets + end, *sampling)
         if self._compiled is None:
-            output = self(*args)
+            output = self(*args, width=end)
         else:
             torch.compiler.cudagraph_mark_step_begin()
             output = self._compiled(*args)
             output = tuple(t.clone() for t in output) if isinstance(output, tuple) else output.clone()
         self.length = end
         return output
+
+
+class _PrefixCache:
+    """Keep writes in the static cache but expose only the occupied prefix."""
+
+    def __init__(self, cache, width):
+        self.cache = cache
+        self.width = width
+
+    def update(self, *args, **kwargs):
+        keys, values = self.cache.update(*args, **kwargs)
+        return keys[:, :, :self.width], values[:, :, :self.width]
 
 
 class DFlashTarget(StaticHFModel):
@@ -192,17 +205,18 @@ class DFlashTarget(StaticHFModel):
         self._legacy_layers = not hasattr(model.model.layers[0], "attention_type")
         self._verify_compiled = _compile(self._with_features) if compile else None
 
-    def _with_features(self, ids, positions, prefill=False):
+    def _with_features(self, ids, positions, prefill=False, *, width=None):
         decoder = self.model.model
         hidden = decoder.embed_tokens(ids[None])
         position_ids = positions[None]
         rope = decoder.rotary_emb(hidden, position_ids)
-        visible = self._positions <= positions[:, None]
+        visible = self._positions[:width] <= positions[:, None]
         mask = visible[None, None]
         if self.model.config._attn_implementation == "eager":
             mask = torch.zeros_like(mask, dtype=hidden.dtype).masked_fill_(
                 ~mask, torch.finfo(hidden.dtype).min)
-        cache_arg = {"past_key_value" if self._legacy_layers else "past_key_values": self.cache}
+        cache = self.cache if width is None else _PrefixCache(self.cache, width)
+        cache_arg = {"past_key_value" if self._legacy_layers else "past_key_values": cache}
         features = {}
         for i, layer in enumerate(decoder.layers):
             hidden = layer(hidden, attention_mask=mask, position_ids=position_ids,
@@ -224,7 +238,7 @@ class DFlashTarget(StaticHFModel):
         end = self.length + ids.numel()
         if end > self.max_len:
             raise ValueError("DFlash target cache capacity exceeded")
-        result = self._with_features(ids, self._positions[self.length:end], prefill=True)
+        result = self._with_features(ids, self._positions[self.length:end], prefill=True, width=end)
         self.length = end
         return result
 
@@ -234,11 +248,11 @@ class DFlashTarget(StaticHFModel):
         cache_end = self.length + size
         if not 1 <= n <= size or cache_end > self.max_len:
             raise ValueError("DFlash target cache capacity exceeded or invalid verification block")
-        args = (F.pad(ids, (0, size - n)), self._positions[self.length:cache_end])
         if self._verify_compiled is None:
-            logits, features = self._with_features(*args)
-            logits, features = logits[:n], features[:n]
+            end = self.length + n
+            logits, features = self._with_features(ids, self._positions[self.length:end], width=end)
         else:
+            args = (F.pad(ids, (0, size - n)), self._positions[self.length:cache_end])
             torch.compiler.cudagraph_mark_step_begin()
             logits, features = self._verify_compiled(*args)
             logits, features = logits[:n].clone(), features[:n].clone()
