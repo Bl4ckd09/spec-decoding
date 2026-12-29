@@ -106,3 +106,31 @@ def test_make_arrivals_and_requests():
         modal_arrivals.main(rates="0")
     with pytest.raises(ValueError, match="n"):
         modal_arrivals.main(n=0)
+
+
+def test_small_batches_by_hand():
+    arrivals = [0.0, 0.2]
+    record = dict(rate=0.4, sizes=[1, 2], runs=[])
+    finish = {"plain": (4.0, 4.2), "plain-small": (2.0, 2.2), "spec": (2.0, 2.2),
+              "spec-small": (1.0, 3.2)}
+    for seed, kind in report_arrivals.SIZE_RUNS:
+        run = _run(seed, kind, [_prompt(a, a, a + 0.1, f, 0.1) for a, f in zip(arrivals, finish[kind])],
+                   5.0, 0.2, 4, 4, arrivals)
+        if kind.endswith("-small"):
+            run["stats"]["slot_rounds"] = 6
+        record["runs"].append(run)
+    got = summarize_record(record)
+    assert got["plain-small"]["against_fixed"] == dict(
+        median_speedup=pytest.approx(2.0), requests=4, faster=4, outputs_differ=0)
+    assert got["spec-small"]["against_fixed"]["faster"] == 2
+    assert got["spec-small"]["mean_batch"] == pytest.approx(1.5)
+    assert "against_fixed" not in got["spec"]
+    report_arrivals._show([got])
+    record["runs"][3]["arrivals"] = [0.0, 0.3]
+    with pytest.raises(ValueError, match="different arrivals"):
+        summarize_record(record)
+
+
+def test_size_runs_match_benchmark():
+    assert report_arrivals.SIZE_RUNS == modal_arrivals.SIZE_RUNS
+    assert modal_arrivals.SIZES[-1] == modal_arrivals.SLOTS

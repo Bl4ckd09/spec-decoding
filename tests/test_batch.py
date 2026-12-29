@@ -474,3 +474,74 @@ def test_generate_batch_prefill_arrivals_match_plain(models, slots, spec):
     for arrival, row in zip(arrivals, stats["prompts"]):
         assert arrival <= row["start_seconds"] <= row["first_token_seconds"] <= row["finish_seconds"]
 
+
+
+@torch.inference_mode()
+@pytest.mark.parametrize("spec", [False, True])
+@pytest.mark.parametrize("arrive", [False, True])
+def test_small_batches_match_plain(models, spec, arrive):
+    model, config, draft = models
+    # Different lengths leave gaps, so requests have to move to lower rows.
+    prompts = _prompts() * 2
+    singles = _plain_outputs(model, prompts, 12, set())
+    ends = {out[2 + i % 7] for i, out in enumerate(singles[:2])}
+    expected = _plain_outputs(model, prompts, 12, ends)
+    assert len({len(out) for out in expected}) > 1
+    target = BatchTarget(model, config.target_layer_ids, 4, 64)
+    single_target = DFlashTarget(model, config.target_layer_ids, 64, block_size=VERIFY_BLOCK_SIZE)
+    batch_draft = BatchDraft(draft, 4) if spec else None
+    sizes = []
+    step = target.step
+    target.step = lambda ids, positions: (sizes.append(ids.shape[0]), step(ids, positions))[1]
+    outputs, stats = generate_batch(
+        target, single_target, prompts, 12, ends, draft=batch_draft,
+        single_draft=draft if spec else None, sizes=(1, 2, 4),
+        arrivals=[0.01 * i for i in range(len(prompts))] if arrive else None,
+    )
+    assert outputs == expected
+    assert stats["slot_rounds"] == sum(sizes)
+    assert set(sizes) <= {1, 2, 4}
+    if not arrive:
+        assert len(set(sizes)) > 1
+        assert stats["moves"] > 0
+
+
+@torch.inference_mode()
+def test_small_step_and_move_match_full_batch(models):
+    model, config, draft = models
+    seq = _rows()[1]
+    single, prefix, block, _, feat, seed = _prefill_row(model, config, draft, seq)
+    target, drafts = BatchTarget(model, config.target_layer_ids, 4, 64), BatchDraft(draft, 4)
+    target.load_row(3, single.cache, single.length)
+    drafts.load_row(3)
+    positions = torch.arange(len(prefix), len(prefix) + VERIFY_BLOCK_SIZE)
+    counts = torch.tensor([VERIFY_BLOCK_SIZE])
+    one = (seed.reshape(1), feat[None], torch.tensor([draft.length]), counts)
+    full = tuple(value.expand(4, *value.shape[1:]) for value in one)
+    drafted = drafts.propose(*full)[1][3]
+    checked = target.step(block.expand(4, -1), positions.expand(4, -1))[0][3]
+    target.load_row(3, single.cache, single.length)
+    drafts.load_row(3)
+    target.move_row(3, 0)
+    drafts.move_row(3, 0)
+    torch.testing.assert_close(drafts.propose(*one)[1][0], drafted, atol=1e-4, rtol=0)
+    torch.testing.assert_close(target.step(block[None], positions[None])[0][0], checked,
+                               atol=1e-4, rtol=0)
+
+
+@pytest.mark.parametrize("sizes", [(), (0, 2), (1,), (1, 4)])
+def test_bad_sizes(models, sizes):
+    model, config, _ = models
+    target = BatchTarget(model, config.target_layer_ids, 2, 64)
+    single = DFlashTarget(model, config.target_layer_ids, 64, block_size=VERIFY_BLOCK_SIZE)
+    with pytest.raises(ValueError, match="sizes"):
+        generate_batch(target, single, [[1, 2, 3]], 4, (), sizes=sizes)
+
+
+def test_compile_limit_fits_every_size(models, monkeypatch):
+    # Wrappers of one method share PyTorch's limit of 8 graphs. Five sizes need 10.
+    model, config, _ = models
+    monkeypatch.setattr(torch._dynamo.config, "cache_size_limit", 8)
+    monkeypatch.setattr(batch, "_compile", lambda fn: fn)
+    BatchTarget(model, config.target_layer_ids, 16, 32, compile=True, sizes=(1, 2, 4, 8, 16))
+    assert torch._dynamo.config.cache_size_limit >= 10
