@@ -19,7 +19,7 @@ All rows use Qwen3-8B with greedy decoding and a trained [DSpark](docs/one-reque
 
 ## What I learned
 
-- **Speculation helps most when the GPU is not busy.** With many requests at once, checking the extra guesses costs almost as much time as it saves. vLLM shows the same pattern, where DSpark is slower than plain decoding with 128 requests. [Many requests](docs/many-requests.md)
+- **Guess less when the GPU is busy.** With many requests at once, checking wrong guesses costs almost as much time as the right ones save. In vLLM with 128 requests, 7 guesses per round make DSpark slower than plain decoding (0.85x), and 3 guesses make it faster (1.14x). [Fewer guesses](docs/many-requests.md#fewer-guesses-in-vllm)
 - **Measure against a fair baseline.** DSpark's lead with 64 requests was 1.8x until I fixed slow code that hurt plain decoding more. Now it is 1.38x. [Faster attention](docs/many-requests.md#faster-attention-with-many-requests)
 - **For code edits, copying from the prompt needs no draft model.** Qwen2.5-Coder-32B runs 5.4x faster that way and solves the same 35 of 47 edits. With many edits at once, copy 8 tokens and not 32. [Copying](docs/copying.md)
 - **More tokens per second did not mean faster answers.** The 4-bit model took about as long per coding answer as the full one, because it writes more. [4-bit](docs/4-bit.md#whole-answer-time)
@@ -32,10 +32,10 @@ On the same H100, with the same models and the same draft or copying rule, vLLM 
 | Requests at once | This repo, best | vLLM, best |
 |---|---|---|
 | 1 (code edits, 32B model, copying) | 194 tok/s | 210 tok/s |
-| 64 (Qwen3-8B) | 7,157 tok/s | 11,209 tok/s |
-| 128 (Qwen3-8B) | 7,913 tok/s | 14,355 tok/s |
+| 64 (Qwen3-8B) | 7,157 tok/s | 12,916 tok/s |
+| 128 (Qwen3-8B) | 7,913 tok/s | 15,874 tok/s |
 
-These come from separate runs, so the 64 and 128 rows differ a little from the first table. This repo is for reading and learning how the parts work. Details are in [vLLM with many requests](docs/many-requests.md#vllm-with-many-requests) and [the race with one request](docs/copying.md#race-against-vllm).
+vLLM's best uses 3 guesses per round with 64 and 128 requests. This repo's decoder used 7, and I have not tried fewer there. The numbers come from separate runs, so the 64 and 128 rows differ a little from the first table. This repo is for reading and learning how the parts work. Details are in [vLLM with many requests](docs/many-requests.md#vllm-with-many-requests) and [the race with one request](docs/copying.md#race-against-vllm).
 
 ## Read more
 

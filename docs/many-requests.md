@@ -6,7 +6,7 @@
 
 **On one H100 it reaches 7,763 tok/s in total with 128 requests at once**, but that is only 1.07x plain decoding with the same batching. With 64 at once DSpark reaches 6,981 tok/s, 1.38x plain. An earlier version of this page gave 3,337 tok/s and a lead of 1.8x. Much of that lead came from slow code that cost plain decoding more. See [more requests on the H100](#more-requests-on-the-h100). The A100 shows the same with 64 requests, where the lead is 1.08x.
 
-**vLLM is much faster with many requests at once.** On the same H100 with the same model and draft weights, vLLM 0.36.0 reaches 11,209 tok/s with 64 requests at once against 7,157 here, and 14,355 against 7,913 with 128. Use vLLM for real work. DSpark gives both engines the same 1.36x with 64 requests, and with 128 it makes vLLM slower. See [vLLM with many requests](#vllm-with-many-requests).
+**vLLM is much faster with many requests at once.** On the same H100 with the same model and draft weights, vLLM 0.36.0 reaches 11,209 tok/s with 64 requests at once against 7,157 here, and 14,355 against 7,913 with 128. Use vLLM for real work. DSpark gives both engines the same 1.36x with 64 requests, and with 128 it makes vLLM slower. That is with 7 guesses per round. With 3, vLLM reaches 12,916 and 15,874 tok/s and DSpark wins at both sizes. See [vLLM with many requests](#vllm-with-many-requests) and [fewer guesses](#fewer-guesses-in-vllm).
 
 **When requests arrive at random times, full answers come 3.1x sooner than with plain decoding** (3.1 s against 9.5 s at 0.4 requests per second on an L4). Both use smaller batches when few requests are active, and the faster attention. See [arrivals with the faster attention](#arrivals-with-the-faster-attention).
 
@@ -146,12 +146,30 @@ Qwen3-8B in bf16 on one H100, a full queue of the same 48 prompts repeated, up t
 | vLLM, DSpark | **11,209 tok/s** | 12,151 tok/s |
 
 - With each engine at its best, vLLM is 1.6x faster with 64 slots and 1.8x with 128.
-- Both use the same DSpark weights and 7 guesses per round. With 64 slots DSpark gives both engines 1.36x. With 128 it gives 1.08x here and 0.85x in vLLM, so there plain decoding is the better choice in vLLM.
+- Both use the same DSpark weights and 7 guesses per round. With 64 slots DSpark gives both engines 1.36x. With 128 it gives 1.08x here and 0.85x in vLLM, so with 7 guesses plain decoding is the better choice in vLLM there. With [fewer guesses](#fewer-guesses-in-vllm) DSpark wins again.
 - vLLM's plain decoding is 1.6x to 2.0x faster than mine. I have not profiled where that comes from.
 - vLLM ran with its default settings, apart from the number of slots and prefix caching. I turned prefix caching off, because the queue repeats prompts.
 - Each setup ran twice after a warm-up, with speeds within 1%. The token counts of all setups are within 0.2%.
 - Many answers differ between any two setups, also between plain and DSpark in this repo. I did not check near ties or score quality for vLLM.
 - `bench/modal_race_batch.py` runs this and `bench/report_race_batch.py` makes the table.
+
+## Fewer guesses in vLLM
+
+The race above used 7 guesses per round and vLLM's default settings. vLLM can also check fewer guesses when it is busy, with DSpark's own confidence score (`enable_adaptive_verification`, off by default). Same model, prompts and queue as the race, all setups in one container on an H100, measured 2026-12-29.
+
+| Setup in vLLM 0.36.0 | 64 slots, 768 requests | 128 slots, 1,536 requests |
+|---|---|---|
+| Plain | 8,011 tok/s | 13,885 tok/s |
+| DSpark, 7 guesses | 10,923 tok/s (1.36x) | 11,838 tok/s (0.85x) |
+| DSpark, 7 guesses, adaptive checking | 12,569 tok/s (1.57x) | 14,417 tok/s (1.04x) |
+| DSpark, 3 guesses | **12,916 tok/s (1.61x)** | **15,874 tok/s (1.14x)** |
+
+- **With 128 requests DSpark can still beat plain decoding.** It needs fewer guesses. An earlier version of this page only had the row with 7 guesses, which made DSpark look worse than it is.
+- Simply making 3 guesses beat adaptive checking, by 3% with 64 slots and 10% with 128. I have not looked into why.
+- I only tried 3 and 7 guesses, on these 48 repeated prompts, so 3 may not be the best number for other text.
+- Each setup ran twice after a warm-up, with speeds within 1%. The token counts are the same within 0.01%. I did not check near ties or score quality.
+- This repo's own batched decoder always checks 7 guesses. I have not tested fewer there.
+- `bench/modal_race_batch.py::adaptive` runs this and `bench/report_race_batch.py --edits --out race_adaptive_summary.json` makes the table.
 
 ## Copying with many requests
 

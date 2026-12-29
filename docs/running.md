@@ -38,6 +38,8 @@ Run these from the repo root.
     uv run modal run bench/modal_probe_attention.py::queue   # about 5 min on 3 H100s
     uv run modal run bench/modal_race_batch.py               # about 14 min on an H100
     uv run python bench/report_race_batch.py results/<race-batch run folder>
+    uv run modal run bench/modal_race_batch.py::adaptive     # about 14 min on an H100
+    uv run python bench/report_race_batch.py results/<race-adaptive run folder> --edits --out race_adaptive_summary.json
     uv run modal run bench/modal_race_batch.py::edits        # about 12 min on 3 H100s
     uv run python bench/report_race_batch.py results/<race-edits run folder> --edits
     uv run python bench/report_batch.py results/<batch run folder>-grouped --price 4.29 --out batch_gpu_H100_grouped_summary.json
