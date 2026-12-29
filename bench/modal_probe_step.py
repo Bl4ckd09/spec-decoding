@@ -25,7 +25,7 @@ image = (
         "uv pip install --python /opt/new/bin/python torch==2.14.0 accelerate==1.8.1 " + " ".join(HF_PINS),
     )
     .add_local_python_source(
-        "specdec", "modal_app", "modal_fast", "modal_dflash", "dflash", "dspark", "modal_dspark",
+        "grouped", "specdec", "modal_app", "modal_fast", "modal_dflash", "dflash", "dspark", "modal_dspark",
         "modal_repeat", "modal_copy_probe", "modal_edit_models", "lookup", "modal_copy_large",
     )
     .add_local_file(ROOT / "bench" / "probe_step.py", WORKER)

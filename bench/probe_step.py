@@ -6,24 +6,7 @@ from pathlib import Path
 from statistics import median
 from time import perf_counter
 
-
-def _spread(mask, scores):
-    # HF masks are boolean (True = visible) or additive floats, shaped (batch, 1, n, window).
-    mask = mask[:, :, None]
-    if mask.dtype.is_floating_point:
-        return scores + mask
-    return scores.masked_fill(~mask, float("-inf"))
-
-
-def grouped_attention(query, key, value, mask, scaling):
-    """Grouped-query attention without copying keys and values for each query head."""
-    batch, heads, n, dim = query.shape
-    groups, window = key.shape[1], key.shape[2]
-    rows = heads // groups * n
-    scores = query.reshape(batch, groups, rows, dim) @ key.transpose(-1, -2) * scaling
-    scores = _spread(mask, scores.view(batch, groups, heads // groups, n, window))
-    weights = scores.float().softmax(-1).to(value.dtype).view(batch, groups, rows, window)
-    return (weights @ value).view(batch, heads, n, dim)
+from grouped import grouped_attention
 
 
 def make_attention(kind, window, stock):
