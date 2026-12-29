@@ -12,7 +12,7 @@ def main(job_path, out_path):
 
     job = json.loads(Path(job_path).read_text())
     options = dict(speculative_config=job["speculative_config"]) if job["speculative_config"] else {}
-    # The queue repeats 48 prompts, so prefix caching has to stay off.
+    # The queue repeats prompts, so prefix caching has to stay off.
     llm = LLM(model=job["model_path"], dtype="bfloat16", max_model_len=job["max_len"],
               max_num_seqs=job["slots"], enable_prefix_caching=False,
               gpu_memory_utilization=0.85, **options)

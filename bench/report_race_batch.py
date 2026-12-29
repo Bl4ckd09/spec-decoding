@@ -41,10 +41,45 @@ def summarize(folder):
     return rows
 
 
+def summarize_edits(folder):
+    """vLLM setups on code edits, each against plain decoding at the same number of slots."""
+    rows = []
+    for path in sorted(Path(folder).glob("vllm-plain-*.json"),
+                       key=lambda item: int(item.stem.split("-")[-1])):
+        plain = json.loads(path.read_text())
+        slots, racers = plain["slots"], {}
+        for other in sorted(Path(folder).glob(f"vllm-*-{slots}.json")):
+            data = json.loads(other.read_text())
+            if (data["gpu_name"], data["requests"]) != (plain["gpu_name"], plain["requests"]):
+                raise ValueError(f"{other.name} ran on another GPU or queue")
+            racer = _speed(data["runs"])
+            racer["differ_from_plain"] = sum(a != b for a, b in zip(
+                data["runs"][0]["outputs"], plain["runs"][0]["outputs"]))
+            racers[other.stem.split("-")[1]] = racer
+        for racer in racers.values():
+            racer["speedup"] = racer["tok_s"] / racers["plain"]["tok_s"]
+        rows.append(dict(slots=slots, requests=plain["requests"], gpu_name=plain["gpu_name"],
+                         racers=racers))
+    if not rows:
+        raise ValueError(f"No results in {folder}")
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("folder", type=Path)
+    parser.add_argument("--edits", action="store_true")
     args = parser.parse_args()
+    if args.edits:
+        rows = summarize_edits(args.folder)
+        (RESULTS / "race_edits_summary.json").write_text(json.dumps(rows, indent=2) + "\n")
+        for row in rows:
+            print(f"{row['slots']} slots, {row['requests']} requests, {row['gpu_name']}")
+            for name, racer in row["racers"].items():
+                runs = " ".join(f"{speed:.0f}" for speed in racer["tok_s_runs"])
+                print(f"  {name:8} {racer['tok_s']:7.0f} tok/s ({runs})  {racer['speedup']:.2f}x  "
+                      f"tokens {racer['tokens']}  differ {racer['differ_from_plain']}")
+        return
     rows = summarize(args.folder)
     (RESULTS / "race_batch_summary.json").write_text(json.dumps(rows, indent=2) + "\n")
     for row in rows:
