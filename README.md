@@ -18,7 +18,7 @@ Faster tokens did not mean faster answers. On 300 coding problems with normal pr
 
 **vLLM is faster than this decoder.** With the same copying rule on the same H100, vLLM 0.36.0 was 1.3x faster on those 47 edits (209 against 160 tok/s, prompt reading included). Copying gives both engines about the same gain. For real use I would pick vLLM. See [the race](#race-against-vllm).
 
-**When requests arrive at random times, full answers come about 2.8x sooner than with plain decoding** (6.1 s against 17.0 s at 0.4 requests per second). See [requests that arrive over time](#requests-that-arrive-over-time).
+**When requests arrive at random times, full answers come 3.3x sooner than with plain decoding** (3.3 s against 10.8 s at 0.4 requests per second). Both use smaller batches when few requests are active. With a fixed batch of 16 it was 2.8x. See [smaller batches when it is quiet](#smaller-batches-when-it-is-quiet).
 
 This page used to lead with 3.1x, from one run on 16 prompts. Those 16 gave the same speed again, but 32 new prompts were slower (42.2 tok/s). Tables below use the first 16 unless they say 48. On the first 16, llama.cpp with the same draft weights is slightly faster than this decoder, at 48.5 against 46.5 tok/s.
 
@@ -125,8 +125,24 @@ The tests above start with a full queue. Here 96 requests arrive at random times
 - At 1.6 per second plain decoding cannot keep up, so its waiting time grows with the length of the test. The 36.1 s holds for this test only.
 - The random timings came out a little slower than the target. At 1.6 the real rate was 1.3 per second in one and 1.6 in the other.
 - Reading one prompt pauses the other requests for about 0.08 s.
-- Every round runs all 16 slots, also when most are empty. It takes about 170 ms, against 86 ms with one slot, so light traffic could be served faster with smaller batches. I have not built that.
+- Every round here runs all 16 slots, also when most are empty. The next section changes that.
 - `bench/modal_arrivals.py` runs this and `bench/report_arrivals.py` makes the table.
+
+### Smaller batches when it is quiet
+
+Here each round runs the smallest of 1, 2, 4, 8 or 16 slots that holds the active requests. A request in a higher slot moves down when needed. The requests, timings and rates are the ones above, and fixed and small batches ran in the same container on an L4, measured 2026-12-28. Times are median full answers over 192 requests per rate.
+
+| Target arrival rate | DSpark, 16 slots | DSpark, small batches | Gain | Plain, 16 slots | Plain, small batches |
+|---|---|---|---|---|---|
+| 0.4 per second | 5.9 s | **3.3 s** | 1.79x (1.75 to 1.87) | 16.3 s | 10.8 s |
+| 0.8 per second | 6.2 s | **3.8 s** | 1.62x (1.55 to 1.68) | 16.9 s | 16.7 s |
+| 1.6 per second | 6.6 s | **5.6 s** | 1.17x (1.13 to 1.25) | 33.4 s | 32.9 s |
+
+- With small batches on both sides, DSpark finishes 3.3x sooner than plain decoding at 0.4 per second and 4.4x sooner at 0.8. At 1.6 plain decoding cannot keep up, so I give no ratio there.
+- Plain decoding gains only at the lowest rate. It is slower, so more requests overlap and most slots stay busy.
+- **An answer can now depend on how busy the server is.** Of the 192 DSpark answers per rate, 70 to 100 differ from the fixed batch. At each first difference the top two logits were at most 0.25 apart, so these are near ties. I did not score the answers for quality.
+- Fixed batches stay the default. Pass `sizes=(1, 2, 4, 8, 16)` to `generate_batch` to use small ones, with the same sizes on `BatchTarget` and `BatchDraft` when they are compiled.
+- `bench/modal_arrivals.py::main --small-batches` runs this, and `bench/modal_arrivals.py::gaps` measures the near ties.
 
 ## Copying from the prompt
 
@@ -492,8 +508,11 @@ Run these from the repo root.
     uv run python bench/report_race.py results/<race run folder>
     uv run modal run bench/modal_score_edits.py --folders results/<lookup run folder> --answers results/<copy-large run folder>
     uv run python bench/report_score_edits.py results/<edits-score run folder>
-    uv run modal run bench/modal_arrivals.py      # about 25 min on 3 GPUs
+    uv run modal run bench/modal_arrivals.py::main      # about 25 min on 3 GPUs
     uv run python bench/report_arrivals.py results/<arrivals run folder>
+    uv run modal run bench/modal_arrivals.py::main --small-batches    # about 40 min on 3 GPUs
+    uv run python bench/report_arrivals.py results/<arrivals-small run folder> --out arrivals_small_summary.json
+    uv run modal run bench/modal_arrivals.py::gaps --folder results/<arrivals-small run folder>
 
 ## Licence
 
