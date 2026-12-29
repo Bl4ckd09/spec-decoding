@@ -8,7 +8,7 @@ Speculative decoder (`specdec.py`, Algorithm 1 of arXiv 2211.17192), compared wi
 
 Faster tokens did not mean faster answers. On 300 coding problems with normal prompts, the 4-bit target took about as long per answer as bf16, because it writes more. Asking for only the code cut the bf16 time by about half with no drop in problems passed. See [whole-answer time](#whole-answer-time).
 
-**On one L4 the bf16 decoder reaches 411 tok/s in total with 16 requests at once and 527 with 32**, 2.0x and 1.5x plain decoding with the same batching. The 4-bit target is faster for one request, but with 16 it falls behind bf16 and speculation stops helping. See [several requests at once](#several-requests-at-once).
+**On one L4 the bf16 decoder reaches 411 tok/s in total with 16 requests at once and 527 with 32**, 2.0x and 1.5x plain decoding with the same batching. The 4-bit target is faster for one request, but with 8 or more it falls behind bf16 and speculation stops helping. See [several requests at once](#several-requests-at-once).
 
 **On one H100 it reaches 7,763 tok/s in total with 128 requests at once**, but that is only 1.07x plain decoding with the same batching. With 64 at once DSpark reaches 6,981 tok/s, 1.38x plain. An earlier version of this page gave 3,337 tok/s and a lead of 1.8x. Much of that lead came from slow code that cost plain decoding more. See [more requests on the H100](#more-requests-on-the-h100). The A100 shows the same with 64 requests, where the lead is 1.08x.
 
