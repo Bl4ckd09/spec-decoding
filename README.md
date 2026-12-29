@@ -112,7 +112,7 @@ On the H100, reading prompts one at a time took 33% of the time with 16 requests
 
 ### Faster attention with many requests
 
-The stock attention code copies the cached keys and values 4 times for this model, in every step and for every request. `grouped.py` reads one copy (see [closing most of the gap](#closing-most-of-the-gap)). With many requests this matters more, because the weights are still read only once per step. Same H100 test with 192 requests and prompts read in groups. Old and new attention ran in the same container, measured 2026-12-29.
+The stock attention code copies the cached keys and values 4 times for this model, in every step and for every request. `grouped.py` reads one copy (first built for [the 32B](#closing-most-of-the-gap)). With many requests this matters more, because the weights are still read only once per step. Same H100 test with 192 requests and prompts read in groups. Old and new attention ran in the same container, measured 2026-12-29.
 
 | Requests at once | Decoding | Old attention | New attention | Gain | GPU cost per 1M tokens, new |
 |---|---|---|---|---|---|
