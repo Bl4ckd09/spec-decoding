@@ -1,0 +1,61 @@
+[
+  {
+    "batch": 16,
+    "n_differ": 105,
+    "max_logit_gap": 0.25,
+    "spec_runs_equal": true,
+    "peak_memory_bytes": 19301746688,
+    "requests": 192,
+    "plain": {
+      "total_tok_s": [
+        209.50942777788077,
+        [
+          209.9314000353983,
+          209.08745552036328
+        ]
+      ],
+      "decode_tok_s": [
+        221.41069878597295,
+        [
+          221.67257695650395,
+          221.148820615442
+        ]
+      ],
+      "tokens_per_round_per_row": 1.0079325731284086,
+      "mean_active_rows": 15.881889763779528,
+      "mean_finish_seconds": 62.64404851615626,
+      "decode_ms_per_round": 72.2995613930448,
+      "prefill": 6.2593880429997455,
+      "prefill_share": 0.05375294453947285,
+      "overhead_ms_per_round": 0.3017838930429946,
+      "dollars_per_million_tokens": 0.9811279508313245
+    },
+    "spec": {
+      "total_tok_s": [
+        410.6043430681568,
+        [
+          410.62568090885077,
+          410.5830052274628
+        ]
+      ],
+      "decode_tok_s": [
+        516.5160582579509,
+        [
+          516.4629264892728,
+          516.569190026629
+        ]
+      ],
+      "tokens_per_round_per_row": 3.6918886198547214,
+      "mean_active_rows": 14.816143497757848,
+      "mean_finish_seconds": 29.954687422463515,
+      "decode_ms_per_round": 105.90097108071774,
+      "prefill": 12.18302813299988,
+      "prefill_share": 0.20505017599515485,
+      "overhead_ms_per_round": 0.26625808071713664,
+      "dollars_per_million_tokens": 0.5006171001981709
+    },
+    "ratio_total": 1.959837069974122,
+    "ratio_decode": 2.332841461998375,
+    "prefill": "batch"
+  }
+]
