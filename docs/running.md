@@ -40,6 +40,7 @@ Run these from the repo root.
     uv run python bench/report_guesses.py results/<guesses run folder>
     uv run modal run bench/modal_profile_gap.py              # about 5 min on an H100
     uv run python bench/report_profile_gap.py results/<profile-gap run folder>
+    uv run modal run bench/modal_change_gaps.py --old <folders> --new <folders>   # about 2 min on an L4
     uv run modal run bench/modal_race_batch.py               # about 14 min on an H100
     uv run python bench/report_race_batch.py results/<race-batch run folder>
     uv run modal run bench/modal_race_batch.py::adaptive     # about 14 min on an H100

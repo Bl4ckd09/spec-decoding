@@ -30,7 +30,7 @@ Measured 2026-12-30 with everything that came later on this page: [faster attent
 - **The more requests at once, the less DSpark helps.** With 64 on the A100 it is slower than plain decoding, which costs $0.19 per 1M tokens there. All rows use 7 guesses per round. On the H100 [fewer guesses](#fewer-guesses-in-this-decoder) work better with many requests, and I have not tried that on these GPUs.
 - Compared with the first versions below, DSpark is 1.6x faster on the L4 with 16 requests and 2.8x on the A100 with 64. Plain decoding gained more at most sizes, so DSpark's lead is mostly smaller. The A100 row with 64 also has a longer queue than before (768 requests, was 192).
 - The cache writes were the last change. Against the run of 2026-12-29 without them, plain decoding on the A100 with 64 requests gained most (26%). DSpark on the L4 with 32 requests came out 1% slower. I do not know why, and the runs used different containers.
-- Up to 61% of the answers in a setting changed against that run. I did not check those changes for near ties, and I did not score quality.
+- Up to 61% of the answers in a setting changed against that run. All of them first differ [at a near tie](#writing-to-the-cache-in-place). I did not score quality.
 - With 32 requests the L4 used to run out of memory. It now peaks at 19.9 GB.
 - The cost uses Modal's list price of 2026-12-27 for the GPU alone and assumes a full queue.
 - Each setting ran twice in one container, with the same DSpark tokens and speeds within 1%. DSpark and plain decoding differ on 52% to 66% of the answers. At each first difference the top two logits were at most 0.5 apart.
@@ -219,9 +219,10 @@ Same test as in the section above, before and after the fix:
 - vLLM's best is still 1.6x faster at both sizes.
 - With 128 slots and 3 guesses, reading prompts now takes about 35% of the time.
 - Before and after ran in different containers on the same type of GPU. Each setting ran twice, with speeds within 2%.
-- The fix changed none of the answers in four of the six settings, 14 of 1,536 in one and 78 of 768 in another. I did not check those for near ties. DSpark and plain decoding differ on about 60% of the answers, and at each first difference the top two logits were at most 0.5 apart. I did not score quality.
+- The fix changed none of the answers in four of the six settings, 14 of 1,536 in one and 78 of 768 in another. DSpark and plain decoding differ on about 60% of the answers, and at each first difference the top two logits were at most 0.5 apart. I did not score quality.
+- **The changed answers fit rounding.** Between the runs before and after the fix on all three GPUs, 1,561 answers changed. Prompts repeat, so these are 356 different cases. In all of them both tokens at the first difference were at most 0.5 below the model's top logit, and in 348 at most 0.25. The top two logits are that close (0.25) at only 6.4% of all positions. I measured this with the model on one L4, one request at a time.
 - Only this section and the [current speeds on the L4 and A100](#current-speeds-on-the-l4-and-a100) use the fix. The other tables with this repo's decoder, arrivals included, use the older code, so DSpark's lead may be smaller there too.
-- `bench/modal_profile_gap.py` runs the profile, `bench/report_profile_gap.py` makes its table, and `bench/modal_probe_attention.py::fewer --ks 3,7` runs the speed test.
+- `bench/modal_profile_gap.py` runs the profile, `bench/report_profile_gap.py` makes its table, and `bench/modal_probe_attention.py::fewer --ks 3,7` runs the speed test. `bench/modal_change_gaps.py` checks the changed answers.
 
 ## Copying with many requests
 
