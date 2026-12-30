@@ -5,7 +5,7 @@ import torch
 import torch.nn.functional as F
 from transformers.models.qwen3.modeling_qwen3 import repeat_kv
 
-from dflash import _PrefixCache, _compile, _rotate
+from dflash import _PrefixCache, _cache_keyword, _compile, _rotate
 from dspark import BLOCK_SIZE, VERIFY_BLOCK_SIZE
 from grouped import grouped_attention
 
@@ -87,7 +87,7 @@ class BatchTarget:
             self.device, model.dtype,
         )
         self._slots = torch.arange(max_len, device=self.device)
-        self._legacy_layers = not hasattr(model.model.layers[0], "attention_type")
+        self._cache_keyword = _cache_keyword(model.model.layers[0])
         if compile:
             # The wrappers share one PyTorch limit, and each size has a plain graph and one per check width.
             config = torch._dynamo.config
@@ -123,13 +123,13 @@ class BatchTarget:
         if self.model.config._attn_implementation == "eager":
             mask = torch.zeros_like(mask, dtype=hidden.dtype).masked_fill_(
                 ~mask, torch.finfo(hidden.dtype).min)
-        cache_arg = {"past_key_value" if self._legacy_layers else "past_key_values": cache}
+        cache_arg = {self._cache_keyword: cache}
         features = {}
         for i, layer in enumerate(decoder.layers):
             hidden = layer(hidden, attention_mask=mask, position_ids=positions,
                            cache_position=positions, position_embeddings=rope,
                            use_cache=True, **cache_arg)
-            if self._legacy_layers:
+            if isinstance(hidden, tuple):
                 hidden = hidden[0]
             if i in self.target_layer_ids:
                 features[i] = hidden

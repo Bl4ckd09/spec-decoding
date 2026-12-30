@@ -1,3 +1,5 @@
+from inspect import signature
+
 import torch
 import torch.nn.functional as F
 from torch import nn
@@ -184,6 +186,15 @@ class DFlashDraft(nn.Module):
         return output
 
 
+def _cache_keyword(layer):
+    # Some decoder versions accept unknown kwargs and silently skip cache updates.
+    params = signature(layer.forward).parameters
+    for name in ("past_key_values", "past_key_value"):
+        if name in params:
+            return name
+    raise TypeError("Decoder layer has no explicit KV cache argument")
+
+
 class _PrefixCache:
     """Keep writes in the static cache but expose only the occupied prefix."""
 
@@ -201,8 +212,7 @@ class DFlashTarget(StaticHFModel):
         super().__init__(model, max_len, (1,) if compile else ())
         self.target_layer_ids = tuple(target_layer_ids)
         self.block_size = block_size
-        # Transformers 4.51 returns a tuple per layer. 4.57 returns a tensor.
-        self._legacy_layers = not hasattr(model.model.layers[0], "attention_type")
+        self._cache_keyword = _cache_keyword(model.model.layers[0])
         self._verify_compiled = _compile(self._with_features) if compile else None
 
     def _with_features(self, ids, positions, prefill=False, *, width=None):
@@ -216,13 +226,13 @@ class DFlashTarget(StaticHFModel):
             mask = torch.zeros_like(mask, dtype=hidden.dtype).masked_fill_(
                 ~mask, torch.finfo(hidden.dtype).min)
         cache = self.cache if width is None else _PrefixCache(self.cache, width)
-        cache_arg = {"past_key_value" if self._legacy_layers else "past_key_values": cache}
+        cache_arg = {self._cache_keyword: cache}
         features = {}
         for i, layer in enumerate(decoder.layers):
             hidden = layer(hidden, attention_mask=mask, position_ids=position_ids,
                            cache_position=positions, position_embeddings=rope,
                            use_cache=True, **cache_arg)
-            if self._legacy_layers:
+            if isinstance(hidden, tuple):
                 hidden = hidden[0]
             if i in self.target_layer_ids:
                 features[i] = hidden
