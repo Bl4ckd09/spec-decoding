@@ -2,9 +2,9 @@
 
 [Back to the README](../README.md)
 
-**On one L4 the bf16 decoder reaches 411 tok/s in total with 16 requests at once and 527 with 32**, 2.0x and 1.5x plain decoding with the same batching. The 4-bit target is faster for one request, but with 8 or more it falls behind bf16 and speculation stops helping. See [several requests at once](#several-requests-at-once).
+**On one L4 the bf16 decoder reaches 417 tok/s in total with 16 requests at once and 521 with 32**, 1.9x and 1.4x plain decoding with the same batching. The 4-bit target is faster for one request, but with 8 or more it falls behind bf16 and speculation stops helping. See [several requests at once](#several-requests-at-once).
 
-**On one H100 it reaches 10,199 tok/s in total with 128 requests at once and 3 guesses per round**, only 1.03x plain decoding with the same batching. With 64 at once it reaches 8,216 tok/s, 1.27x plain. With 7 guesses and 128 requests it is slower than plain decoding (0.86x). An earlier version of this page gave a lead of 1.8x with 64. Much of that lead came from slow code that cost plain decoding more. See [writing to the cache in place](#writing-to-the-cache-in-place) and [fewer guesses in this decoder](#fewer-guesses-in-this-decoder). The L4 and A100 numbers on this page are from before the last fix. The A100 with 64 requests has a lead of 1.08x with 7 guesses.
+**On one H100 it reaches 10,199 tok/s in total with 128 requests at once and 3 guesses per round**, only 1.03x plain decoding with the same batching. With 64 at once it reaches 8,216 tok/s, 1.27x plain. With 7 guesses and 128 requests it is slower than plain decoding (0.86x). An earlier version of this page gave a lead of 1.8x with 64. Much of that lead came from slow code that cost plain decoding more. See [writing to the cache in place](#writing-to-the-cache-in-place) and [fewer guesses in this decoder](#fewer-guesses-in-this-decoder). On the A100 with 64 requests and 7 guesses DSpark is also slower than plain decoding (0.93x).
 
 **vLLM is much faster with many requests at once.** On the same H100 with the same model and draft weights, vLLM 0.36.0 reaches 12,916 tok/s with 64 requests at once against 8,216 here, and 15,874 against 10,199 with 128, all with DSpark and 3 guesses per round. Use vLLM for real work. With 7 guesses and 128 requests DSpark makes vLLM slower than plain decoding. See [vLLM with many requests](#vllm-with-many-requests) and [fewer guesses](#fewer-guesses-in-vllm).
 
@@ -14,24 +14,26 @@
 
 ## Current speeds on the L4 and A100
 
-Measured 2026-12-29 with everything that came later on this page: [faster attention](#faster-attention-with-many-requests), prompts read in groups, a cache of 184 tokens per request and one transfer per round.
+Measured 2026-12-30 with everything that came later on this page: [faster attention](#faster-attention-with-many-requests), prompts read in groups, a cache of 184 tokens per request, one transfer per round and [cache writes in place](#writing-to-the-cache-in-place).
 
 | GPU | Requests at once | Queue | Plain, total | DSpark, total | Speedup | DSpark, GPU cost per 1M tokens |
 |---|---|---|---|---|---|---|
-| L4 | 1 | 48 | 16.0 tok/s | 43.2 tok/s | 2.71x | $4.76 |
-| L4 | 4 | 48 | 59.1 tok/s | 142.6 tok/s | 2.42x | $1.44 |
-| L4 | 8 | 48 | 112.9 tok/s | 239.6 tok/s | 2.12x | $0.86 |
-| L4 | 16 | 192 | 209.5 tok/s | 410.6 tok/s | 1.96x | $0.50 |
-| L4 | 32 | 384 | 354 tok/s | **527 tok/s** | 1.49x | **$0.39** |
-| A100 | 1 | 48 | 67 tok/s | 192 tok/s | 2.86x | $3.17 |
-| A100 | 16 | 192 | 939 tok/s | 1,763 tok/s | 1.88x | $0.35 |
-| A100 | 64 | 768 | 2,574 tok/s | **2,774 tok/s** | 1.08x | **$0.22** |
+| L4 | 1 | 48 | 15.9 tok/s | 43.3 tok/s | 2.73x | $4.75 |
+| L4 | 4 | 48 | 60.6 tok/s | 144.7 tok/s | 2.39x | $1.42 |
+| L4 | 8 | 48 | 117.9 tok/s | 247.1 tok/s | 2.10x | $0.83 |
+| L4 | 16 | 192 | 219.7 tok/s | 417.3 tok/s | 1.90x | $0.49 |
+| L4 | 32 | 384 | 378 tok/s | **521 tok/s** | 1.38x | **$0.39** |
+| A100 | 1 | 48 | 71 tok/s | 201 tok/s | 2.84x | $3.02 |
+| A100 | 16 | 192 | 1,035 tok/s | 1,856 tok/s | 1.79x | $0.33 |
+| A100 | 64 | 768 | **3,237 tok/s** | 3,007 tok/s | 0.93x | $0.20 |
 
-- **The more requests at once, the less DSpark helps.** With 64 on the A100 it gains only 8%. All rows use 7 guesses per round. On the H100 [fewer guesses](#fewer-guesses-in-this-decoder) work better with many requests, and I have not tried that on these GPUs.
-- Compared with the first versions below, DSpark is 1.5x faster on the L4 with 16 requests and 2.6x on the A100 with 64. Plain decoding gained more at most sizes, so DSpark's lead is mostly smaller. The A100 row with 64 also has a longer queue than before (768 requests, was 192).
+- **The more requests at once, the less DSpark helps.** With 64 on the A100 it is slower than plain decoding, which costs $0.19 per 1M tokens there. All rows use 7 guesses per round. On the H100 [fewer guesses](#fewer-guesses-in-this-decoder) work better with many requests, and I have not tried that on these GPUs.
+- Compared with the first versions below, DSpark is 1.6x faster on the L4 with 16 requests and 2.8x on the A100 with 64. Plain decoding gained more at most sizes, so DSpark's lead is mostly smaller. The A100 row with 64 also has a longer queue than before (768 requests, was 192).
+- The cache writes were the last change. Against the run of 2026-12-29 without them, plain decoding on the A100 with 64 requests gained most (26%). DSpark on the L4 with 32 requests came out 1% slower. I do not know why, and the runs used different containers.
+- Up to 61% of the answers in a setting changed against that run. I did not check those changes for near ties, and I did not score quality.
 - With 32 requests the L4 used to run out of memory. It now peaks at 19.9 GB.
 - The cost uses Modal's list price of 2026-12-27 for the GPU alone and assumes a full queue.
-- Each setting ran twice in one container, with the same DSpark tokens and speeds within 2%. DSpark and plain decoding differ on 54% to 67% of the answers. At each first difference the top two logits were at most 0.5 apart.
+- Each setting ran twice in one container, with the same DSpark tokens and speeds within 1%. DSpark and plain decoding differ on 52% to 66% of the answers. At each first difference the top two logits were at most 0.5 apart.
 - `bench/modal_batch.py --prefill batch --grouped` runs this.
 
 ## First version on the L4
@@ -218,7 +220,7 @@ Same test as in the section above, before and after the fix:
 - With 128 slots and 3 guesses, reading prompts now takes about 35% of the time.
 - Before and after ran in different containers on the same type of GPU. Each setting ran twice, with speeds within 2%.
 - The fix changed none of the answers in four of the six settings, 14 of 1,536 in one and 78 of 768 in another. I did not check those for near ties. DSpark and plain decoding differ on about 60% of the answers, and at each first difference the top two logits were at most 0.5 apart. I did not score quality.
-- Only the tables in this section use the fix. The other tables on this page with several requests in this repo's decoder, L4, A100 and arrivals included, use the older code, so DSpark's lead may be smaller there too.
+- Only this section and the [current speeds on the L4 and A100](#current-speeds-on-the-l4-and-a100) use the fix. The other tables with this repo's decoder, arrivals included, use the older code, so DSpark's lead may be smaller there too.
 - `bench/modal_profile_gap.py` runs the profile, `bench/report_profile_gap.py` makes its table, and `bench/modal_probe_attention.py::fewer --ks 3,7` runs the speed test.
 
 ## Copying with many requests
