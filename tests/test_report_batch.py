@@ -17,6 +17,17 @@ def _run(kind, tokens, total, decode, rounds, row_rounds, finish, prefill=0.4, m
     return run
 
 
+def _expand_requests(record):
+    record["n_prompts"] = 96
+    # Scale duration with work to preserve the hand-computed rate and round time.
+    for run in record["runs"]:
+        run["outputs"] *= 96
+        stats = run["stats"]
+        stats["prompts"] *= 96
+        for key in ("total_seconds", "decode_seconds", "prefill_seconds", "rounds", "row_rounds"):
+            stats[key] *= 96
+
+
 def test_report_hand_checked():
     record = dict(
         batch=2, n_differ=1, max_logit_gap=0.25, spec_runs_equal=True, peak_memory_bytes=10,
@@ -28,6 +39,8 @@ def test_report_hand_checked():
             _run("plain", 10, 2.0, 1.0, 5, 10, 1.5),
         ],
     )
+    for run in record["runs"][1:3]:
+        run["outputs"][0][0] = 2
     got = summarize_record(record)
     assert got["plain"]["total_tok_s"] == (5.0, [5.0, 5.0])
     assert got["plain"]["decode_tok_s"] == (10.0, [10.0, 10.0])
@@ -58,6 +71,9 @@ def test_overhead_and_price_hand_checked():
             _run("plain", 10, 2.0, 1.0, 5, 10, 1.5),
         ],
     )
+    _expand_requests(record)
+    for run in record["runs"][1:3]:
+        run["outputs"][0] = [2] * 10
     got = summarize_record(record, price=3.6)
     # plain 200 - 10; spec 250 - (20 + 5)
     assert got["plain"]["overhead_ms_per_round"] == pytest.approx(190.0)
@@ -143,6 +159,7 @@ def test_summary_file_names_and_out(tmp_path, monkeypatch, capsys):
     a100_record = _full_record()
     a100_record["gpu"] = "A100"
     a100_record["requests"] = 96
+    _expand_requests(a100_record)
     a100_record["step_ms"] = dict(plain=10.0, check=20.0, draft=5.0)
     (a100 / "b1.json").write_text(json.dumps(a100_record))
     output = tmp_path / "out"
@@ -204,6 +221,8 @@ def test_report_groups_prefill_modes(tmp_path):
             _run("plain", 10, 4.0, 2.0, 5, 10, 1.5, prefill=1.0, mode="batch"),
         ],
     )
+    for run in record["runs"][1:3]:
+        run["outputs"][0][0] = 2
     (tmp_path / "b2.json").write_text(json.dumps(record))
     rows = summarize(tmp_path)
     assert [row["prefill"] for row in rows] == ["single", "batch"]
