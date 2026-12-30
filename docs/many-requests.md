@@ -4,9 +4,9 @@
 
 **On one L4 the bf16 decoder reaches 411 tok/s in total with 16 requests at once and 527 with 32**, 2.0x and 1.5x plain decoding with the same batching. The 4-bit target is faster for one request, but with 8 or more it falls behind bf16 and speculation stops helping. See [several requests at once](#several-requests-at-once).
 
-**On one H100 it reaches 8,928 tok/s in total with 128 requests at once and 3 guesses per round**, 1.25x plain decoding with the same batching. With 64 at once it reaches 7,334 tok/s, 1.42x plain. With 7 guesses the lead with 128 is only 1.07x to 1.09x. An earlier version of this page gave 3,337 tok/s and a lead of 1.8x. Much of that lead came from slow code that cost plain decoding more. See [fewer guesses in this decoder](#fewer-guesses-in-this-decoder) and [more requests on the H100](#more-requests-on-the-h100). The A100 with 64 requests has a lead of 1.08x with 7 guesses.
+**On one H100 it reaches 10,199 tok/s in total with 128 requests at once and 3 guesses per round**, only 1.03x plain decoding with the same batching. With 64 at once it reaches 8,216 tok/s, 1.27x plain. With 7 guesses and 128 requests it is slower than plain decoding (0.86x). An earlier version of this page gave a lead of 1.8x with 64. Much of that lead came from slow code that cost plain decoding more. See [writing to the cache in place](#writing-to-the-cache-in-place) and [fewer guesses in this decoder](#fewer-guesses-in-this-decoder). The L4 and A100 numbers on this page are from before the last fix. The A100 with 64 requests has a lead of 1.08x with 7 guesses.
 
-**vLLM is much faster with many requests at once.** On the same H100 with the same model and draft weights, vLLM 0.36.0 reaches 11,209 tok/s with 64 requests at once against 7,157 here, and 14,355 against 7,913 with 128. Use vLLM for real work. DSpark gives both engines the same 1.36x with 64 requests, and with 128 it makes vLLM slower. That is with 7 guesses per round. With 3, vLLM reaches 12,916 and 15,874 tok/s and DSpark wins at both sizes. See [vLLM with many requests](#vllm-with-many-requests) and [fewer guesses](#fewer-guesses-in-vllm).
+**vLLM is much faster with many requests at once.** On the same H100 with the same model and draft weights, vLLM 0.36.0 reaches 12,916 tok/s with 64 requests at once against 8,216 here, and 15,874 against 10,199 with 128, all with DSpark and 3 guesses per round. Use vLLM for real work. With 7 guesses and 128 requests DSpark makes vLLM slower than plain decoding. See [vLLM with many requests](#vllm-with-many-requests) and [fewer guesses](#fewer-guesses-in-vllm).
 
 **When requests arrive at random times, full answers come 3.1x sooner than with plain decoding** (3.1 s against 9.5 s at 0.4 requests per second on an L4). Both use smaller batches when few requests are active, and the faster attention. See [arrivals with the faster attention](#arrivals-with-the-faster-attention).
 
@@ -147,7 +147,7 @@ Qwen3-8B in bf16 on one H100, a full queue of the same 48 prompts repeated, up t
 
 - With each engine at its best, vLLM is 1.6x faster with 64 slots and 1.8x with 128.
 - Both use the same DSpark weights and 7 guesses per round. With 64 slots DSpark gives both engines 1.36x. With 128 it gives 1.08x here and 0.85x in vLLM, so with 7 guesses plain decoding is the better choice in vLLM there. With [fewer guesses](#fewer-guesses-in-vllm) DSpark wins again.
-- vLLM's plain decoding is 1.6x to 2.0x faster than mine. I have not profiled where that comes from.
+- vLLM's plain decoding is 1.6x to 2.0x faster than mine here. Most of that was [my code copying the cache](#writing-to-the-cache-in-place). After that fix vLLM is about 1.2x to 1.4x faster in plain decoding.
 - vLLM ran with its default settings, apart from the number of slots and prefix caching. I turned prefix caching off, because the queue repeats prompts.
 - Each setup ran twice after a warm-up, with speeds within 1%. The token counts of all setups are within 0.2%.
 - Many answers differ between any two setups, also between plain and DSpark in this repo. I did not check near ties or score quality for vLLM.
@@ -186,10 +186,40 @@ The race above used 7 guesses per round and vLLM's default settings. vLLM can al
 - With 128 slots, 3 guesses are 14% faster than 7. With 64 slots they are 5% faster.
 - The first guesses are the same for every setting, because the draft still runs on its full block of 7. Only the checking gets shorter.
 - With 128 slots the GPU cost falls to $0.13 per 1M tokens at Modal's list price of 2026-12-27, from $0.15 with 7 guesses.
+- The [next section](#writing-to-the-cache-in-place) has faster numbers for 3 and 7 guesses, after a fix.
 - vLLM is still much faster. It reaches 15,874 tok/s with 128 slots and 3 guesses.
 - Each setting ran twice, with the same DSpark answers and speeds within 2%. DSpark and plain decoding differ on 54% to 63% of the answers. At each first difference the top two logits were at most 0.5 apart. I did not score quality.
 - The default is still 7. I have not compared fewer guesses for a single request, or on the L4 and A100.
 - `bench/modal_probe_attention.py::fewer` runs this and `bench/report_guesses.py` makes the table.
+
+## Writing to the cache in place
+
+vLLM's plain decoding was up to 2x faster than mine, so I profiled one plain step of both engines with 128 requests on an H100, measured 2026-12-30.
+
+| One plain step, 128 requests | vLLM 0.36.0 | This repo, before | This repo, after |
+|---|---|---|---|
+| Whole step, profiler off | 8.2 ms | 14.7 ms | 9.6 ms |
+| Copying the cache | almost none | 4.5 ms | almost none |
+| GPU idle | 0.2 ms | 1.5 ms | 1.2 ms |
+
+A step adds one token per request to the cache. I wrote it with `scatter_`, and `torch.compile` in PyTorch 2.7.1 turned that into a copy of the whole cache, the write and a copy back, 72 times per step. `index_put_` does the same write, and the compiler can keep it in place. The fix is a few lines in `batch.py`.
+
+Same test as in the section above, before and after the fix:
+
+| Decoding | 64 slots, before | 64 slots, after | 128 slots, before | 128 slots, after |
+|---|---|---|---|---|
+| Plain | 5,181 tok/s | 6,464 tok/s | 7,129 tok/s | 9,916 tok/s |
+| DSpark, 3 guesses | 7,334 tok/s (1.42x) | **8,216 tok/s (1.27x)** | 8,928 tok/s (1.25x) | **10,199 tok/s (1.03x)** |
+| DSpark, 7 guesses | 6,968 tok/s (1.35x) | 7,613 tok/s (1.18x) | 7,798 tok/s (1.09x) | 8,534 tok/s (0.86x) |
+
+- **Everything got faster, but DSpark's lead got smaller.** Plain decoding takes more steps for the same tokens, so it lost more time to the copying. With 128 slots 3 guesses are only just ahead, and 7 are slower than plain decoding.
+- With 128 slots and 3 guesses the GPU cost is $0.12 per 1M tokens at Modal's list price of 2026-12-27.
+- vLLM's best is still 1.6x faster at both sizes.
+- With 128 slots and 3 guesses, reading prompts now takes about 35% of the time.
+- Before and after ran in different containers on the same type of GPU. Each setting ran twice, with speeds within 2%.
+- The fix changed none of the answers in four of the six settings, 14 of 1,536 in one and 78 of 768 in another. I did not check those for near ties. DSpark and plain decoding differ on about 60% of the answers, and at each first difference the top two logits were at most 0.5 apart. I did not score quality.
+- Only the tables in this section use the fix. The other tables on this page with several requests in this repo's decoder, L4, A100 and arrivals included, use the older code, so DSpark's lead may be smaller there too.
+- `bench/modal_profile_gap.py` runs the profile, `bench/report_profile_gap.py` makes its table, and `bench/modal_probe_attention.py::fewer --ks 3,7` runs the speed test.
 
 ## Copying with many requests
 
