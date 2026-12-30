@@ -1,0 +1,110 @@
+[
+  {
+    "batch": 64,
+    "requests": 768,
+    "kind": "plain",
+    "k": null,
+    "total_tok_s": [
+      6463.742420950461,
+      [
+        6475.023168599857,
+        6452.4616733010635
+      ]
+    ],
+    "speedup": 1.0,
+    "tokens_per_round_per_row": 1.0,
+    "n_differ": null,
+    "max_logit_gap": null,
+    "dollars_per_million_tokens": 0.184361719428083
+  },
+  {
+    "batch": 64,
+    "requests": 768,
+    "kind": "spec",
+    "k": 3,
+    "total_tok_s": [
+      8215.766084745821,
+      [
+        8208.517536290537,
+        8223.014633201103
+      ]
+    ],
+    "speedup": 1.2710540658483935,
+    "tokens_per_round_per_row": 2.8478644546417224,
+    "n_differ": 470,
+    "max_logit_gap": 0.375,
+    "dollars_per_million_tokens": 0.1450463236628936
+  },
+  {
+    "batch": 64,
+    "requests": 768,
+    "kind": "spec",
+    "k": 7,
+    "total_tok_s": [
+      7612.8060848851965,
+      [
+        7619.093511833097,
+        7606.518657937297
+      ]
+    ],
+    "speedup": 1.177770645719167,
+    "tokens_per_round_per_row": 3.642026859270963,
+    "n_differ": 461,
+    "max_logit_gap": 0.25,
+    "dollars_per_million_tokens": 0.15653448326138958
+  },
+  {
+    "batch": 128,
+    "requests": 1536,
+    "kind": "plain",
+    "k": null,
+    "total_tok_s": [
+      9915.90941541324,
+      [
+        9836.680862568634,
+        9995.137968257848
+      ]
+    ],
+    "speedup": 1.0,
+    "tokens_per_round_per_row": 1.0,
+    "n_differ": null,
+    "max_logit_gap": null,
+    "dollars_per_million_tokens": 0.1201772441380259
+  },
+  {
+    "batch": 128,
+    "requests": 1536,
+    "kind": "spec",
+    "k": 3,
+    "total_tok_s": [
+      10198.572118657983,
+      [
+        10176.9117481619,
+        10220.232489154065
+      ]
+    ],
+    "speedup": 1.0285059787663422,
+    "tokens_per_round_per_row": 2.875822429490131,
+    "n_differ": 933,
+    "max_logit_gap": 0.25,
+    "dollars_per_million_tokens": 0.11684642249933676
+  },
+  {
+    "batch": 128,
+    "requests": 1536,
+    "kind": "spec",
+    "k": 7,
+    "total_tok_s": [
+      8533.736023547111,
+      [
+        8536.880299459446,
+        8530.591747634777
+      ]
+    ],
+    "speedup": 0.8606105265828987,
+    "tokens_per_round_per_row": 3.652744765138653,
+    "n_differ": 951,
+    "max_logit_gap": 0.5,
+    "dollars_per_million_tokens": 0.1396418477649771
+  }
+]
