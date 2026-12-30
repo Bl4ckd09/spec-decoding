@@ -76,6 +76,9 @@ def summarize_record(record, price=None):
         if price is not None:
             item["dollars_per_million_tokens"] = price * 1_000_000 / (item["total_tok_s"][0] * 3600)
         summary[kind] = item
+    if record.get("short_width"):
+        summary["short_width"] = record["short_width"]
+        summary["cache_capacity"] = record["cache_capacity"]
     summary["ratio_total"] = summary["spec"]["total_tok_s"][0] / summary["plain"]["total_tok_s"][0]
     summary["ratio_decode"] = summary["spec"]["decode_tok_s"][0] / summary["plain"]["decode_tok_s"][0]
     return summary
@@ -167,6 +170,8 @@ def _show(rows):
             total_mean, total = item["total_tok_s"]
             decode_mean, decode = item["decode_tok_s"]
             extra = ""
+            if "short_width" in row:
+                extra += f" widths={row['short_width']}/{row['cache_capacity']}"
             if "overhead_ms_per_round" in item:
                 extra += f" overhead={item['overhead_ms_per_round']:.2f}"
             if "dollars_per_million_tokens" in item:

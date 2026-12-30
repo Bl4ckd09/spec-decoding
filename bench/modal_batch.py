@@ -103,7 +103,7 @@ def _fill_rows(batch_target, batch_draft, single_target, single_draft, prompts, 
 
 
 def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=None,
-                       warm_prefill=False, sizes=(), grouped=False, ks=(VERIFY - 1,)):
+                       warm_prefill=False, sizes=(), grouped=False, ks=(VERIFY - 1,), short_width=0):
     os.environ["TORCHINDUCTOR_CACHE_DIR"] = CACHE
     os.environ["TORCHINDUCTOR_FX_GRAPH_CACHE"] = "1"
 
@@ -118,6 +118,8 @@ def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=No
         expected = 4 if small else 48
     _check_prompts(prompts, small, limit, VERIFY_BLOCK_SIZE, expected=expected)
     capacity = _cache_capacity(prompts, limit, PREFILL_LENGTH if warm_prefill else 0)
+    if short_width and not max(len(ids) for _, _, ids in prompts) + max(ks) + 1 <= short_width < capacity:
+        raise ValueError("short_width must fit the warmup check and be below cache capacity")
     volume.reload()
     cache_vol.reload()
     model, layer_ids, sync = load_target(precision)
@@ -132,8 +134,9 @@ def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=No
                                      block_size=VERIFY_BLOCK_SIZE)
         single_draft = DSparkDraft.from_pretrained(DRAFT_PATH, model, capacity, compile=False).eval()
         batch_target = BatchTarget(model, layer_ids, batch, capacity, compile=True,
-                                   sizes=sizes, checks=len(ks))
-        batch_draft = BatchDraft(single_draft, batch, compile=True, sizes=sizes, grouped=grouped)
+                                   sizes=sizes, checks=len(ks), short_width=short_width)
+        batch_draft = BatchDraft(single_draft, batch, compile=True, sizes=sizes,
+                                 grouped=grouped, short_width=short_width, checks=len(ks))
         require_replay, check_graphs = _graph_guards(model.device)
         if warm_prefill:
             for rows in PREFILL_ROWS:
@@ -162,22 +165,24 @@ def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=No
             ids[:, 0] = seeds
             verify[k] = (ids, lengths[:, None] + offsets[:k + 1], features[:, :k + 1].contiguous())
 
-        def run_plain(rows=batch):
-            return batch_target.step(plain_ids[:rows], plain_pos[:rows])
+        def run_plain(rows=batch, width=None):
+            return batch_target.step(plain_ids[:rows], plain_pos[:rows], width=width)
 
-        def run_check(rows=batch, k=max(ks)):
+        def run_check(rows=batch, k=max(ks), width=None):
             ids, pos, _ = verify[k]
-            return batch_target.step(ids[:rows], pos[:rows])
+            return batch_target.step(ids[:rows], pos[:rows], width=width)
 
-        def run_draft(rows=batch, k=max(ks)):
+        def run_draft(rows=batch, k=max(ks), width=None):
             return batch_draft.propose(seeds[:rows], verify[k][2][:rows], lengths[:rows], counts[:rows],
-                                       return_logits=False)
+                                       width=width, return_logits=False)
 
         for rows in sorted({*sizes, batch}, reverse=True):
-            _warm(f"B={rows} plain", lambda: run_plain(rows), require_replay)
-            for k in ks:
-                for name, call in (("check", run_check), ("draft", run_draft)):
-                    _warm(f"B={rows} {name} k={k}", lambda: call(rows, k), require_replay)
+            for width in ((None, short_width) if short_width else (None,)):
+                label = f"B={rows} width={width or capacity}"
+                _warm(f"{label} plain", lambda: run_plain(rows, width), require_replay)
+                for k in ks:
+                    for name, call in (("check", run_check), ("draft", run_draft)):
+                        _warm(f"{label} {name} k={k}", lambda: call(rows, k, width), require_replay)
     cache_vol.commit()
 
     return dict(
@@ -214,10 +219,10 @@ def _compare_outputs(plain, spec, token_prompts, single_target, model):
 
 
 def _run_batch(prompts, batch, small, precision, cache_vol, run_id, gpu="L4", requests=48,
-               prefill="single", grouped=False):
+               prefill="single", grouped=False, short_width=0):
     loaded = load_and_warm_batch(
         prompts, batch, small, precision, cache_vol, warm_prefill=prefill != "single",
-        grouped=grouped)
+        grouped=grouped, short_width=short_width)
     torch = loaded["torch"]
     model, sync, eos, limit = loaded["model"], loaded["sync"], loaded["eos"], loaded["limit"]
     single_target, single_draft = loaded["single_target"], loaded["single_draft"]
@@ -239,11 +244,22 @@ def _run_batch(prompts, batch, small, precision, cache_vol, run_id, gpu="L4", re
 
     with torch.inference_mode():
         with torch.compiler.set_stance("fail_on_recompile"):
-            record["step_ms"] = {
-                name: median([_measure(sync, check_graphs, loaded[f"run_{name}"])
-                              for _ in range(STEP_REPEATS)])
-                for name in ("plain", "check", "draft")
-            }
+            def measure_steps(width):
+                return {
+                    name: median([_measure(sync, check_graphs, lambda: loaded[f"run_{name}"](width=width))
+                                  for _ in range(STEP_REPEATS)])
+                    for name in ("plain", "check", "draft")
+                }
+
+            if short_width:
+                # A single step time would misstate overhead when a run uses both widths.
+                record["short_width"] = short_width
+                record["step_ms_by_width"] = {
+                    str(short_width): measure_steps(short_width),
+                    str(batch_target.max_len): measure_steps(None),
+                }
+            else:
+                record["step_ms"] = measure_steps(None)
         if not small:
             prompts = _cycle_prompts(prompts, requests)
             record["n_prompts"] = len(prompts)
@@ -298,38 +314,38 @@ def _run_batch(prompts, batch, small, precision, cache_vol, run_id, gpu="L4", re
 
 @app.function(image=batch_bf16, **{**batch_gpu_options, "volumes": {str(DATA): volume, CACHE: compile_cache}})
 def run_batch_bf16(prompts: list, batch: int, small: bool, run_id: str, requests: int = 48,
-                  prefill: str = "single", grouped: bool = False):
+                  prefill: str = "single", grouped: bool = False, short_width: int = 0):
     return _run_batch(prompts, batch, small, "bf16", compile_cache, run_id, "L4", requests, prefill,
-                      grouped)
+                      grouped, short_width)
 
 
 @app.function(image=batch_bf16, **{**batch_gpu_options, "gpu": "A100-40GB",
                                   "volumes": {str(DATA): volume, CACHE: compile_cache}})
 def run_batch_bf16_a100(prompts: list, batch: int, small: bool, run_id: str, requests: int = 48,
-                       prefill: str = "single", grouped: bool = False):
+                       prefill: str = "single", grouped: bool = False, short_width: int = 0):
     return _run_batch(prompts, batch, small, "bf16", compile_cache, run_id, "A100", requests, prefill,
-                      grouped)
+                      grouped, short_width)
 
 
 @app.function(image=batch_bf16, **{**batch_gpu_options, "gpu": "H100",
                                   "volumes": {str(DATA): volume, CACHE: compile_cache}})
 def run_batch_bf16_h100(prompts: list, batch: int, small: bool, run_id: str, requests: int = 48,
-                       prefill: str = "single", grouped: bool = False):
+                       prefill: str = "single", grouped: bool = False, short_width: int = 0):
     return _run_batch(prompts, batch, small, "bf16", compile_cache, run_id, "H100", requests, prefill,
-                      grouped)
+                      grouped, short_width)
 
 
 @app.function(image=batch_int4, **{**batch_gpu_options, "volumes": {str(DATA): volume, CACHE: int4_compile_cache}})
 def run_batch_int4(prompts: list, batch: int, small: bool, run_id: str, requests: int = 48,
-                  prefill: str = "single", grouped: bool = False):
+                  prefill: str = "single", grouped: bool = False, short_width: int = 0):
     return _run_batch(prompts, batch, small, "int4-g32", int4_compile_cache, run_id, "L4", requests,
-                      prefill, grouped)
+                      prefill, grouped, short_width)
 
 
 @app.local_entrypoint()
 def main(precision: str = "bf16", batches: str = "1,4,8", small: bool = False,
          gpu: str = "L4", requests: int = 48, prefill: str = "single",
-         grouped: bool = False):
+         grouped: bool = False, short_width: int = 0):
     selected = _validate(precision, batches, gpu, requests, small, prefill)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_id = f"batch-{precision}-{gpu}-{stamp}-{uuid4().hex[:8]}"
@@ -349,7 +365,7 @@ def main(precision: str = "bf16", batches: str = "1,4,8", small: bool = False,
         fn = run_batch_bf16
     try:
         outcomes = list(fn.starmap(
-            [(prompts, batch, small, run_id, requests, prefill, grouped) for batch in selected],
+            [(prompts, batch, small, run_id, requests, prefill, grouped, short_width) for batch in selected],
             return_exceptions=True,
         ))
         errors.extend(item for item in outcomes if isinstance(item, Exception))
