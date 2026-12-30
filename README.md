@@ -11,11 +11,11 @@ A speculative decoder in PyTorch, built from the algorithm up and measured again
 | One request, L4 | 43.5 tok/s | 2.75x |
 | One request, L4, 4-bit model | 76.6 tok/s | 2.70x |
 | One code edit, L4, DSpark and copying from the prompt | 147 tok/s | 10x |
-| 16 requests at once, L4 | 411 tok/s | 1.96x |
+| 16 requests at once, L4 | 417 tok/s | 1.90x |
 | 64 requests at once, H100 | 8,216 tok/s | 1.27x |
 | 128 requests at once, H100 | 10,199 tok/s | 1.03x |
 
-All rows use Qwen3-8B with greedy decoding and a trained [DSpark](docs/one-request.md#dspark-draft) draft. It proposes 7 tokens per round, or 3 in the two H100 rows. Rows with one request leave out prompt reading, and the others include it. Plain decoding is compiled too and uses the same batching. The L4 row with 16 requests uses older code, from before the [cache fix](docs/many-requests.md#writing-to-the-cache-in-place), so its lead may shrink too.
+All rows use Qwen3-8B with greedy decoding and a trained [DSpark](docs/one-request.md#dspark-draft) draft. It proposes 7 tokens per round, or 3 in the two H100 rows. Rows with one request leave out prompt reading, and the others include it. Plain decoding is compiled too and uses the same batching.
 
 ## What I learned
 
