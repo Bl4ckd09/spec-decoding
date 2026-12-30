@@ -230,7 +230,7 @@ class BatchDraft:
                 q, repeat_kv(keys, attn.groups), repeat_kv(values, attn.groups), attn_mask=visible)
         return attn.o_proj(attended.transpose(1, 2).reshape(x.shape[0], x.shape[1], -1))
 
-    def _propose(self, seeds, features, lengths, counts, width=None):
+    def _propose(self, seeds, features, lengths, counts, width=None, *, return_logits=True):
         draft = self.draft
         rows = seeds.shape[0]
         k = features.shape[1] - 1
@@ -262,16 +262,22 @@ class BatchDraft:
             logits = base + draft.markov_head.markov_w2(draft.markov_head.markov_w1(previous))
             previous = logits.argmax(-1)
             tokens.append(previous)
-            corrected.append(logits)
-        return torch.stack(tokens, 1), torch.stack(corrected, 1)
+            if return_logits:
+                corrected.append(logits)
+        ids = torch.stack(tokens, 1)
+        return (ids, torch.stack(corrected, 1)) if return_logits else ids
 
-    def propose(self, seeds, features, lengths, counts, *, width=None):
+    def propose(self, seeds, features, lengths, counts, *, width=None, return_logits=True):
         if self._compiled is None:
             if width is None:
                 width = int((lengths + counts).max())
-            return self._propose(seeds, features, lengths, counts, width)
+            return self._propose(seeds, features, lengths, counts, width, return_logits=return_logits)
         torch.compiler.cudagraph_mark_step_begin()
-        tokens, logits = self._compiled[seeds.shape[0]](seeds, features, lengths, counts)
+        output = self._compiled[seeds.shape[0]](
+            seeds, features, lengths, counts, return_logits=return_logits)
+        if not return_logits:
+            return output.clone()
+        tokens, logits = output
         return tokens.clone(), logits.clone()
 
     def _prefill(self, features, rows):
@@ -535,7 +541,8 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
         target_width = None if width is None else width + (k + 1 if spec else 1)
         if spec:
             context = features[:size].masked_fill(offsets[None, :, None] >= counts[:, None, None], 0)
-            proposed, _ = draft.propose(seeds, context, draft_lengths, counts, width=width)
+            proposed = draft.propose(seeds, context, draft_lengths, counts, width=width,
+                                     return_logits=False)
             ids = torch.cat((seeds[:, None], proposed), 1)
             for row, slot in enumerate(slots):
                 if slot is not None:

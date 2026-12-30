@@ -151,7 +151,7 @@ def _load_and_warm(prompts, precision, cache_vol, max_len=MAX_LEN):
 
         def propose_dspark():
             draft.prefill(prefix_features)
-            return draft.propose(seed_token, features)
+            return draft.propose(seed_token, features, return_logits=False)
 
         _warm("dspark.propose(greedy)", propose_dspark, require_replay)
         sync()

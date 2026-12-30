@@ -128,7 +128,7 @@ def _run_dspark_sweep(run_id, prompts, cache_vol, small=False, target_bits=16, h
 
         def propose_dspark(noise=None):
             draft.prefill(prefix_features)
-            return draft.propose(seed_token, features, noise)
+            return draft.propose(seed_token, features, noise, return_logits=noise is not None)
 
         _warm("dspark.propose(greedy)", propose_dspark, require_replay)
         if any(t > 0 for _, t in spec):
@@ -163,7 +163,7 @@ def _run_dspark_sweep(run_id, prompts, cache_vol, small=False, target_bits=16, h
                 target.crop(len(prefix))
                 target_ms.append(_measure(sync, check_graphs, lambda: target.verify(block)))
                 draft.prefill(prefix_features)
-                draft_ms.append(_measure(sync, check_graphs, lambda: draft.propose(seed_token, features)))
+                draft_ms.append(_measure(sync, check_graphs, lambda: draft.propose(seed_token, features, return_logits=False)))
             metrics = dict(draft=DRAFT, warmup_seconds=warmup_seconds, repeats=REPEATS,
                            cached_prefix_tokens=len(prefix), target_verify_wall_ms=median(target_ms),
                            draft_propose_wall_ms=median(draft_ms))
