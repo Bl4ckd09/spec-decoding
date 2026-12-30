@@ -179,3 +179,82 @@ def test_gap_replay_requires_matching_corpus():
     validated_runs(record, prompt_count=2)
     with pytest.raises(ValueError, match="corpus"):
         validated_runs(record, prompt_count=1)
+
+
+@pytest.mark.parametrize("field", ["arrival", "start", "first_token", "finish", "max_gap",
+                                   "total", "prefill", "decode", "idle"])
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), -float("inf"), -0.1, False])
+def test_invalid_seconds(field, value):
+    record = _record()
+    for run in record["runs"]:
+        stats = run["stats"]
+        if field in ("total", "prefill", "decode", "idle"):
+            stats[field + "_seconds"] = value
+        else:
+            stats["prompts"][0][field + "_seconds"] = value
+            if field == "arrival":
+                run["arrivals"][0] = value
+    with pytest.raises(ValueError):
+        summarize_record(record)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("start_seconds", 0.19), ("first_token_seconds", 0.29),
+    ("finish_seconds", 0.39), ("finish_seconds", 2.01), ("max_gap_seconds", 0.51),
+])
+def test_impossible_prompt_timeline(field, value):
+    record = _record()
+    record["runs"][0]["stats"]["prompts"][1][field] = value
+    with pytest.raises(ValueError):
+        summarize_record(record)
+
+
+@pytest.mark.parametrize("field", ["start_seconds", "first_token_seconds"])
+def test_fifo_admission_and_prefill(field):
+    record = _record()
+    first, second = record["runs"][0]["stats"]["prompts"]
+    first.update(start_seconds=0.25, first_token_seconds=0.35)
+    second[field] = 0.21 if field == "start_seconds" else 0.31
+    with pytest.raises(ValueError):
+        summarize_record(record)
+
+
+@pytest.mark.parametrize("fault", ["unordered", "idle", "too_long", "bad_total", "zero_answer"])
+def test_impossible_run_timing(fault):
+    record = _record()
+    for run in record["runs"]:
+        stats = run["stats"]
+        if fault == "unordered":
+            run["arrivals"][0] = 0.1
+            run["arrivals"][1] = 0
+            stats["prompts"][0].update(arrival_seconds=0.1, start_seconds=0.1)
+            stats["prompts"][1]["arrival_seconds"] = 0
+        elif fault == "idle":
+            stats["idle_seconds"] = stats["total_seconds"]
+        elif fault == "too_long":
+            stats["prefill_seconds"] = stats["total_seconds"] + 1
+        elif fault == "bad_total":
+            stats.update(decode_seconds=0.1, idle_seconds=0.1)
+        else:
+            stats["prompts"][0].update(first_token_seconds=0, finish_seconds=0, max_gap_seconds=0)
+    with pytest.raises(ValueError):
+        summarize_record(record)
+
+
+def test_finish_order_can_differ_from_admission_order():
+    record = _record()
+    record["runs"][0]["stats"]["prompts"][0]["finish_seconds"] = 1.2
+    summarize_record(record)
+
+
+def test_cli_does_not_publish_invalid_timing(tmp_path, monkeypatch):
+    record = _record()
+    record["runs"][0]["stats"]["prompts"][1]["start_seconds"] = float("nan")
+    (tmp_path / "r0.4.json").write_text(json.dumps(record))
+    output = tmp_path / "out"
+    monkeypatch.setattr(report_arrivals, "RESULTS", output)
+    monkeypatch.setattr(sys, "argv", ["report_arrivals.py", str(tmp_path)])
+    with pytest.raises(SystemExit) as error:
+        report_arrivals.main()
+    assert error.value.code == 1
+    assert not (output / "arrivals_summary.json").exists()
