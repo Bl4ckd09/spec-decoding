@@ -79,3 +79,16 @@ def test_report(tmp_path, monkeypatch, capsys, missing):
     printed = capsys.readouterr().out
     assert "ampere_gemm" in printed and "7.000" in printed
     assert (f"{missing}: missing" in printed) == bool(missing)
+
+
+def test_main_can_skip_vllm(monkeypatch):
+    import modal_profile_gap
+
+    seen = []
+    monkeypatch.setattr(modal_profile_gap, "_folder", lambda name: ("run", "local"))
+    monkeypatch.setattr(modal_profile_gap.prepare, "remote", lambda: [])
+    monkeypatch.setattr(modal_profile_gap, "_collect", lambda *args: None)
+    monkeypatch.setattr(modal_profile_gap.profile_gap, "remote",
+                        lambda *args: seen.append(args))
+    modal_profile_gap.main(vllm=False)
+    assert seen == [("run", [], 128, False)]

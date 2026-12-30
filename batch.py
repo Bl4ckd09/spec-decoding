@@ -14,8 +14,9 @@ PREFILL_LENGTH = 64
 
 
 def _write(cache, positions, states):
-    index = positions[:, None, :, None].expand_as(states)
-    cache.scatter_(2, index, states.to(dtype=cache.dtype))
+    rows = torch.arange(states.shape[0], device=cache.device)[:, None, None]
+    heads = torch.arange(cache.shape[1], device=cache.device)[None, :, None]
+    cache.index_put_((rows, heads, positions[:, None, :]), states.to(dtype=cache.dtype))
 
 
 def _clock(device):
@@ -41,10 +42,9 @@ class RowCache:
         positions = cache_kwargs["cache_position"]
         # A smaller batch uses the first rows of the cache.
         rows = key.shape[0]
-        keys, values = self.key_cache[layer_idx][:rows], self.value_cache[layer_idx][:rows]
-        _write(keys, positions, key)
-        _write(values, positions, value)
-        return keys, values
+        _write(self.key_cache[layer_idx], positions, key)
+        _write(self.value_cache[layer_idx], positions, value)
+        return self.key_cache[layer_idx][:rows], self.value_cache[layer_idx][:rows]
 
     def get_seq_length(self, layer_idx=0):
         return self.max_len
@@ -248,10 +248,10 @@ class BatchDraft:
         ), dim=1)[:, None, None]
         for i, layer in enumerate(draft.layers):
             attn = layer.self_attn
-            keys, values = self.keys[i][:rows], self.values[i][:rows]
+            keys, values = self.keys[i], self.values[i]
             self._cache_context(attn, context, context_positions, context_rope, keys, values)
             hidden = hidden + self._attend(
-                attn, layer.input_layernorm(hidden), block_rope, visible, keys[:, :, :width], values[:, :, :width],
+                attn, layer.input_layernorm(hidden), block_rope, visible, keys[:rows, :, :width], values[:rows, :, :width],
             )
             hidden = hidden + layer.mlp(layer.post_attention_layernorm(hidden))
         # The layers keep the full block, so the first k proposals do not depend on k.

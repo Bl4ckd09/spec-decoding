@@ -768,3 +768,48 @@ def test_compile_limit_fits_every_size_and_width(models, monkeypatch):
     monkeypatch.setattr(batch, "_compile", lambda fn: fn)
     BatchTarget(model, config.target_layer_ids, 4, 32, compile=True, sizes=(1, 2, 4), checks=4)
     assert torch._dynamo.config.cache_size_limit >= 15
+
+
+def _scatter_write(cache, positions, states):
+    index = positions[:, None, :, None].expand_as(states)
+    cache[:states.shape[0]].scatter_(2, index, states.to(dtype=cache.dtype))
+
+
+@pytest.mark.parametrize("rows,positions", [
+    (4, [[1], [3], [0], [5]]),
+    (4, [[0, 2, 5], [1, 3, 4], [2, 2, 6], [7, 0, 1]]),
+    (2, [[1], [4]]),
+    (2, [[0, 3, 6], [2, 5, 1]]),
+    (2, [[7, 0, 3], [1, 1, 6]]),
+])
+def test_write_matches_scatter(rows, positions):
+    torch.manual_seed(0)
+    cache = torch.randn(4, 3, 8, 5)
+    states = torch.randn(rows, 3, len(positions[0]), 5)
+    positions = torch.tensor(positions)
+    expected, got = cache.clone(), cache.clone()
+    _scatter_write(expected, positions, states)
+    batch._write(got, positions, states)
+    assert torch.equal(got, expected)
+    if rows < cache.shape[0]:
+        assert torch.equal(got[rows:], cache[rows:])
+
+
+def test_write_uses_index_put_not_scatter():
+    from torch.utils._python_dispatch import TorchDispatchMode
+
+    class Record(TorchDispatchMode):
+        def __init__(self):
+            self.ops = []
+
+        def __torch_dispatch__(self, func, types, args=(), kwargs=None):
+            self.ops.append(str(func))
+            return func(*args, **(kwargs or {}))
+
+    cache = torch.zeros(2, 2, 4, 3)
+    positions = torch.tensor([[0, 2], [1, 3]])
+    states = torch.ones(2, 2, 2, 3)
+    with Record() as recorded:
+        batch._write(cache, positions, states)
+    assert not any("scatter" in op for op in recorded.ops)
+    assert any("index_put_" in op for op in recorded.ops)

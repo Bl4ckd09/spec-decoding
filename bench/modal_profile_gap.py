@@ -111,14 +111,15 @@ def _trace(record, loaded, rows, target, path):
 
 @app.function(image=image, **{**batch_gpu_options, "gpu": "H100", "timeout": 5400,
                               "volumes": {str(DATA): volume, CACHE: compile_cache}})
-def profile_gap(run_id: str, prompts: list, slots: int):
+def profile_gap(run_id: str, prompts: list, slots: int, vllm: bool = True):
     volume.reload()
     traces = DATA / "traces" / run_id
     traces.mkdir(parents=True, exist_ok=True)
     rows = _cycle_prompts(prompts, slots)
     tokens = [list(ids) for _, _, ids in rows]
     failed, loaded = [], {}
-    _part(run_id, "vllm", {}, lambda record: _vllm(record, tokens, traces), failed)
+    if vllm:
+        _part(run_id, "vllm", {}, lambda record: _vllm(record, tokens, traces), failed)
 
     def compiled(record):
         loaded.update(load_and_warm_batch(prompts, slots, False, "bf16", compile_cache,
@@ -157,10 +158,10 @@ def profile_gap(run_id: str, prompts: list, slots: int):
 
 
 @app.local_entrypoint()
-def main(slots: int = 128):
+def main(slots: int = 128, vllm: bool = True):
     run_id, local = _folder("profile-gap")
     prompts = prepare.remote()
     try:
-        profile_gap.remote(run_id, prompts, slots)
+        profile_gap.remote(run_id, prompts, slots, vllm)
     finally:
         _collect(run_id, local)
