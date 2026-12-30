@@ -211,18 +211,33 @@ def guesses(run_id: str, prompts: list, batch: int, requests: int, ks: list):
     compile_cache.commit()
 
 
+@app.function(image=image, **{**batch_gpu_options, "gpu": "L4",
+                              "volumes": {str(DATA): volume, CACHE: compile_cache}})
+def guesses_l4(run_id: str, prompts: list, batch: int, requests: int, ks: list):
+    guesses.local(run_id, prompts, batch, requests, ks)
+
+
+@app.function(image=image, **{**batch_gpu_options, "gpu": "A100-40GB",
+                              "volumes": {str(DATA): volume, CACHE: compile_cache}})
+def guesses_a100(run_id: str, prompts: list, batch: int, requests: int, ks: list):
+    guesses.local(run_id, prompts, batch, requests, ks)
+
+
 @app.local_entrypoint()
-def fewer(sizes: str = "64x768,128x1536", ks: str = "2,3,4,7"):
+def fewer(sizes: str = "64x768,128x1536", ks: str = "2,3,4,7", gpu: str = "H100"):
+    fns = {"L4": guesses_l4, "A100": guesses_a100, "H100": guesses}
+    if gpu not in fns:
+        raise ValueError(f"gpu must be one of {tuple(fns)}, got {gpu!r}")
     pairs = [tuple(int(part) for part in item.split("x")) for item in sizes.split(",")]
     counts = [int(item) for item in ks.split(",")]
     # A repeated k would warm the same CUDA graph twice, which fails.
     if len(set(counts)) != len(counts) or not all(1 <= k < VERIFY for k in counts):
         raise ValueError(f"ks must be different values from 1 to {VERIFY - 1}, got {ks!r}")
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    run_id = f"guesses-H100-{stamp}-{uuid4().hex[:8]}"
+    run_id = f"guesses-{gpu}-{stamp}-{uuid4().hex[:8]}"
     try:
         prompts = prepare.remote()
-        list(guesses.starmap([(run_id, prompts, batch, requests, counts) for batch, requests in pairs]))
+        list(fns[gpu].starmap([(run_id, prompts, batch, requests, counts) for batch, requests in pairs]))
     finally:
         local = ROOT / "results" / run_id
         local.mkdir(parents=True, exist_ok=True)

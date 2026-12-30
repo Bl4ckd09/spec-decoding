@@ -1,5 +1,8 @@
+from types import SimpleNamespace
+
 import pytest
 
+import modal_probe_attention as probe
 from report_guesses import summarize_record
 
 
@@ -27,3 +30,26 @@ def test_report_hand_checked():
     assert (seven["n_differ"], seven["max_logit_gap"]) == (0, None)
     # $3.60 an hour is $0.001 a second, and 1M tokens at 25 tok/s take 40000 s.
     assert seven["dollars_per_million_tokens"] == pytest.approx(40.0)
+
+
+def test_fewer_picks_function_and_folder_per_gpu(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(probe, "ROOT", tmp_path)
+    monkeypatch.setattr(probe, "_download_results", lambda run_id, local: None)
+    monkeypatch.setattr(probe, "prepare", SimpleNamespace(remote=lambda: calls.append("prepare") or []))
+    fns = {"L4": "guesses_l4", "A100": "guesses_a100", "H100": "guesses"}
+    for name in fns.values():
+        monkeypatch.setattr(probe, name, SimpleNamespace(
+            starmap=lambda jobs, name=name: calls.append((name, jobs[0][0])) or []))
+
+    with pytest.raises(ValueError, match="gpu"):
+        probe.fewer(gpu="T4")
+    assert calls == [] and not list(tmp_path.iterdir())
+
+    for gpu, name in fns.items():
+        calls.clear()
+        probe.fewer(**({} if gpu == "H100" else {"gpu": gpu}))
+        prepared, (picked, run_id) = calls
+        assert (prepared, picked) == ("prepare", name)
+        assert run_id.startswith(f"guesses-{gpu}-")
+        assert (tmp_path / "results" / run_id).is_dir()
