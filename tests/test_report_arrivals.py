@@ -258,3 +258,34 @@ def test_cli_does_not_publish_invalid_timing(tmp_path, monkeypatch):
         report_arrivals.main()
     assert error.value.code == 1
     assert not (output / "arrivals_summary.json").exists()
+
+
+@pytest.mark.parametrize("rate", [float("inf"), float("-inf"), float("nan"), 0, -1])
+@pytest.mark.parametrize("path", ["cli", "generator", "report"])
+def test_invalid_arrival_rate(rate, path):
+    with pytest.raises(ValueError):
+        if path == "cli":
+            modal_arrivals._validate(f"0.4,{rate}", 96)
+        elif path == "generator":
+            modal_arrivals.make_arrivals(4, rate, 0)
+        else:
+            record = _record()
+            record["rate"] = rate
+            summarize_record(record)
+
+
+def test_rate_aliases_cannot_overwrite_one_results_file():
+    with pytest.raises(ValueError):
+        modal_arrivals._validate("0.4,4e-1", 96)
+
+
+def test_run_rate_must_match_report():
+    record = _record()
+    record["runs"][1]["rate"] = 1.6
+    with pytest.raises(ValueError):
+        summarize_record(record)
+
+
+def test_schedule_overflow_rejected_before_dispatch():
+    with pytest.raises(ValueError):
+        modal_arrivals._validate("1e-320", 96)

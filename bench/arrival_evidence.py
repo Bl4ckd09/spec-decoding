@@ -8,6 +8,11 @@ SIZE_RUNS = ((0, "plain"), (0, "plain-small"), (0, "spec"), (0, "spec-small"),
              (1, "spec-small"), (1, "spec"), (1, "plain-small"), (1, "plain"))
 
 
+def check_rate(rate):
+    if type(rate) not in (int, float) or not isfinite(rate) or rate <= 0:
+        raise ValueError("Arrival rates must be positive and finite")
+
+
 def _check_compaction(stats, slots):
     fields = ("rounds", "row_rounds", "slot_rounds", "moves")
     if any(type(stats.get(key)) is not int for key in fields):
@@ -53,6 +58,7 @@ def _check_timing(stats, arrivals):
 
 
 def validated_runs(record, prompt_count=None):
+    check_rate(record.get("rate"))
     runs = record["runs"]
     expected = SIZE_RUNS if record.get("sizes") else RUNS
     if [(run["seed"], run["kind"]) for run in runs] != list(expected):
@@ -62,6 +68,9 @@ def validated_runs(record, prompt_count=None):
         raise ValueError("Invalid request count")
     references = {run["seed"]: run for run in runs if run["kind"] == "plain"}
     for run in runs:
+        check_rate(run.get("rate"))
+        if run["rate"] != record["rate"]:
+            raise ValueError("Run rate differs from the arrival report")
         seed = run["seed"]
         reference = references[seed]
         stats = run["stats"]
