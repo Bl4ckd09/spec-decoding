@@ -1,10 +1,12 @@
 import json
 import sys
 from collections import Counter
+from pathlib import Path
 
 import pytest
 
 import modal_arrivals
+from arrival_evidence import validated_runs
 import report_arrivals
 from report_arrivals import summarize, summarize_record
 
@@ -24,7 +26,7 @@ def _run(seed, kind, prompts, total, prefill, rounds, row_rounds, arrivals):
 def _record():
     arrivals0 = [0.0, 0.2]
     arrivals1 = [0.0, 0.4]
-    return dict(rate=0.4, runs=[
+    return dict(rate=0.4, n=2, runs=[
         _run(0, "plain",
              [_prompt(0.0, 0.0, 0.1, 0.5, 0.05), _prompt(0.2, 0.3, 0.4, 0.9, 0.07)],
              2.0, 0.4, 4, 8, arrivals0),
@@ -110,14 +112,14 @@ def test_make_arrivals_and_requests():
 
 def test_small_batches_by_hand():
     arrivals = [0.0, 0.2]
-    record = dict(rate=0.4, sizes=[1, 2], runs=[])
+    record = dict(rate=0.4, n=2, slots=2, sizes=[1, 2], runs=[])
     finish = {"plain": (4.0, 4.2), "plain-small": (2.0, 2.2), "spec": (2.0, 2.2),
               "spec-small": (1.0, 3.2)}
     for seed, kind in report_arrivals.SIZE_RUNS:
         run = _run(seed, kind, [_prompt(a, a, a + 0.1, f, 0.1) for a, f in zip(arrivals, finish[kind])],
                    5.0, 0.2, 4, 4, arrivals)
         if kind.endswith("-small"):
-            run["stats"]["slot_rounds"] = 6
+            run["stats"].update(slot_rounds=6, moves=1)
         record["runs"].append(run)
     got = summarize_record(record)
     assert got["plain-small"]["against_fixed"] == dict(
@@ -134,3 +136,46 @@ def test_small_batches_by_hand():
 def test_size_runs_match_benchmark():
     assert report_arrivals.SIZE_RUNS == modal_arrivals.SIZE_RUNS
     assert modal_arrivals.SIZES[-1] == modal_arrivals.SLOTS
+
+
+@pytest.mark.parametrize("fault", ["empty", "lost", "extra", "short", "bad_id", "reordered",
+                                   "bad_n", "both_short", "bad_slots", "negative_moves"])
+def test_reject_incomplete_compaction_comparisons(fault):
+    folder = Path(__file__).parents[1] / "results" / "arrivals-small-grouped-20261229T092924Z-10bcb7bf"
+    record = json.loads((folder / "r0.4.json").read_text())
+    comparison = summarize_record(record)["plain-small"]["against_fixed"]
+    assert (comparison["requests"], comparison["outputs_differ"]) == (192, 120)
+    small = record["runs"][1]
+    outputs = small["outputs"]
+    if fault == "empty":
+        small["outputs"] = []
+    elif fault == "lost":
+        outputs.pop()
+    elif fault == "extra":
+        outputs.append(outputs[0])
+    elif fault == "short":
+        outputs[0].pop()
+    elif fault == "bad_id":
+        outputs[0][0] = -1
+    elif fault == "reordered":
+        small["prompt_indices"].reverse()
+    elif fault == "bad_n":
+        record["n"] += 1
+    elif fault == "both_short":
+        for run in record["runs"]:
+            for key in ("outputs", "prompt_indices", "arrivals"):
+                run[key].pop()
+            run["stats"]["prompts"].pop()
+    elif fault == "bad_slots":
+        small["stats"]["slot_rounds"] = 0
+    elif fault == "negative_moves":
+        small["stats"]["moves"] = -1
+    with pytest.raises(ValueError):
+        summarize_record(record)
+
+
+def test_gap_replay_requires_matching_corpus():
+    record = _record()
+    validated_runs(record, prompt_count=2)
+    with pytest.raises(ValueError, match="corpus"):
+        validated_runs(record, prompt_count=1)

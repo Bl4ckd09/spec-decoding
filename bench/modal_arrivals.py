@@ -21,7 +21,7 @@ SIZE_RUNS = ((0, "plain"), (0, "plain-small"), (0, "spec"), (0, "spec-small"),
              (1, "spec-small"), (1, "spec"), (1, "plain-small"), (1, "plain"))
 
 arrivals_cpu = batch_cpu.add_local_python_source("modal_batch")
-arrivals_bf16 = batch_bf16.add_local_python_source("modal_batch")
+arrivals_bf16 = batch_bf16.add_local_python_source("modal_batch", "arrival_evidence")
 arrivals_gpu_options = {
     **gpu_options,
     "timeout": 7200,
@@ -128,6 +128,7 @@ def measure_gaps(run_id: str, prompts: list):
     import torch
     from dflash import DFlashTarget
     from dspark import VERIFY_BLOCK_SIZE
+    from arrival_evidence import validated_runs
     from modal_batch import _compare_outputs
     from modal_dflash import MAX_LEN
     from probe_batch import load_target
@@ -139,12 +140,13 @@ def measure_gaps(run_id: str, prompts: list):
     with torch.inference_mode():
         single = DFlashTarget(model, layer_ids, MAX_LEN, compile=False, block_size=VERIFY_BLOCK_SIZE)
         for path in sorted(folder.glob("r*.json")):
-            runs = {(run["seed"], run["kind"]): run for run in json.loads(path.read_text())["runs"]}
+            record = json.loads(path.read_text())
+            runs = {(run["seed"], run["kind"]): run for run in validated_runs(record, len(prompts))}
             for kind in ("plain", "spec"):
                 # The same prompt and answers come back often, so each pair is measured once.
                 pairs = {(i, tuple(a), tuple(b)) for seed in (0, 1) for i, a, b in zip(
                     runs[seed, kind]["prompt_indices"], runs[seed, kind]["outputs"],
-                    runs[seed, f"{kind}-small"]["outputs"]) if a != b}
+                    runs[seed, f"{kind}-small"]["outputs"], strict=True) if a != b}
                 pairs = sorted(pairs)
                 rows, _, largest = _compare_outputs(
                     [list(a) for _, a, _ in pairs], [list(b) for _, _, b in pairs],

@@ -3,14 +3,11 @@ import json
 from pathlib import Path
 from statistics import median
 
+from arrival_evidence import SEEDS, SIZE_RUNS, validated_runs
 from report import RESULTS
 
 KINDS = ("plain", "spec")
-SEEDS = (0, 1)
-RUNS = ((0, "plain"), (0, "spec"), (1, "spec"), (1, "plain"))
 SIZE_KINDS = ("plain", "plain-small", "spec", "spec-small")
-SIZE_RUNS = ((0, "plain"), (0, "plain-small"), (0, "spec"), (0, "spec-small"),
-             (1, "spec-small"), (1, "spec"), (1, "plain-small"), (1, "plain"))
 
 
 def _kinds(record):
@@ -30,23 +27,6 @@ def _pair(values):
     return median(values), _percentile(values, 95)
 
 
-def _runs(record):
-    runs = record["runs"]
-    got = [(run["seed"], run["kind"]) for run in runs]
-    if got != list(SIZE_RUNS if record.get("sizes") else RUNS):
-        raise ValueError(f"rate {record['rate']} is missing a run")
-    by_seed = {}
-    for run in runs:
-        by_seed.setdefault(run["seed"], {})[run["kind"]] = run
-    for seed in SEEDS:
-        plain = [row["arrival_seconds"] for row in by_seed[seed]["plain"]["stats"]["prompts"]]
-        for run in by_seed[seed].values():
-            times = [row["arrival_seconds"] for row in run["stats"]["prompts"]]
-            if times != plain or times != run.get("arrivals", times):
-                raise ValueError(f"rate {record['rate']} seed {seed} has different arrivals")
-    return runs
-
-
 def _compare_sizes(runs, kind):
     """The same requests with a fixed batch and with small batches."""
     before, after, differ = [], [], 0
@@ -56,13 +36,13 @@ def _compare_sizes(runs, kind):
         for times, run in ((before, fixed), (after, small)):
             times.extend(row["finish_seconds"] - row["arrival_seconds"]
                          for row in run["stats"]["prompts"])
-        differ += sum(a != b for a, b in zip(fixed["outputs"], small["outputs"]))
+        differ += sum(a != b for a, b in zip(fixed["outputs"], small["outputs"], strict=True))
     return dict(median_speedup=median(before) / median(after), requests=len(before),
-                faster=sum(b > a for b, a in zip(before, after)), outputs_differ=differ)
+                faster=sum(b > a for b, a in zip(before, after, strict=True)), outputs_differ=differ)
 
 
 def summarize_record(record):
-    runs = _runs(record)
+    runs = validated_runs(record)
     summary = dict(rate=record["rate"])
     for kind in _kinds(record):
         kind_runs = [run for run in runs if run["kind"] == kind]
