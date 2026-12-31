@@ -8,7 +8,12 @@ from report import RESULTS
 from report_batch import _mean_pair, _tok_s, _tokens, _validate_comparison, _validate_pair
 
 
-def summarize_record(record, price=4.29):
+def summarize_record(record, price=None):
+    if price is None:
+        gpu = record.get("gpu_name")
+        if gpu not in ("H100", "NVIDIA H100", "NVIDIA H100 80GB HBM3"):
+            raise ValueError(f"Specify --price in dollars per GPU hour for gpu_name={gpu!r}")
+        price = 4.29
     if not math.isfinite(price) or price <= 0:
         raise ValueError("Invalid hourly price")
     groups = {}
@@ -52,7 +57,7 @@ def summarize_record(record, price=4.29):
     return rows
 
 
-def summarize(folder, price=4.29):
+def summarize(folder, price=None):
     files = sorted(Path(folder).glob("g*.json"), key=lambda path: int(path.stem[1:]))
     if not files:
         raise ValueError(f"No guesses result files in {folder}")
@@ -75,7 +80,8 @@ def _show(rows):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--price", type=float, default=4.29)
+    parser.add_argument("--price", type=float,
+                        help="Dollars per GPU hour. Only recognized H100 records default to 4.29.")
     parser.add_argument("--out", default="guesses_summary.json")
     args = parser.parse_args()
     try:
