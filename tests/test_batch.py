@@ -845,3 +845,81 @@ def test_greedy_ids_without_logit_stack(models, monkeypatch, compiled):
     assert torch.equal(actual, expected[:3])
     assert batch_logits.shape[:2] == expected_batch.shape
     assert torch.equal(decoder.propose(*args, return_logits=False), expected_batch)
+
+
+@pytest.mark.parametrize("k", [None, 3, 7])
+@torch.inference_mode()
+def test_compiled_cache_width_switch(models, monkeypatch, k):
+    model, config, draft = models
+    widths = {"_with_features": [], "_propose": []}
+
+    def compile_stub(fn):
+        def call(*args, **kwargs):
+            if fn.__name__ in widths:
+                widths[fn.__name__].append(kwargs.get("width"))
+            return fn(*args, **kwargs)
+        return call
+
+    monkeypatch.setattr(batch, "_compile", compile_stub)
+    monkeypatch.setattr(torch.compiler, "cudagraph_mark_step_begin", lambda: None, raising=False)
+    single = DFlashTarget(model, config.target_layer_ids, 64, block_size=VERIFY_BLOCK_SIZE)
+    prompts = [[3, 7, 11], [2, 8, 1, 5], [6, 7]]
+
+    def run(short):
+        target = BatchTarget(model, config.target_layer_ids, 2, 64, compile=True, short_width=short)
+        options = {}
+        if k:
+            options = dict(draft=BatchDraft(draft, 2, compile=True, short_width=short),
+                           single_draft=draft, k=k)
+        return generate_batch(target, single, prompts, 25, set(), **options)
+
+    expected, _ = run(0)
+    assert set(widths["_with_features"]) == {None}
+    for values in widths.values():
+        values.clear()
+    actual, stats = run(16)
+    assert expected == actual == _plain_outputs(model, prompts, 25, set())
+    assert set(widths["_with_features"]) == {16, None}
+    assert stats["short_target_rounds"] == widths["_with_features"].count(16)
+    if k:
+        assert set(widths["_propose"]) == {16, None}
+        assert stats["short_draft_rounds"] == widths["_propose"].count(16)
+        assert stats["short_target_rounds"] <= stats["short_draft_rounds"]
+
+
+def test_graph_width_boundaries(models, monkeypatch):
+    model, config, draft = models
+    assert [batch._graph_width(n, 144) for n in (None, 143, 144, 145)] == [None, 144, 144, None]
+    assert batch._graph_width(48, 0) is None
+    monkeypatch.setattr(torch._dynamo.config, "cache_size_limit", 8)
+    monkeypatch.setattr(batch, "_compile", lambda fn: fn)
+    BatchTarget(model, config.target_layer_ids, 4, 64, compile=True, sizes=(1, 2, 4),
+                checks=4, short_width=16)
+    assert torch._dynamo.config.cache_size_limit >= 30
+    for bad in (-1, True, 1.5, 64, 65):
+        with pytest.raises(ValueError, match="short_width"):
+            BatchDraft(draft, 2, compile=True, short_width=bad)
+
+
+def test_draft_graph_budget_independent_of_target(models, monkeypatch):
+    _, _, draft = models
+    monkeypatch.setattr(torch._dynamo.config, "cache_size_limit", 8)
+    monkeypatch.setattr(batch, "_compile", lambda fn: fn)
+    BatchDraft(draft, 16, compile=True, sizes=(1, 2, 4, 8), short_width=16)
+    # Five row counts, two cache widths, IDs or full diagnostic logits.
+    assert torch._dynamo.config.cache_size_limit >= 20
+
+
+@pytest.mark.parametrize("k", [3, 7])
+@torch.inference_mode()
+def test_draft_prefix_boundary(models, monkeypatch, k):
+    _, _, draft = models
+    monkeypatch.setattr(batch, "_compile", lambda fn: fn)
+    monkeypatch.setattr(torch.compiler, "cudagraph_mark_step_begin", lambda: None, raising=False)
+    decoder = BatchDraft(draft, 2, compile=True, grouped=True, short_width=16)
+    # One row writes padded context beyond the prefix. The other commits its last slot.
+    args = (torch.tensor([2, 3]), torch.randn(2, k + 1, draft.fc.in_features),
+            torch.tensor([16, 16 - k]), torch.tensor([0, k]))
+    expected = decoder.propose(*args)
+    actual = decoder.propose(*args, width=16)
+    torch.testing.assert_close(actual, expected, atol=1e-5, rtol=1e-5)
