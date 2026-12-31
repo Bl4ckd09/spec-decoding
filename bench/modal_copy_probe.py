@@ -66,7 +66,7 @@ def accept_at(target, draft, prompt_ids, answer_ids):
     counts = []
     for t, token in enumerate(answer):
         seed = torch.tensor([token], device=target.device, dtype=torch.long)
-        proposed = draft.propose(seed, context)[0].tolist()
+        proposed = draft.propose(seed, context, return_logits=False).tolist()
         matched = 0
         for offset, value in enumerate(proposed):
             nxt = t + 1 + offset
@@ -230,7 +230,7 @@ def _run_probe(run_id, problems, cache_vol):
         del logits
 
         def propose():
-            return draft.propose(seed_token, features)
+            return draft.propose(seed_token, features, return_logits=False)
 
         def plain():
             target.crop(len(prefix))

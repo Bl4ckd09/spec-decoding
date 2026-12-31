@@ -170,7 +170,8 @@ def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=No
             return batch_target.step(ids[:rows], pos[:rows])
 
         def run_draft(rows=batch, k=max(ks)):
-            return batch_draft.propose(seeds[:rows], verify[k][2][:rows], lengths[:rows], counts[:rows])
+            return batch_draft.propose(seeds[:rows], verify[k][2][:rows], lengths[:rows], counts[:rows],
+                                       return_logits=False)
 
         for rows in sorted({*sizes, batch}, reverse=True):
             _warm(f"B={rows} plain", lambda: run_plain(rows), require_replay)

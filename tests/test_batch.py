@@ -813,3 +813,35 @@ def test_write_uses_index_put_not_scatter():
         batch._write(cache, positions, states)
     assert not any("scatter" in op for op in recorded.ops)
     assert any("index_put_" in op for op in recorded.ops)
+
+
+@pytest.mark.parametrize("compiled", [False, True])
+@torch.inference_mode()
+def test_greedy_ids_without_logit_stack(models, monkeypatch, compiled):
+    _, _, draft = models
+    decoder = BatchDraft(draft, 2)
+    if compiled:
+        # Exercise the graph output boundary on CPU without CUDA capture.
+        monkeypatch.setattr(torch.compiler, "cudagraph_mark_step_begin", lambda: None, raising=False)
+        draft._compiled = draft.forward
+        decoder._compiled = {2: decoder._propose}
+    args = (torch.tensor([2, 3]), torch.randn(2, 8, draft.fc.in_features),
+            torch.tensor([0, 0]), torch.tensor([2, 1]))
+    seed, features = args[0][:1], args[1][0, :2]
+    draft.length = 0
+    expected, logits = draft.propose(seed, features)
+    expected_batch, batch_logits = decoder.propose(*args)
+    draft.length = 0
+    stack = torch.stack
+
+    def guard(tensors, *args, **kwargs):
+        if tensors[0].is_floating_point() and tensors[0].shape[-1:] == logits.shape[-1:]:
+            pytest.fail("greedy proposal stacked vocabulary logits")
+        return stack(tensors, *args, **kwargs)
+
+    monkeypatch.setattr(torch, "stack", guard)
+    actual, probs = draft.sample(seed, features, 3, 0, None)
+    assert probs is None
+    assert torch.equal(actual, expected[:3])
+    assert batch_logits.shape[:2] == expected_batch.shape
+    assert torch.equal(decoder.propose(*args, return_logits=False), expected_batch)

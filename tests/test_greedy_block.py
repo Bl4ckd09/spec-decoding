@@ -43,11 +43,11 @@ class Draft:
     def prefill(self, features):
         pass
 
-    def propose(self, seed, features, noise=None):
+    def propose(self, seed, features, noise=None, *, return_logits=True):
         # Propose the next seven tokens. Force rejection at position three.
         ids = (seed + torch.arange(1, 8)) % 16
         ids[3] = (ids[3] + 1) % 16
-        return ids, torch.eye(16)[ids]
+        return (ids, torch.eye(16)[ids]) if return_logits else ids
 
 
 class FlashDraft(Draft):
