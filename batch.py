@@ -371,6 +371,8 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
     if type(prefill_rows) is not int or prefill_rows not in PREFILL_ROWS:
         raise ValueError(f"prefill_rows must be one of {PREFILL_ROWS}")
     batch, device = target.batch, target.device
+    if batch < 1:
+        raise ValueError("batch must have at least one slot")
     if type(refill_at) is not int or not 1 <= refill_at <= batch:
         raise ValueError(f"refill_at must be an int from 1 to {batch}")
     if (prefill_rows, refill_at) != (4, 1):
@@ -388,8 +390,6 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
             raise ValueError("prompt_ids must be a nonempty token sequence")
         if len(prompt) + max_new + VERIFY_BLOCK_SIZE > capacity:
             raise ValueError("prompt and generation exceed max_len")
-    if batch < 1:
-        raise ValueError("batch must have at least one slot")
     if sizes is not None:
         sizes = sorted(set(sizes))
         if not sizes or sizes[0] < 1 or sizes[-1] != batch:
