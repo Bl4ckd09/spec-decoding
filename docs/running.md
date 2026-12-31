@@ -37,6 +37,7 @@ Run these from the repo root.
     uv run modal run bench/modal_probe_attention.py::full    # about 6 min on 2 H100s
     uv run modal run bench/modal_probe_attention.py::queue   # about 5 min on 3 H100s
     uv run modal run bench/modal_probe_attention.py::fewer   # about 17 min on 2 H100s
+    uv run modal run bench/modal_probe_attention.py::fewer --gpu L4 --sizes 32x384 --ks 3,7   # about 15 min, or A100 with 64x768
     uv run python bench/report_guesses.py results/<guesses run folder>
     uv run modal run bench/modal_profile_gap.py              # about 5 min on an H100
     uv run python bench/report_profile_gap.py results/<profile-gap run folder>
