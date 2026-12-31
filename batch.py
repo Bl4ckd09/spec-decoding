@@ -369,10 +369,12 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
     if arrivals is not None:
         arrivals = _check_arrivals(arrivals, len(prompts))
     eos_ids = set(eos_ids)
+    # Both caches receive padded verification blocks. The smaller one bounds the run.
+    capacity = min(target.max_len, draft.draft.max_len) if draft is not None else target.max_len
     for prompt in prompts:
         if not prompt:
             raise ValueError("prompt_ids must be a nonempty token sequence")
-        if len(prompt) + max_new + VERIFY_BLOCK_SIZE > target.max_len:
+        if len(prompt) + max_new + VERIFY_BLOCK_SIZE > capacity:
             raise ValueError("prompt and generation exceed max_len")
     batch, device = target.batch, target.device
     if batch < 1:
@@ -482,7 +484,7 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
                 group = chosen[offset:offset + 4]
                 lengths = [len(prompts[index]) for _, index in group]
                 longest = max(lengths)
-                compiled = longest <= PREFILL_LENGTH
+                compiled = longest <= PREFILL_LENGTH <= capacity
                 width = PREFILL_LENGTH if compiled else longest
                 rows_n = len(group)
                 if compiled and target._prefill_compiled is not None:

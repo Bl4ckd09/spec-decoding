@@ -923,3 +923,26 @@ def test_draft_prefix_boundary(models, monkeypatch, k):
     expected = decoder.propose(*args)
     actual = decoder.propose(*args, width=16)
     torch.testing.assert_close(actual, expected, atol=1e-5, rtol=1e-5)
+
+
+@pytest.mark.parametrize("target_capacity,draft_capacity", [(28, None), (28, 28), (64, 28)])
+@pytest.mark.parametrize("sizes", [None, (1, 2, 4)])
+@torch.inference_mode()
+def test_grouped_prefill_fits_short_cache(models, target_capacity, draft_capacity, sizes):
+    model, config, _ = models
+    target = BatchTarget(model, config.target_layer_ids, 4, target_capacity)
+    single = DFlashTarget(model, config.target_layer_ids, target_capacity,
+                          block_size=VERIFY_BLOCK_SIZE)
+    options = {}
+    if draft_capacity:
+        draft = DSparkDraft(config, model, max_len=draft_capacity).eval()
+        options = dict(draft=BatchDraft(draft, 4), single_draft=draft)
+    prompts = [[3], [5, 7], [9], [4, 2], [8]]
+    # Two prompt positions, 18 new tokens and eight verification positions.
+    for limit in (1, 18):
+        outputs, _ = generate_batch(target, single, prompts, limit, set(), sizes=sizes,
+                                    batch_prefill=True, **options)
+        assert outputs == _plain_outputs(model, prompts, limit, set())
+    with pytest.raises(ValueError, match="max_len"):
+        generate_batch(target, single, prompts, 19, set(), sizes=sizes,
+                       batch_prefill=True, **options)
