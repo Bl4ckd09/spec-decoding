@@ -69,3 +69,36 @@ def test_batch_rejects_stale_metadata(field):
         record["differences"][0][field] += 1
     with pytest.raises(ValueError):
         report_batch.summarize_record(record)
+
+
+@pytest.mark.parametrize("gpu", ["NVIDIA L4", "NVIDIA A100 40GB", "H1000", None])
+def test_guesses_need_price_without_known_h100(record, gpu):
+    if gpu is None:
+        del record["gpu_name"]
+    else:
+        record["gpu_name"] = gpu
+    with pytest.raises(ValueError, match="--price"):
+        report_guesses.summarize_record(record)
+
+
+def test_guess_cli_requires_price_before_writing(record, tmp_path, monkeypatch, capsys):
+    record["gpu_name"] = "NVIDIA L4"
+    folder = tmp_path / "run"
+    folder.mkdir()
+    (folder / "g64.json").write_text(json.dumps(record))
+    monkeypatch.setattr(report_guesses, "RESULTS", tmp_path)
+    argv = ["report_guesses.py", str(folder)]
+    monkeypatch.setattr("sys.argv", argv)
+    output = tmp_path / "guesses_summary.json"
+    output.write_text("previous report")
+    with pytest.raises(SystemExit) as exc:
+        report_guesses.main()
+    assert exc.value.code == 1
+    assert "--price" in capsys.readouterr().err
+    assert output.read_text() == "previous report"
+
+    monkeypatch.setattr("sys.argv", [*argv, "--price", "0.74"])
+    report_guesses.main()
+    for row in json.loads(output.read_text()):
+        expected = 0.74 * 1_000_000 / (row["total_tok_s"][0] * 3600)
+        assert row["dollars_per_million_tokens"] == pytest.approx(expected)
