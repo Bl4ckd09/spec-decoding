@@ -8,15 +8,15 @@ from report_guesses import summarize_record
 
 def _run(k, seconds, row_rounds):
     # Two outputs of 50 tokens each: 100 tokens, 98 of them from decode rounds.
-    return dict(kind="plain" if k is None else "spec", k=k, outputs=[[1] * 50, [2] * 50],
-                stats=dict(total_seconds=seconds, row_rounds=row_rounds))
+    return dict(kind="plain" if k is None else "spec", k=k, outputs=[[3 if k == 3 else 1] * 50, [2] * 50],
+                stats=dict(prompts=[dict(tokens=50)] * 2, total_seconds=seconds, row_rounds=row_rounds))
 
 
 def test_report_hand_checked():
     record = dict(batch=2, requests=2, runs=[
         _run(None, 2.0, 98), _run(3, 1.0, 49), _run(7, 4.0, 49),
         _run(7, 4.0, 49), _run(3, 0.5, 49), _run(None, 1.0, 98),
-    ], compare={"3": dict(n_differ=1, max_logit_gap=0.25), "7": dict(n_differ=0, max_logit_gap=None)})
+    ], compare={"3": dict(spec_runs_equal=True, n_differ=1, max_logit_gap=0.25), "7": dict(spec_runs_equal=True, n_differ=0, max_logit_gap=None)})
     plain, three, seven = summarize_record(record, price=3.6)
     assert [plain["k"], three["k"], seven["k"]] == [None, 3, 7]
     assert plain["total_tok_s"] == (75.0, [50.0, 100.0])

@@ -301,7 +301,10 @@ def test_dspark_greedy_tied_logits_uses_drafted_token(monkeypatch):
     prob_pick = _prob(tied_logits[:1], 0).argmax(dim=-1).item()
     drafted_token = 2 if prob_pick == 1 else 1
     drafted_tokens = torch.full((BLOCK_SIZE,), drafted_token, dtype=torch.long)
-    monkeypatch.setattr(draft, "propose", lambda seed, features, noise=None: (drafted_tokens, tied_logits))
+    def tied_proposal(seed, features, noise=None, *, return_logits=True):
+        return (drafted_tokens, tied_logits) if return_logits else drafted_tokens
+
+    monkeypatch.setattr(draft, "propose", tied_proposal)
 
     target_logits = torch.full((7, 7), -10.0)
     target_logits[:, prob_pick] = 0.0

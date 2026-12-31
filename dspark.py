@@ -57,7 +57,7 @@ class DSparkDraft(DFlashDraft):
             else:
                 print(f"DSpark {name}: kept checkpoint weights")
 
-    def forward(self, seed, features, context_positions, block_positions, noise=None, *, width=None):
+    def forward(self, seed, features, context_positions, block_positions, noise=None, return_logits=True, *, width=None):
         hidden = self._backbone(self.embed_tokens, seed, features, context_positions, block_positions, width=width)
         base_logits = self.lm_head(self.norm(hidden))
         previous = seed
@@ -67,24 +67,24 @@ class DSparkDraft(DFlashDraft):
             scores = logits if noise is None else logits.float() + noise[i]
             previous = scores.argmax().reshape(1)
             tokens.append(previous)
-            corrected.append(logits)
-        return torch.cat(tokens), torch.stack(corrected)
+            if return_logits:
+                corrected.append(logits)
+        ids = torch.cat(tokens)
+        return (ids, torch.stack(corrected)) if return_logits else ids
 
     def gumbel_noise(self, gen):
         return torch.empty((BLOCK_SIZE, self.lm_head.out_features), device=self.device,
                            dtype=torch.float32).exponential_(generator=gen).log_().neg_()
 
-    def propose(self, seed, features, noise=None):
-        return self._run_proposal(seed, features, noise)
+    def propose(self, seed, features, noise=None, *, return_logits=True):
+        return self._run_proposal(seed, features, noise, return_logits)
 
     def sample(self, seed, features, count, temperature, gen):
-        noise = self.gumbel_noise(gen).mul_(temperature) if temperature > 0 else None
-        tokens, logits = self.propose(seed, features, noise)
-        drafted = tokens[:count]
         if temperature == 0:
-            # Preserve the proposal's tie-breaking. Greedy verification only needs IDs.
-            return drafted, None
-        return drafted, _prob(logits[:count], temperature)
+            return self.propose(seed, features, return_logits=False)[:count], None
+        noise = self.gumbel_noise(gen).mul_(temperature)
+        tokens, logits = self.propose(seed, features, noise)
+        return tokens[:count], _prob(logits[:count], temperature)
 
 
 def generate_dspark(target, draft, prompt_ids, max_new, k, temperature, gen, eos_ids,

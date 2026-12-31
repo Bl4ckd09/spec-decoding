@@ -1,10 +1,12 @@
 import json
 import random
 from datetime import datetime, timezone
+from math import isfinite
 from uuid import uuid4
 
 import modal
 
+from arrival_evidence import SEEDS, check_rate
 from modal_app import DATA, ROOT, _download_results, gpu_options, volume
 from modal_batch import batch_bf16, batch_cpu, load_and_warm_batch
 from modal_dflash import CACHE
@@ -20,8 +22,8 @@ SIZES = (1, 2, 4, 8, 16)
 SIZE_RUNS = ((0, "plain"), (0, "plain-small"), (0, "spec"), (0, "spec-small"),
              (1, "spec-small"), (1, "spec"), (1, "plain-small"), (1, "plain"))
 
-arrivals_cpu = batch_cpu.add_local_python_source("modal_batch")
-arrivals_bf16 = batch_bf16.add_local_python_source("modal_batch")
+arrivals_cpu = batch_cpu.add_local_python_source("modal_batch", "arrival_evidence")
+arrivals_bf16 = batch_bf16.add_local_python_source("modal_batch", "arrival_evidence")
 arrivals_gpu_options = {
     **gpu_options,
     "timeout": 7200,
@@ -32,11 +34,14 @@ arrivals_gpu_options = {
 
 
 def make_arrivals(n, rate, seed):
+    check_rate(rate)
     rng = random.Random(seed)
     times = [0.0]
     stamp = 0.0
     for _ in range(n - 1):
         stamp += rng.expovariate(rate)
+        if not isfinite(stamp):
+            raise ValueError("Arrival schedule exceeds finite time range")
         times.append(stamp)
     return times
 
@@ -54,15 +59,21 @@ def make_requests(prompts, n, seed):
 
 def _parse_rates(rates):
     values = [float(part) for part in str(rates).split(",") if part.strip()]
-    if not values or any(value <= 0 or value != value for value in values):
-        raise ValueError(f"rates must be positive numbers, got {rates!r}")
+    for rate in values:
+        check_rate(rate)
+    if not values or len(set(values)) != len(values):
+        raise ValueError("Expected distinct arrival rates, one per result file")
     return values
 
 
 def _validate(rates, n):
     if n < 1:
         raise ValueError(f"n must be >= 1, got {n}")
-    return _parse_rates(rates)
+    selected = _parse_rates(rates)
+    for rate in selected:
+        for seed in SEEDS:
+            make_arrivals(n, rate, seed)  # Reject overflow before dispatch.
+    return selected
 
 
 @app.function(image=arrivals_cpu, volumes=gpu_options["volumes"], timeout=3600, memory=32768)
@@ -128,6 +139,7 @@ def measure_gaps(run_id: str, prompts: list):
     import torch
     from dflash import DFlashTarget
     from dspark import VERIFY_BLOCK_SIZE
+    from arrival_evidence import validated_runs
     from modal_batch import _compare_outputs
     from modal_dflash import MAX_LEN
     from probe_batch import load_target
@@ -139,12 +151,13 @@ def measure_gaps(run_id: str, prompts: list):
     with torch.inference_mode():
         single = DFlashTarget(model, layer_ids, MAX_LEN, compile=False, block_size=VERIFY_BLOCK_SIZE)
         for path in sorted(folder.glob("r*.json")):
-            runs = {(run["seed"], run["kind"]): run for run in json.loads(path.read_text())["runs"]}
+            record = json.loads(path.read_text())
+            runs = {(run["seed"], run["kind"]): run for run in validated_runs(record, len(prompts))}
             for kind in ("plain", "spec"):
                 # The same prompt and answers come back often, so each pair is measured once.
                 pairs = {(i, tuple(a), tuple(b)) for seed in (0, 1) for i, a, b in zip(
                     runs[seed, kind]["prompt_indices"], runs[seed, kind]["outputs"],
-                    runs[seed, f"{kind}-small"]["outputs"]) if a != b}
+                    runs[seed, f"{kind}-small"]["outputs"], strict=True) if a != b}
                 pairs = sorted(pairs)
                 rows, _, largest = _compare_outputs(
                     [list(a) for _, a, _ in pairs], [list(b) for _, _, b in pairs],
