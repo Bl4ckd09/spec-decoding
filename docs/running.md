@@ -39,6 +39,8 @@ Run these from the repo root.
     uv run modal run bench/modal_probe_attention.py::fewer   # about 17 min on 2 H100s
     uv run modal run bench/modal_probe_attention.py::fewer --gpu L4 --sizes 32x384 --ks 3,7   # about 15 min, or A100 with 64x768
     uv run python bench/report_guesses.py results/<guesses run folder>
+    OLD_REF=9fd6042 NEW_REF=6a7c6e4 uv run modal run bench/modal_old_new.py   # two commits, about 9 min on an H100
+    uv run python bench/report_old_new.py results/<oldnew run folder>
     uv run modal run bench/modal_profile_gap.py              # about 5 min on an H100
     uv run python bench/report_profile_gap.py results/<profile-gap run folder>
     uv run modal run bench/modal_change_gaps.py --old <folders> --new <folders>   # about 2 min on an L4
