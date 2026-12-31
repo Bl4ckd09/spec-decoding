@@ -375,6 +375,8 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
         if len(prompt) + max_new + VERIFY_BLOCK_SIZE > target.max_len:
             raise ValueError("prompt and generation exceed max_len")
     batch, device = target.batch, target.device
+    if batch < 1:
+        raise ValueError("batch must have at least one slot")
     if sizes is not None:
         sizes = sorted(set(sizes))
         if not sizes or sizes[0] < 1 or sizes[-1] != batch:
@@ -458,6 +460,9 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
             if done:
                 outputs[index] = state["tokens"]
                 finish[index] = _clock(device) - start
+                # With arrivals, spend at most one prefill per free slot before decoding.
+                if track:
+                    return
                 continue
             slots[row] = state
             return
@@ -515,6 +520,9 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
                         finish[index] = _clock(device) - start
                         continue
                     slots[row] = state
+            if track:
+                # Reusing a slot freed by immediate EOS can drain an entire burst.
+                return
 
     def fill_free():
         if batch_prefill:
@@ -541,12 +549,9 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
         stats["slot_rounds"] += size
         return size
 
-    wait_for_arrival() if track else None
-    if batch_prefill:
-        fill_groups()
-    else:
-        for row in range(batch):
-            refill(row)
+    if track:
+        wait_for_arrival()
+    fill_free()
 
     while any(slot is not None for slot in slots) or (track and queue):
         if track and not any(slot is not None for slot in slots):
@@ -620,15 +625,13 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
                 outputs[slot["index"]] = slot["tokens"]
                 finish[slot["index"]] = _clock(device) - start
                 finished.append(row)
-        if batch_prefill:
+        if track or batch_prefill:
             for row in finished:
                 slots[row] = None
-            fill_groups()
+            fill_free()
         else:
             for row in finished:
                 refill(row)
-            if track:
-                fill_free()
 
     stats["total_seconds"] = _clock(device) - start
     idle = stats["idle_seconds"] if track else 0.0
