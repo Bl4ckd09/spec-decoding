@@ -1,0 +1,222 @@
+[
+  {
+    "batch": 64,
+    "requests": 768,
+    "kind": "plain",
+    "prefill_rows": 4,
+    "refill_at": 1,
+    "total_tok_s": [
+      6536.564563834962,
+      [
+        6527.804046509376,
+        6545.3250811605485
+      ]
+    ],
+    "ratio": 1.0,
+    "prompt_reads": 200.0,
+    "prompts_per_read": 3.84,
+    "prefill_seconds": 2.1405651600001505,
+    "decode_seconds": 12.788404687999858,
+    "mean_active_slots": 63.52755905511811,
+    "n_differ": 0,
+    "max_logit_gap": null
+  },
+  {
+    "batch": 64,
+    "requests": 768,
+    "kind": "plain",
+    "prefill_rows": 8,
+    "refill_at": 1,
+    "total_tok_s": [
+      6819.805198150574,
+      [
+        6814.676120908156,
+        6824.934275392991
+      ]
+    ],
+    "ratio": 1.043331727476954,
+    "prompt_reads": 106.0,
+    "prompts_per_read": 7.245283018867925,
+    "prefill_seconds": 1.5219692095000852,
+    "decode_seconds": 12.786951992999931,
+    "mean_active_slots": 63.52755905511811,
+    "n_differ": 414,
+    "max_logit_gap": 0.25
+  },
+  {
+    "batch": 64,
+    "requests": 768,
+    "kind": "plain",
+    "prefill_rows": 4,
+    "refill_at": 4,
+    "total_tok_s": [
+      6582.416241152385,
+      [
+        6580.232850966355,
+        6584.599631338414
+      ]
+    ],
+    "ratio": 1.0070146445995665,
+    "prompt_reads": 192.0,
+    "prompts_per_read": 4.0,
+    "prefill_seconds": 2.057096667000266,
+    "decode_seconds": 12.767856231999744,
+    "mean_active_slots": 63.52755905511811,
+    "n_differ": 4,
+    "max_logit_gap": 0.125
+  },
+  {
+    "batch": 64,
+    "requests": 768,
+    "kind": "plain",
+    "prefill_rows": 8,
+    "refill_at": 8,
+    "total_tok_s": [
+      6874.497094254473,
+      [
+        6872.133745921623,
+        6876.8604425873245
+      ]
+    ],
+    "ratio": 1.0516987979112453,
+    "prompt_reads": 96.0,
+    "prompts_per_read": 8.0,
+    "prefill_seconds": 1.4248712390000264,
+    "decode_seconds": 12.770205170999958,
+    "mean_active_slots": 63.52755905511811,
+    "n_differ": 430,
+    "max_logit_gap": 0.25
+  },
+  {
+    "batch": 64,
+    "requests": 768,
+    "kind": "plain",
+    "prefill_rows": 16,
+    "refill_at": 16,
+    "total_tok_s": [
+      6937.623767293708,
+      [
+        6942.012159395113,
+        6933.235375192303
+      ]
+    ],
+    "ratio": 1.0613562674310137,
+    "prompt_reads": 48.0,
+    "prompts_per_read": 16.0,
+    "prefill_seconds": 1.2371212599999524,
+    "decode_seconds": 12.768832671500064,
+    "mean_active_slots": 63.25459317585302,
+    "n_differ": 463,
+    "max_logit_gap": 0.25
+  },
+  {
+    "batch": 64,
+    "requests": 768,
+    "kind": "spec",
+    "prefill_rows": 4,
+    "refill_at": 1,
+    "total_tok_s": [
+      8296.68209226297,
+      [
+        8310.297455452592,
+        8283.06672907335
+      ]
+    ],
+    "ratio": 1.0,
+    "prompt_reads": 380.0,
+    "prompts_per_read": 2.0210526315789474,
+    "prefill_seconds": 3.970758311999802,
+    "decode_seconds": 7.7910835565001975,
+    "mean_active_slots": 60.598930481283425,
+    "n_differ": 0,
+    "max_logit_gap": null
+  },
+  {
+    "batch": 64,
+    "requests": 768,
+    "kind": "spec",
+    "prefill_rows": 8,
+    "refill_at": 1,
+    "total_tok_s": [
+      8431.43701544671,
+      [
+        8414.59993137189,
+        8448.27409952153
+      ]
+    ],
+    "ratio": 1.0162420256296676,
+    "prompt_reads": 357.0,
+    "prompts_per_read": 2.1512605042016806,
+    "prefill_seconds": 3.8118460079999323,
+    "decode_seconds": 7.761553514500051,
+    "mean_active_slots": 60.72192513368984,
+    "n_differ": 205,
+    "max_logit_gap": 0.25
+  },
+  {
+    "batch": 64,
+    "requests": 768,
+    "kind": "spec",
+    "prefill_rows": 4,
+    "refill_at": 4,
+    "total_tok_s": [
+      9319.88319558434,
+      [
+        9327.48826436731,
+        9312.27812680137
+      ]
+    ],
+    "ratio": 1.1233265408922382,
+    "prompt_reads": 239.0,
+    "prompts_per_read": 3.213389121338912,
+    "prefill_seconds": 2.5979837064999316,
+    "decode_seconds": 7.872540755000074,
+    "mean_active_slots": 59.691901408450704,
+    "n_differ": 138,
+    "max_logit_gap": 0.25
+  },
+  {
+    "batch": 64,
+    "requests": 768,
+    "kind": "spec",
+    "prefill_rows": 8,
+    "refill_at": 8,
+    "total_tok_s": [
+      9815.181556911584,
+      [
+        9819.900529897648,
+        9810.46258392552
+      ]
+    ],
+    "ratio": 1.1830249065544747,
+    "prompt_reads": 126.0,
+    "prompts_per_read": 6.095238095238095,
+    "prefill_seconds": 1.7737428510001791,
+    "decode_seconds": 8.165352211499851,
+    "mean_active_slots": 57.981260647359456,
+    "n_differ": 461,
+    "max_logit_gap": 0.25
+  },
+  {
+    "batch": 64,
+    "requests": 768,
+    "kind": "spec",
+    "prefill_rows": 16,
+    "refill_at": 16,
+    "total_tok_s": [
+      9571.184702415449,
+      [
+        9566.382658392173,
+        9575.986746438723
+      ]
+    ],
+    "ratio": 1.1536159389957836,
+    "prompt_reads": 68.0,
+    "prompts_per_read": 11.294117647058824,
+    "prefill_seconds": 1.4584149579999917,
+    "decode_seconds": 8.699159835000017,
+    "mean_active_slots": 53.90415335463259,
+    "n_differ": 475,
+    "max_logit_gap": 0.25
+  }
+]

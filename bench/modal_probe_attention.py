@@ -246,3 +246,133 @@ def fewer(sizes: str = "64x768,128x1536", ks: str = "2,3,4,7", gpu: str = "H100"
         for path in local.glob("*.json"):
             path.write_text(json.dumps(json.loads(path.read_text())) + "\n")
         print(f"Results: {local}")
+
+
+def _parse_group_settings(settings, batch):
+    from batch import PREFILL_ROWS
+
+    parsed = []
+    try:
+        items = [item.split(":") for item in str(settings).split(",") if item.strip()]
+        parsed = [(int(rows), int(refill)) for rows, refill in items]
+    except ValueError as error:
+        raise ValueError(f"settings must be prefill_rows:refill_at pairs, got {settings!r}") from error
+    if not parsed or len(set(parsed)) != len(parsed):
+        raise ValueError(f"settings must be different prefill_rows:refill_at pairs, got {settings!r}")
+    for rows, refill in parsed:
+        if rows not in PREFILL_ROWS:
+            raise ValueError(f"prefill_rows must be one of {PREFILL_ROWS}, got {rows}")
+        if not 1 <= refill <= batch:
+            raise ValueError(f"refill_at must be an int from 1 to {batch}, got {refill}")
+    return parsed
+
+
+def _compare_reused(base, other, tokens, single_target, model):
+    cache = {}
+    differences, n_differ, max_gap = [], 0, None
+    for prompt, left, right in zip(tokens, base, other):
+        if left == right:
+            continue
+        n_differ += 1
+        key = (tuple(prompt), tuple(left), tuple(right))
+        if key not in cache:
+            rows, _, gap = _compare_outputs([left], [right], [prompt], single_target, model)
+            cache[key] = (rows[0], gap)
+        row, gap = cache[key]
+        differences.append(row)
+        max_gap = gap if max_gap is None else max(max_gap, gap)
+    return differences, n_differ, max_gap
+
+
+@app.function(image=image, **{**batch_gpu_options, "gpu": "H100",
+                              "volumes": {str(DATA): volume, CACHE: compile_cache}})
+def prefill_groups(run_id: str, prompts: list, batch: int, requests: int, k: int, settings: list):
+    """Plain decoding and speculation for each prefill group setting, in one container."""
+    from batch import PREFILL_LENGTH, PREFILL_ROWS, generate_batch
+
+    loaded = load_and_warm_batch(prompts, batch, False, "bf16", compile_cache,
+                                 warm_prefill=True, grouped=True, ks=[k],
+                                 prefill_rows=max(rows for rows, _ in settings))
+    torch, sync, check_graphs = loaded["torch"], loaded["sync"], loaded["check_graphs"]
+    folder = DATA / "results" / run_id
+    folder.mkdir(parents=True, exist_ok=True)
+    record = dict(batch=batch, requests=requests, k=k, settings=settings,
+                  gpu_name=torch.cuda.get_device_name(),
+                  cache_capacity=loaded["batch_target"].max_len, prefill_ms={}, runs=[], compare={})
+
+    def save():
+        (folder / f"p{batch}.json").write_text(json.dumps(record, indent=2) + "\n")
+        volume.commit()
+
+    tokens = [ids for _, _, ids in _cycle_prompts(prompts, requests)]
+    with torch.inference_mode():
+        with torch.compiler.set_stance("fail_on_recompile"):
+            for rows in PREFILL_ROWS:
+                if rows > min(batch, max(rows for rows, _ in settings)):
+                    continue
+                ids = torch.zeros(rows, PREFILL_LENGTH, device=loaded["model"].device, dtype=torch.long)
+                lengths = torch.full((rows,), PREFILL_LENGTH, device=ids.device, dtype=torch.long)
+                row_ids = torch.arange(rows, device=ids.device)
+
+                def run_prefill(ids=ids, lengths=lengths, row_ids=row_ids):
+                    _, features = loaded["batch_target"].prefill(ids, lengths, row_ids)
+                    loaded["batch_draft"].prefill(features, row_ids)
+                    return features
+
+                record["prefill_ms"][rows] = median(
+                    [_measure(sync, check_graphs, run_prefill) for _ in range(STEP_REPEATS)])
+            torch.cuda.reset_peak_memory_stats()
+            order = [(kind, setting) for setting in settings for kind in ("plain", "spec")]
+            for kind, (prefill_rows, refill_at) in (*order, *reversed(order)):
+                spec = {} if kind == "plain" else dict(
+                    draft=loaded["batch_draft"], single_draft=loaded["single_draft"], k=k)
+                outputs, stats = generate_batch(
+                    loaded["batch_target"], loaded["single_target"], tokens, loaded["limit"],
+                    loaded["eos"], batch_prefill=True, prefill_rows=prefill_rows,
+                    refill_at=refill_at, **spec)
+                sync()
+                check_graphs()
+                record["runs"].append(dict(kind=kind, k=None if kind == "plain" else k,
+                                           prefill_rows=prefill_rows, refill_at=refill_at,
+                                           outputs=outputs, stats=stats))
+                save()
+        base_rows, base_refill = settings[0]
+        for kind in ("plain", "spec"):
+            base = next(run["outputs"] for run in record["runs"]
+                        if run["kind"] == kind and (run["prefill_rows"], run["refill_at"])
+                        == (base_rows, base_refill))
+            record["compare"][kind] = {}
+            for prefill_rows, refill_at in settings:
+                first, second = (run["outputs"] for run in record["runs"]
+                                 if run["kind"] == kind
+                                 and (run["prefill_rows"], run["refill_at"]) == (prefill_rows, refill_at))
+                differences, n_differ, max_gap = _compare_reused(
+                    base, first, tokens, loaded["single_target"], loaded["model"])
+                record["compare"][kind][f"{prefill_rows}:{refill_at}"] = dict(
+                    differences=differences, n_differ=n_differ, max_logit_gap=max_gap,
+                    runs_equal=first == second)
+        record["peak_memory_bytes"] = torch.cuda.max_memory_allocated()
+        save()
+    compile_cache.commit()
+
+
+@app.local_entrypoint()
+def groups(sizes: str = "64x768", k: int = 3, settings: str = "4:1,8:1,4:4,8:8,16:16"):
+    if type(k) is not int or not 1 <= k < VERIFY:
+        raise ValueError(f"k must be an int from 1 to {VERIFY - 1}, got {k!r}")
+    pairs = [tuple(int(part) for part in item.split("x")) for item in sizes.split(",")]
+    parsed = [_parse_group_settings(settings, batch) for batch, _ in pairs]
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    run_id = f"prefillgroups-H100-{stamp}-{uuid4().hex[:8]}"
+    try:
+        prompts = prepare.remote()
+        list(prefill_groups.starmap([
+            (run_id, prompts, batch, requests, k, setting)
+            for (batch, requests), setting in zip(pairs, parsed)]))
+    finally:
+        local = ROOT / "results" / run_id
+        local.mkdir(parents=True, exist_ok=True)
+        _download_results(run_id, local)
+        for path in local.glob("*.json"):
+            path.write_text(json.dumps(json.loads(path.read_text())) + "\n")
+        print(f"Results: {local}")

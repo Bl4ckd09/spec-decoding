@@ -9,7 +9,7 @@ from dflash import _PrefixCache, _cache_keyword, _compile, _rotate
 from dspark import BLOCK_SIZE, VERIFY_BLOCK_SIZE
 from grouped import grouped_attention
 
-PREFILL_ROWS = (1, 4)
+PREFILL_ROWS = (1, 4, 8, 16)
 PREFILL_LENGTH = 64
 
 
@@ -107,7 +107,8 @@ class BatchTarget:
             # The wrappers share one PyTorch limit, and each size has a plain graph and one per check width.
             config = torch._dynamo.config
             graphs = (1 + checks) * len({*sizes, batch}) * (2 if short_width else 1)
-            config.cache_size_limit = max(config.cache_size_limit, graphs + 2)
+            # Target and draft each compile one prefill graph per PREFILL_ROWS entry.
+            config.cache_size_limit = max(config.cache_size_limit, graphs + 2 * len(PREFILL_ROWS))
         self._compiled = ({size: _compile(self._with_features) for size in {*sizes, batch}}
                           if compile else None)
         self._prefill_compiled = (
@@ -359,13 +360,26 @@ def _check_arrivals(arrivals, n):
 
 @torch.inference_mode()
 def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None, single_draft=None,
-                   arrivals=None, batch_prefill=False, sizes=None, k=BLOCK_SIZE):
+                   arrivals=None, batch_prefill=False, sizes=None, k=BLOCK_SIZE,
+                   prefill_rows=4, refill_at=1):
     if (draft is None) != (single_draft is None):
         raise ValueError("draft and single_draft must both be given or both omitted")
     if isinstance(k, bool) or not isinstance(k, int) or not 1 <= k <= BLOCK_SIZE:
         raise ValueError(f"k must be an int between 1 and {BLOCK_SIZE}")
     if max_new < 0:
         raise ValueError("max_new must be nonnegative")
+    if type(prefill_rows) is not int or prefill_rows not in PREFILL_ROWS:
+        raise ValueError(f"prefill_rows must be one of {PREFILL_ROWS}")
+    batch, device = target.batch, target.device
+    if batch < 1:
+        raise ValueError("batch must have at least one slot")
+    if type(refill_at) is not int or not 1 <= refill_at <= batch:
+        raise ValueError(f"refill_at must be an int from 1 to {batch}")
+    if (prefill_rows, refill_at) != (4, 1):
+        if not batch_prefill:
+            raise ValueError("prefill_rows and refill_at need batch_prefill")
+        if arrivals is not None or sizes is not None:
+            raise ValueError("prefill_rows and refill_at cannot be used with arrivals or sizes")
     if arrivals is not None:
         arrivals = _check_arrivals(arrivals, len(prompts))
     eos_ids = set(eos_ids)
@@ -376,9 +390,6 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
             raise ValueError("prompt_ids must be a nonempty token sequence")
         if len(prompt) + max_new + VERIFY_BLOCK_SIZE > capacity:
             raise ValueError("prompt and generation exceed max_len")
-    batch, device = target.batch, target.device
-    if batch < 1:
-        raise ValueError("batch must have at least one slot")
     if sizes is not None:
         sizes = sorted(set(sizes))
         if not sizes or sizes[0] < 1 or sizes[-1] != batch:
@@ -392,7 +403,7 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
     if sizes is not None:
         stats.update(slot_rounds=0, moves=0)
     if batch_prefill:
-        stats["prefill_groups"] = 0
+        stats.update(prefill_groups=0, prefill_rows=prefill_rows, refill_at=refill_at)
     outputs = [None] * len(prompts)
     finish = [None] * len(prompts)
     track = arrivals is not None
@@ -480,15 +491,15 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
                 chosen.append((free.pop(0), queue.pop(0)))
             if not chosen:
                 return
-            for offset in range(0, len(chosen), 4):
-                group = chosen[offset:offset + 4]
+            for offset in range(0, len(chosen), prefill_rows):
+                group = chosen[offset:offset + prefill_rows]
                 lengths = [len(prompts[index]) for _, index in group]
                 longest = max(lengths)
                 compiled = longest <= PREFILL_LENGTH <= capacity
                 width = PREFILL_LENGTH if compiled else longest
                 rows_n = len(group)
                 if compiled and target._prefill_compiled is not None:
-                    rows_n = 1 if rows_n == 1 else 4
+                    rows_n = next(rows for rows in PREFILL_ROWS if rows >= rows_n)
                 # Spare rows repeat the first one.
                 padded = group + group[:1] * (rows_n - len(group))
                 ids = torch.tensor([list(prompts[index]) + [0] * (width - len(prompts[index]))
@@ -526,8 +537,17 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
                 # Reusing a slot freed by immediate EOS can drain an entire burst.
                 return
 
+    first_fill = True
+
     def fill_free():
+        nonlocal first_fill
         if batch_prefill:
+            free = sum(slot is None for slot in slots)
+            # The first fill is never delayed. Later, wait until enough slots are free.
+            if (not first_fill and queue and any(slot is not None for slot in slots)
+                    and free < min(refill_at, len(queue))):
+                return
+            first_fill = False
             fill_groups()
             return
         for row in range(batch):
@@ -555,9 +575,10 @@ def generate_batch(target, single_target, prompts, max_new, eos_ids, draft=None,
         wait_for_arrival()
     fill_free()
 
-    while any(slot is not None for slot in slots) or (track and queue):
-        if track and not any(slot is not None for slot in slots):
-            wait_for_arrival()
+    while any(slot is not None for slot in slots) or ((track or batch_prefill) and queue):
+        if not any(slot is not None for slot in slots):
+            if track:
+                wait_for_arrival()
             fill_free()
             continue
         size = batch if sizes is None else pack()

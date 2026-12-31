@@ -103,7 +103,8 @@ def _fill_rows(batch_target, batch_draft, single_target, single_draft, prompts, 
 
 
 def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=None,
-                       warm_prefill=False, sizes=(), grouped=False, ks=(VERIFY - 1,), short_width=0):
+                       warm_prefill=False, sizes=(), grouped=False, ks=(VERIFY - 1,), short_width=0,
+                       prefill_rows=4):
     os.environ["TORCHINDUCTOR_CACHE_DIR"] = CACHE
     os.environ["TORCHINDUCTOR_FX_GRAPH_CACHE"] = "1"
 
@@ -140,7 +141,7 @@ def load_and_warm_batch(prompts, batch, small, precision, cache_vol, expected=No
         require_replay, check_graphs = _graph_guards(model.device)
         if warm_prefill:
             for rows in PREFILL_ROWS:
-                if rows > batch:
+                if rows > batch or rows > prefill_rows:
                     continue
                 ids = torch.zeros(rows, PREFILL_LENGTH, device=model.device, dtype=torch.long)
                 lengths = torch.full((rows,), PREFILL_LENGTH, device=model.device, dtype=torch.long)
