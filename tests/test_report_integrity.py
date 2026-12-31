@@ -99,6 +99,33 @@ def test_guess_cli_requires_price_before_writing(record, tmp_path, monkeypatch, 
 
     monkeypatch.setattr("sys.argv", [*argv, "--price", "0.74"])
     report_guesses.main()
-    for row in json.loads(output.read_text()):
+    rows = json.loads(output.read_text())
+    assert [row["k"] for row in rows] == [None, 3, 7]
+    for row in rows:
         expected = 0.74 * 1_000_000 / (row["total_tok_s"][0] * 3600)
         assert row["dollars_per_million_tokens"] == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("gpu", ["H100", "NVIDIA H100", "NVIDIA H100 80GB HBM3"])
+def test_h100_default_hourly_price(record, gpu):
+    record["gpu_name"] = gpu
+    rows = report_guesses.summarize_record(record)
+    assert rows
+    for row in rows:
+        expected = 4.29 * 1_000_000 / (row["total_tok_s"][0] * 3600)
+        assert row["dollars_per_million_tokens"] == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("price", [0, -1, float("nan"), float("inf"), float("-inf")])
+def test_h100_rejects_invalid_explicit_price(record, price):
+    with pytest.raises(ValueError, match="Invalid hourly price"):
+        report_guesses.summarize_record(record, price=price)
+
+
+def test_guess_folder_checks_price_for_each_gpu(tmp_path):
+    (tmp_path / "g64.json").symlink_to(GUESSES / "g64.json")
+    later = json.loads((GUESSES / "g128.json").read_text())
+    later["gpu_name"] = "NVIDIA L4"
+    (tmp_path / "g128.json").write_text(json.dumps(later))
+    with pytest.raises(ValueError, match="--price.*L4"):
+        report_guesses.summarize(tmp_path)

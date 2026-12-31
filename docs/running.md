@@ -38,6 +38,10 @@ Run these from the repo root.
     uv run modal run bench/modal_probe_attention.py::queue   # about 5 min on 3 H100s
     uv run modal run bench/modal_probe_attention.py::fewer   # about 17 min on 2 H100s
     uv run python bench/report_guesses.py results/<guesses run folder>
+    # The command above defaults to $4.29 per GPU hour for recognized H100 runs only.
+    # For other GPUs, pass --price. These examples use the historical rates for the saved runs.
+    uv run python bench/report_guesses.py results/guesses-L4-20261231T035649Z-d171eb5b --price 0.74 --out guesses_L4_replay.json
+    uv run python bench/report_guesses.py results/guesses-A100-20261230T131355Z-ec0671a8 --price 2.19 --out guesses_A100_replay.json
     uv run modal run bench/modal_profile_gap.py              # about 5 min on an H100
     uv run python bench/report_profile_gap.py results/<profile-gap run folder>
     uv run modal run bench/modal_change_gaps.py --old <folders> --new <folders>   # about 2 min on an L4
