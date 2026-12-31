@@ -239,7 +239,7 @@ The same comparison on the two smaller GPUs, with the cache fix. All three setti
 - Checking 3 guesses takes 83 ms on the L4 and 24 ms on the A100. Checking 7 takes 122 ms and 42 ms.
 - Each setting ran twice, with the same DSpark answers and speeds within 1%. DSpark and plain decoding differ on 51% to 64% of the answers. At each first difference the top two logits were at most 0.5 apart. I did not score quality.
 - I only tried 3 and 7 guesses, at one load per GPU. With fewer requests at once 7 may still be better.
-- Both runs came before the decoder changes of 2026-12-31, which among other things skip some unused work in the draft. I have not measured those on a GPU.
+- Both runs came before the decoder changes of 2026-12-31, which among other things skip some unused work in the draft. On one H100 with 64 requests those changes made no real difference. Plain decoding went from 6,382 to 6,371 tok/s and 3 guesses from 8,185 to 8,206, with the same answers. The old and new code took turns in one container (`bench/modal_old_new.py`). I did not test the changes with random arrivals or with the new `--short-width` setting.
 - `bench/modal_probe_attention.py::fewer --gpu L4 --sizes 32x384 --ks 3,7` runs the L4 part, and `--gpu A100 --sizes 64x768` the other.
 
 ## Copying with many requests
