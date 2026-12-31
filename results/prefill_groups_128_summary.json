@@ -1,0 +1,266 @@
+[
+  {
+    "batch": 128,
+    "requests": 1536,
+    "kind": "plain",
+    "prefill_rows": 4,
+    "refill_at": 1,
+    "total_tok_s": [
+      10165.506453087168,
+      [
+        10162.749868727433,
+        10168.263037446904
+      ]
+    ],
+    "ratio": 1.0,
+    "prompt_reads": 395.0,
+    "prompts_per_read": 3.8886075949367087,
+    "prefill_seconds": 4.5867289979999555,
+    "decode_seconds": 14.612315855500015,
+    "mean_active_slots": 127.05511811023622,
+    "n_differ": 0,
+    "max_logit_gap": null
+  },
+  {
+    "batch": 128,
+    "requests": 1536,
+    "kind": "plain",
+    "prefill_rows": 8,
+    "refill_at": 1,
+    "total_tok_s": [
+      10968.150787311955,
+      [
+        10984.802165547877,
+        10951.499409076034
+      ]
+    ],
+    "ratio": 1.0789576336337903,
+    "prompt_reads": 204.0,
+    "prompts_per_read": 7.529411764705882,
+    "prefill_seconds": 3.1783988305003277,
+    "decode_seconds": 14.569027551499701,
+    "mean_active_slots": 126.71916010498688,
+    "n_differ": 882,
+    "max_logit_gap": 0.25
+  },
+  {
+    "batch": 128,
+    "requests": 1536,
+    "kind": "plain",
+    "prefill_rows": 4,
+    "refill_at": 4,
+    "total_tok_s": [
+      10252.333031335831,
+      [
+        10225.320145059926,
+        10279.345917611734
+      ]
+    ],
+    "ratio": 1.0085412938990654,
+    "prompt_reads": 384.0,
+    "prompts_per_read": 4.0,
+    "prefill_seconds": 4.467074409000787,
+    "decode_seconds": 14.569505294999203,
+    "mean_active_slots": 127.05511811023622,
+    "n_differ": 5,
+    "max_logit_gap": 0.125
+  },
+  {
+    "batch": 128,
+    "requests": 1536,
+    "kind": "plain",
+    "prefill_rows": 8,
+    "refill_at": 8,
+    "total_tok_s": [
+      10927.944909647415,
+      [
+        10830.487817062474,
+        11025.402002232355
+      ]
+    ],
+    "ratio": 1.075002505785504,
+    "prompt_reads": 192.0,
+    "prompts_per_read": 8.0,
+    "prefill_seconds": 3.0542549919995565,
+    "decode_seconds": 14.759843130500485,
+    "mean_active_slots": 126.71916010498688,
+    "n_differ": 896,
+    "max_logit_gap": 0.25
+  },
+  {
+    "batch": 128,
+    "requests": 1536,
+    "kind": "plain",
+    "prefill_rows": 16,
+    "refill_at": 16,
+    "total_tok_s": [
+      11403.44123250976,
+      [
+        11407.88396979563,
+        11398.99849522389
+      ]
+    ],
+    "ratio": 1.1217779738899918,
+    "prompt_reads": 96.0,
+    "prompts_per_read": 16.0,
+    "prefill_seconds": 2.5908292279998477,
+    "decode_seconds": 14.518394701500142,
+    "mean_active_slots": 127.01312335958005,
+    "n_differ": 768,
+    "max_logit_gap": 0.25
+  },
+  {
+    "batch": 128,
+    "requests": 1536,
+    "kind": "plain",
+    "prefill_rows": 16,
+    "refill_at": 32,
+    "total_tok_s": [
+      11311.427504223167,
+      [
+        11229.105553453912,
+        11393.749454992423
+      ]
+    ],
+    "ratio": 1.1127264102801286,
+    "prompt_reads": 96.0,
+    "prompts_per_read": 16.0,
+    "prefill_seconds": 2.5984460485002785,
+    "decode_seconds": 14.650865263999691,
+    "mean_active_slots": 127.01312335958005,
+    "n_differ": 768,
+    "max_logit_gap": 0.25
+  },
+  {
+    "batch": 128,
+    "requests": 1536,
+    "kind": "spec",
+    "prefill_rows": 4,
+    "refill_at": 1,
+    "total_tok_s": [
+      10239.694971314759,
+      [
+        10279.893532574086,
+        10199.49641005543
+      ]
+    ],
+    "ratio": 1.0,
+    "prompt_reads": 564.0,
+    "prompts_per_read": 2.723404255319149,
+    "prefill_seconds": 6.802563184500201,
+    "decode_seconds": 12.257673320499848,
+    "mean_active_slots": 120.88150807899461,
+    "n_differ": 0,
+    "max_logit_gap": null
+  },
+  {
+    "batch": 128,
+    "requests": 1536,
+    "kind": "spec",
+    "prefill_rows": 8,
+    "refill_at": 1,
+    "total_tok_s": [
+      10690.059985266656,
+      [
+        10671.142751766716,
+        10708.977218766599
+      ]
+    ],
+    "ratio": 1.0439822685356879,
+    "prompt_reads": 436.0,
+    "prompts_per_read": 3.522935779816514,
+    "prefill_seconds": 5.818543702499753,
+    "decode_seconds": 12.43847369900027,
+    "mean_active_slots": 120.16370106761566,
+    "n_differ": 471,
+    "max_logit_gap": 0.25
+  },
+  {
+    "batch": 128,
+    "requests": 1536,
+    "kind": "spec",
+    "prefill_rows": 4,
+    "refill_at": 4,
+    "total_tok_s": [
+      10730.765171421337,
+      [
+        10734.74163769713,
+        10726.788705145544
+      ]
+    ],
+    "ratio": 1.0479575027852148,
+    "prompt_reads": 478.0,
+    "prompts_per_read": 3.213389121338912,
+    "prefill_seconds": 5.767445845499651,
+    "decode_seconds": 12.420262457000405,
+    "mean_active_slots": 119.54529307282415,
+    "n_differ": 97,
+    "max_logit_gap": 0.25
+  },
+  {
+    "batch": 128,
+    "requests": 1536,
+    "kind": "spec",
+    "prefill_rows": 8,
+    "refill_at": 8,
+    "total_tok_s": [
+      11621.760274715736,
+      [
+        11629.636600663593,
+        11613.883948767882
+      ]
+    ],
+    "ratio": 1.1349713353056574,
+    "prompt_reads": 265.0,
+    "prompts_per_read": 5.796226415094339,
+    "prefill_seconds": 4.029042760500261,
+    "decode_seconds": 12.76429017949971,
+    "mean_active_slots": 118.27972027972028,
+    "n_differ": 796,
+    "max_logit_gap": 0.25
+  },
+  {
+    "batch": 128,
+    "requests": 1536,
+    "kind": "spec",
+    "prefill_rows": 16,
+    "refill_at": 16,
+    "total_tok_s": [
+      11832.079185680344,
+      [
+        11810.37246598027,
+        11853.785905380419
+      ]
+    ],
+    "ratio": 1.1555109032863238,
+    "prompt_reads": 141.0,
+    "prompts_per_read": 10.893617021276595,
+    "prefill_seconds": 3.21215823,
+    "decode_seconds": 13.2774758905,
+    "mean_active_slots": 115.02027027027027,
+    "n_differ": 856,
+    "max_logit_gap": 0.25
+  },
+  {
+    "batch": 128,
+    "requests": 1536,
+    "kind": "spec",
+    "prefill_rows": 16,
+    "refill_at": 32,
+    "total_tok_s": [
+      11373.360062308637,
+      [
+        11359.16394285109,
+        11387.556181766184
+      ]
+    ],
+    "ratio": 1.1107127794499447,
+    "prompt_reads": 117.0,
+    "prompts_per_read": 13.128205128205128,
+    "prefill_seconds": 2.9429470304998233,
+    "decode_seconds": 14.211728712000166,
+    "mean_active_slots": 107.81012658227849,
+    "n_differ": 879,
+    "max_logit_gap": 0.25
+  }
+]
