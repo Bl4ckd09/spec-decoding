@@ -1,5 +1,6 @@
 import argparse
 import json
+import math
 from pathlib import Path
 
 from report import RESULTS
@@ -14,13 +15,62 @@ def _runs(record, kind):
     return runs
 
 
+def _validate_pair(runs, requests):
+    if len(runs) != 2 or type(requests) is not int or requests <= 0:
+        raise ValueError("Expected two runs and a positive request count")
+    for run in runs:
+        outputs, stats = run["outputs"], run["stats"]
+        prompts = stats.get("prompts")
+        if not isinstance(outputs, list) or len(outputs) != requests or not isinstance(prompts, list) or len(prompts) != requests:
+            raise ValueError("Request count differs from outputs or prompt statistics")
+        for tokens, prompt in zip(outputs, prompts):
+            if (not isinstance(tokens, list) or not tokens or type(prompt["tokens"]) is not int
+                    or len(tokens) != prompt["tokens"] or any(type(t) is not int or t < 0 for t in tokens)):
+                raise ValueError("Invalid token IDs or output length")
+        if type(stats["row_rounds"]) is not int or stats["row_rounds"] <= 0:
+            raise ValueError("Invalid row rounds")
+    if runs[0]["outputs"] != runs[1]["outputs"]:
+        raise ValueError("Greedy outputs changed across repeats")
+    return runs[0]["outputs"]
+
+
+def _validate_comparison(plain, spec, comparison):
+    changed = [(a, b) for a, b in zip(plain, spec, strict=True) if a != b]
+    differences = len(changed)
+    if (type(comparison["n_differ"]) is not int or comparison["n_differ"] != differences
+            or comparison.get("spec_runs_equal") is not True):
+        raise ValueError("Comparison differs from saved outputs")
+    gap = comparison["max_logit_gap"]
+    if differences:
+        if type(gap) not in (int, float) or not math.isfinite(gap) or gap < 0:
+            raise ValueError("Invalid logit gap")
+    elif gap is not None:
+        raise ValueError("Unexpected logit gap for identical outputs")
+
+
+    # Older guess sweeps only stored aggregate comparisons.
+    if "differences" in comparison:
+        gaps = []
+        for (a, b), row in zip(changed, comparison["differences"], strict=True):
+            pos = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+            if (row["position"] != pos or row["plain"] != (a[pos] if pos < len(a) else None)
+                    or row["spec"] != (b[pos] if pos < len(b) else None)):
+                raise ValueError("First difference disagrees with saved outputs")
+            value = row["gap"]
+            if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+                raise ValueError("Invalid difference gap")
+            gaps.append(value)
+        if max(gaps, default=None) != gap:
+            raise ValueError("Maximum logit gap disagrees with differences")
+
+
 def _tokens(run):
     return sum(len(output) for output in run["outputs"])
 
 
 def _tok_s(run, key):
     seconds = run["stats"][key]
-    if seconds <= 0:
+    if type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0:
         raise ValueError(f"invalid {key}")
     return _tokens(run) / seconds
 
@@ -35,6 +85,12 @@ def summarize_record(record, price=None):
                    spec_runs_equal=record["spec_runs_equal"],
                    peak_memory_bytes=record["peak_memory_bytes"],
                    requests=record.get("requests", record["n_prompts"]))
+    if record["n_prompts"] != summary["requests"]:
+        raise ValueError("Prompt and request counts disagree")
+    if any(run["kind"] not in KINDS for run in record["runs"]):
+        raise ValueError("Unknown run kind")
+    plain, spec = (_validate_pair(_runs(record, kind), summary["requests"]) for kind in KINDS)
+    _validate_comparison(plain, spec, record)
     step_ms = record.get("step_ms")
     for kind in KINDS:
         runs = _runs(record, kind)

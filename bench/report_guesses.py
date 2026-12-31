@@ -1,20 +1,42 @@
 """Throughput of the batched decoder for each number of guesses."""
 import argparse
 import json
+import math
 from pathlib import Path
 
 from report import RESULTS
-from report_batch import _mean_pair, _tok_s, _tokens
+from report_batch import _mean_pair, _tok_s, _tokens, _validate_comparison, _validate_pair
 
 
 def summarize_record(record, price=4.29):
+    if not math.isfinite(price) or price <= 0:
+        raise ValueError("Invalid hourly price")
     groups = {}
     for run in record["runs"]:
-        groups.setdefault(run["k"], []).append(run)
+        k = run["k"]
+        if k is not None and (type(k) is not int or not 1 <= k <= 7):
+            raise ValueError("Invalid guess count")
+        if run["kind"] != ("plain" if k is None else "spec"):
+            raise ValueError("Run kind and guess count disagree")
+        groups.setdefault(k, []).append(run)
+    if None not in groups or len(groups) < 2:
+        raise ValueError("Expected a plain baseline and speculative runs")
+    ks = sorted(k for k in groups if k is not None)
+    expected = set(map(str, ks))
+    if set(record["compare"]) != expected:
+        raise ValueError("Comparison coverage differs from measured guesses")
+    if "step_ms" in record:
+        for phase in ("check", "draft"):
+            if set(record["step_ms"][phase]) != expected:
+                raise ValueError("Step timing coverage differs from measured guesses")
+    plain = _validate_pair(groups[None], record["requests"])
+    baseline, _ = _mean_pair([_tok_s(run, "total_seconds") for run in groups[None]])
     rows = []
-    for k, runs in groups.items():
-        if len(runs) != 2:
-            raise ValueError(f"batch {record['batch']} is missing a run for k={k}")
+    for k in [None, *ks]:
+        runs = groups[k]
+        if k is not None:
+            spec = _validate_pair(runs, record["requests"])
+            _validate_comparison(plain, spec, record["compare"][str(k)])
         total = _mean_pair([_tok_s(run, "total_seconds") for run in runs])
         # Prefill makes the first token of every output.
         per_round = [(_tokens(run) - len(run["outputs"])) / run["stats"]["row_rounds"] for run in runs]
@@ -22,7 +44,7 @@ def summarize_record(record, price=4.29):
         rows.append(dict(
             batch=record["batch"], requests=record["requests"], kind=runs[0]["kind"], k=k,
             total_tok_s=total,
-            speedup=total[0] / rows[0]["total_tok_s"][0] if rows else 1.0,
+            speedup=total[0] / baseline,
             tokens_per_round_per_row=sum(per_round) / 2,
             n_differ=compare.get("n_differ"), max_logit_gap=compare.get("max_logit_gap"),
             dollars_per_million_tokens=price * 1_000_000 / (total[0] * 3600),

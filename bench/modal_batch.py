@@ -229,7 +229,8 @@ def _run_batch(prompts, batch, small, precision, cache_vol, run_id, gpu="L4", re
     path = folder / f"b{batch}.json"
     record = dict(batch=batch, precision=precision, max_new=limit, cache_capacity=batch_target.max_len,
                   n_prompts=len(prompts),
-                  gpu=gpu, gpu_name=torch.cuda.get_device_name(), requests=requests, grouped=grouped,
+                  gpu=gpu, gpu_name=torch.cuda.get_device_name(),
+                  requests=len(prompts) if small else requests, grouped=grouped,
                   runs=[])
 
     def save():

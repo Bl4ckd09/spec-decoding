@@ -202,9 +202,10 @@ def guesses(run_id: str, prompts: list, batch: int, requests: int, ks: list):
         plain = record["runs"][0]["outputs"]
         for k in ks:
             first, second = (run["outputs"] for run in record["runs"] if run["k"] == k)
-            _, n_differ, max_gap = _compare_outputs(
+            differences, n_differ, max_gap = _compare_outputs(
                 plain, first, tokens, loaded["single_target"], loaded["model"])
-            record["compare"][k] = dict(n_differ=n_differ, max_logit_gap=max_gap,
+            record["compare"][k] = dict(differences=differences, n_differ=n_differ,
+                                        max_logit_gap=max_gap,
                                         spec_runs_equal=first == second)
         record["peak_memory_bytes"] = torch.cuda.max_memory_allocated()
         save()
